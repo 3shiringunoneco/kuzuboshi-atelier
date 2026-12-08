@@ -211,8 +211,8 @@ document.getElementById('btn-craft').addEventListener('click', () => {
   state.placedHerbs.length = 0;
   if (info.recipe.isElixir) say('craftElixir');
   else if (info.isFullPerfect) say('craftPerfect');
-  else say('craftGood');
-  saveGame(); renderHeader(); renderCauldron(); renderShelf();
+    else say('craftGood');
+  saveGame(); renderHeader(); renderCauldron(); renderShelf(); renderQuest();
 });
 document.getElementById('btn-upgrade-cauldron').addEventListener('click', () => {
   if (state.cauldronSize >= 5) return;
