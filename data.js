@@ -1,5 +1,5 @@
-const TARGET_DEBT = 1000000;
-const DAILY_LIVING_COST = 2500;
+const TARGET_DEBT = 500000;
+const DAILY_LIVING_COST = 3000;
 const ATTR_NAMES = { fire: '火', water: '水', wind: '風', light: '光' };
 const RECIPES = {
   'fire+light+water+wind': { name: '✦ 特製エリキシル剤', basePrice: 18000, isElixir: true },
@@ -16,8 +16,8 @@ const RECIPES = {
 };
 const OPENING_SCRIPT = [
   { speaker: 'くずぼし', text: '「ししょー、くずのはちゃん！　ついに私たちだけの『アトリエ』がオープンですねっ！」' },
-  { speaker: '宮瀬', text: '「お前が勢いでボロ屋を借りてきたせいで、いきなり借金100万Gスタートなんだが」' },
-  { speaker: 'くずのは', text: '「計算上、毎日生活費で2,500 G消える。しっかり稼がないと破産する」' },
+  { speaker: '宮瀬', text: '「お前が勢いでボロ屋を借りてきたせいで、いきなり借金50万Gスタートなんだが」' },
+  { speaker: 'くずのは', text: '「計算上、毎日生活費で3,000 G消える。しっかり稼がないと破産する」' },
   { speaker: 'くずぼし', text: '「大丈夫です！　森で薬草を採って、お鍋でぐるこーんって混ぜれば、あっという間に返済できます」' },
   { speaker: '宮瀬', text: '「俺は見てるだけでいいか？」' },
   { speaker: 'くずのは', text: '「自分は採取から始める。おししょーも手伝え」' },
@@ -25,7 +25,7 @@ const OPENING_SCRIPT = [
 ];
 const ENDING_SCRIPT = [
   { speaker: 'くずぼし', text: '「あれ、お金を回収する人が来なくなりましたね……？」' },
-  { speaker: 'くずのは', text: '「100万Gの完済を確認。返し終わったということ」' },
+  { speaker: 'くずのは', text: '「50万Gの完済を確認。返し終わったということ」' },
   { speaker: '宮瀬', text: '「これで明日から稼いだ分は全部俺たちのものってわけだ」' },
   { speaker: 'くずぼし', text: '「みんなでがんばった結果ですね」' },
   { speaker: 'くずのは', text: '「おししょーは最後まで穀潰しだった」' },
@@ -112,7 +112,7 @@ const DIALOGUES = {
 };
 let state = {
   day: 1, ap: 3, maxAp: 3, apUpgradeCost: 8000,
-  money: 5000, debt: 1000000, hasSeenEnding: false,
+  money: 5000, debt: 500000, hasSeenEnding: false,
   cauldronSize: 3, cauldronUpgradeCost: 15000,
   shelfCapacity: 4, shelfUpgradeCost: 10000,
   attrBag: new Array(), inventory: new Array(), placedHerbs: new Array(), shelf: new Array()
