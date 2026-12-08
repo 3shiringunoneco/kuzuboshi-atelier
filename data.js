@@ -121,7 +121,8 @@ let state = {
   money: 5000, debt: 500000, hasSeenEnding: false,
   cauldronSize: 3, cauldronUpgradeCost: 15000,
   shelfCapacity: 4, shelfUpgradeCost: 10000,
-  attrBag: new Array(), inventory: new Array(), placedHerbs: new Array(), shelf: new Array()
+  attrBag: new Array(), inventory: new Array(), placedHerbs: new Array(), shelf: new Array(),
+  currentQuest: null
 };
 let herbIdCounter = 1;
 let potionIdCounter = 1;
