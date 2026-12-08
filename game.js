@@ -273,7 +273,8 @@ document.getElementById('btn-end-day').addEventListener('click', () => {
 });
 document.getElementById('btn-next-day').addEventListener('click', () => {
   el.resultModal.style.display = 'none'; state.day += 1; state.ap = state.maxAp;
-  saveGame(); renderHeader();
+  if (!state.currentQuest) generateNewQuest();
+  saveGame(); renderHeader(); renderQuest();
   if (state.debt <= 0) startEnding(); else say('newDay');
 });
 document.getElementById('btn-hard-reset').addEventListener('click', () => {
@@ -281,12 +282,37 @@ document.getElementById('btn-hard-reset').addEventListener('click', () => {
   localStorage.removeItem('kuzuboshi_atelier_v2');
   state = { day: 1, ap: 3, maxAp: 3, apUpgradeCost: 8000, money: 5000, debt: 500000, hasSeenEnding: false, cauldronSize: 3, cauldronUpgradeCost: 15000, shelfCapacity: 4, shelfUpgradeCost: 10000, attrBag: new Array(), inventory: new Array(), placedHerbs: new Array(), shelf: new Array() };
   setupInitialData(); saveGame(); renderAll(); startOpening();
-});
+});const QUEST_CLIENTS = ['駆け出しの冒険者', '酒場のマスター', '旅の商人', '魔王', '隣町の薬士', '大剣を背負った女性'];
+function generateNewQuest() {
+  const keys = Object.keys(RECIPES).filter(k => !RECIPES[k].isElixir);
+  const pickKey = keys[Math.floor(Math.random() * keys.length)];
+  const recipe = RECIPES[pickKey];
+  const client = QUEST_CLIENTS[Math.floor(Math.random() * QUEST_CLIENTS.length)];
+  const reward = Math.round((recipe.basePrice * 1.8) / 10) * 10;
+  state.currentQuest = { client, targetName: recipe.name, reward };
+}
+function completeQuest() {
+  if (!state.currentQuest) return;
+  const idx = state.shelf.findIndex(p => p.name === state.currentQuest.targetName);
+  if (idx === -1) return;
+  state.shelf.splice(idx, 1);
+  state.money += state.currentQuest.reward;
+  state.currentQuest = null;
+  say('questComplete');
+  saveGame(); renderHeader(); renderShelf(); renderQuest();
+}
+function skipQuest() {
+  if (!state.currentQuest) return;
+  state.currentQuest = null;
+  el.dialogueText.textContent = 'くずのは「今回の依頼は見送り。明日の朝また新しい貼り紙が出るはず」';
+  saveGame(); renderQuest();
+}
 function setupInitialData() {
   state.attrBag = new Array();
   state.inventory = [createRandomHerb(false, true), createRandomHerb(false, false), createRandomHerb(false, false), createRandomHerb(false, false)];
   state.shelf = new Array();
   state.placedHerbs = new Array();
+  generateNewQuest();
 }
 function saveGame() { localStorage.setItem('kuzuboshi_atelier_v2', JSON.stringify(state)); }
 function initGame() {
@@ -295,6 +321,7 @@ function initGame() {
     try {
       state = JSON.parse(saved);
       if (!state.attrBag) state.attrBag = new Array();
+      if (state.currentQuest === undefined) generateNewQuest();
       herbIdCounter = 1000;
       potionIdCounter = 1000;
     } catch (e) { setupInitialData(); startOpening(); }
