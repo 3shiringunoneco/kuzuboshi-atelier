@@ -2,17 +2,17 @@ const TARGET_DEBT = 500000;
 const DAILY_LIVING_COST = 3000;
 const ATTR_NAMES = { fire: '火', water: '水', wind: '風', light: '光' };
 const RECIPES = {
-  'fire+light+water+wind': { name: '✦ 特製エリキシル剤', basePrice: 18000, isElixir: true },
-  'fire+water+wind':       { name: 'ミスト・アルケミー', basePrice: 6500 },
-  'fire+light+water':      { name: 'ドーン・ネクター', basePrice: 7500 },
-  'fire+light+wind':       { name: 'ステラ・フラム', basePrice: 7000 },
-  'light+water+wind':      { name: 'セレスティアル・ドロップ', basePrice: 8000 },
-  'fire+water':            { name: 'ヒーリング・サルヴ', basePrice: 2400 },
-  'fire+wind':             { name: 'ゲイル・トニック', basePrice: 2200 },
-  'fire+light':            { name: 'アンバー・ランタン', basePrice: 2800 },
-  'water+wind':            { name: 'シルフィード・ブリーズ', basePrice: 2000 },
-  'light+water':           { name: 'ルナ・ピュリファイ', basePrice: 2600 },
-  'light+wind':            { name: 'サニー・ブレッシング', basePrice: 2500 }
+  'fire+light+water+wind': { name: '✦ 特製エリキシル剤', basePrice: 22000, isElixir: true },
+  'fire+water':            { name: 'ヒーリング・サルヴ', basePrice: 8000 },
+  'fire+wind':             { name: 'ゲイル・トニック', basePrice: 7800 },
+  'fire+light':            { name: 'アンバー・ランタン', basePrice: 9200 },
+  'water+wind':            { name: 'シルフィード・ブリーズ', basePrice: 7500 },
+  'light+water':           { name: 'ルナ・ピュリファイ', basePrice: 9000 },
+  'light+wind':            { name: 'サニー・ブレッシング', basePrice: 8800 },
+  'fire+water+wind':       { name: 'ミスト・ブレンド（3種混合）', basePrice: 2400 },
+  'fire+light+water':      { name: 'ドーン・ブレンド（3種混合）', basePrice: 2700 },
+  'fire+light+wind':       { name: 'ステラ・ブレンド（3種混合）', basePrice: 2600 },
+  'light+water+wind':      { name: 'セレス・ブレンド（3種混合）', basePrice: 2800 }
 };
 const OPENING_SCRIPT = [
   { speaker: 'くずぼし', text: '「ししょー、くずのはちゃん！　ついに私たちだけの『アトリエ』がオープンですねっ！」' },
@@ -115,7 +115,6 @@ const DIALOGUES = {
     '宮瀬「よしよし、臨時収入だな。この調子で頼むぞ」'
   ]
 };
-
 let state = {
   day: 1, ap: 3, maxAp: 3, apUpgradeCost: 8000,
   money: 5000, debt: 500000, hasSeenEnding: false,
