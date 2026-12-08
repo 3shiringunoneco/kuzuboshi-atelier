@@ -154,65 +154,82 @@ function updateCraftPreview() {
 }
 let dragGhost = null;
 function startDrag(e, herb, sourceCard) {
+  if (e.button !== undefined && e.button !== 0) return;
   const startX = e.clientX;
   const startY = e.clientY;
   let isDragging = false;
   let holdTimer = null;
+
+  const preventContext = (ev) => ev.preventDefault();
+  window.addEventListener('contextmenu', preventContext);
+
   const beginDrag = (currX, currY) => {
     isDragging = true;
-    sourceCard.style.opacity = '0.4';
+    if (navigator.vibrate) navigator.vibrate(25);
+    sourceCard.style.opacity = '0.35';
     dragGhost = sourceCard.cloneNode(true);
     dragGhost.style.position = 'fixed';
     dragGhost.style.pointerEvents = 'none';
-    dragGhost.style.zIndex = '2000';
+    dragGhost.style.zIndex = '9999';
     dragGhost.style.opacity = '0.92';
+    dragGhost.style.width = sourceCard.offsetWidth + 'px';
     dragGhost.style.transform = 'scale(1.15)';
-    dragGhost.style.boxShadow = '0 8px 20px rgba(43, 76, 126, 0.25)';
+    dragGhost.style.boxShadow = '0 8px 20px rgba(43, 76, 126, 0.3)';
     document.body.appendChild(dragGhost);
-    dragGhost.style.left = (currX - 35) + 'px';
-    dragGhost.style.top = (currY - 55) + 'px';
-    highlightTargetCells(currX, currY - 20, herb);
+    dragGhost.style.left = (currX - sourceCard.offsetWidth / 2) + 'px';
+    dragGhost.style.top = (currY - 60) + 'px';
+    highlightTargetCells(currX, currY - 30, herb);
   };
-  holdTimer = setTimeout(() => { beginDrag(startX, startY); }, 160);
+
+  holdTimer = setTimeout(() => { beginDrag(startX, startY); }, 130);
+
   const moveGhost = (ev) => {
     const dx = Math.abs(ev.clientX - startX);
     const dy = Math.abs(ev.clientY - startY);
     if (!isDragging) {
-      if (dx > 8 || dy > 8) { clearTimeout(holdTimer); cleanup(); }
+      if (dx > 12 || dy > 12) { clearTimeout(holdTimer); cleanup(); }
       return;
     }
-    ev.preventDefault();
-    dragGhost.style.left = (ev.clientX - 35) + 'px';
-    dragGhost.style.top = (ev.clientY - 55) + 'px';
-    highlightTargetCells(ev.clientX, ev.clientY - 20, herb);
+    if (ev.cancelable) ev.preventDefault();
+    dragGhost.style.left = (ev.clientX - sourceCard.offsetWidth / 2) + 'px';
+    dragGhost.style.top = (ev.clientY - 60) + 'px';
+    highlightTargetCells(ev.clientX, ev.clientY - 30, herb);
   };
+
   const cleanup = () => {
     clearTimeout(holdTimer);
     sourceCard.style.opacity = '1';
+    window.removeEventListener('contextmenu', preventContext);
     window.removeEventListener('pointermove', moveGhost);
     window.removeEventListener('pointerup', endDrag);
     window.removeEventListener('pointercancel', endDrag);
     if (dragGhost) { dragGhost.remove(); dragGhost = null; }
     clearHighlights();
   };
+
   const endDrag = (ev) => {
     const wasDragging = isDragging;
     cleanup();
     if (!wasDragging) return;
-    const targetCell = getCellAtPoint(ev.clientX, ev.clientY - 20);
+    const targetCell = getCellAtPoint(ev.clientX, ev.clientY - 30);
     if (targetCell) {
-      const row = parseInt(targetCell.dataset.row, 10), col = parseInt(targetCell.dataset.col, 10);
+      const row = parseInt(targetCell.dataset.row, 10);
+      const col = parseInt(targetCell.dataset.col, 10);
       if (canPlace(herb, row, col)) {
         state.inventory = state.inventory.filter(h => h.id !== herb.id);
         state.placedHerbs.push({ herb, row, col });
-        saveGame(); renderInventory(); renderCauldron();
+        saveGame();
+        renderInventory();
+        renderCauldron();
       }
     }
   };
+
   window.addEventListener('pointermove', moveGhost, { passive: false });
   window.addEventListener('pointerup', endDrag);
   window.addEventListener('pointercancel', endDrag);
 }
+
 function getCellAtPoint(x, y) {
   const elem = document.elementFromPoint(x, y);
   return elem ? elem.closest('.grid-cell') : null;
@@ -233,4 +250,3 @@ function highlightTargetCells(x, y, herb) {
     }
   }
 }
-
