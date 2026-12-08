@@ -20,6 +20,7 @@ const el = {
   costUpgradeShelf: document.getElementById('shelf-upgrade-cost'),
   costUpgradeAp: document.getElementById('ap-upgrade-cost'),
   costRepayExtra: document.getElementById('repay-extra-cost'),
+  questBox: document.getElementById('quest-box'),
   resultModal: document.getElementById('result-modal')
 };
 let selectedHerbId = null;
@@ -154,7 +155,26 @@ function renderShelf() {
   const repayAmount = Math.min(10000, state.debt);
   el.costRepayExtra.textContent = state.debt <= 0 ? '完済済' : repayAmount.toLocaleString() + ' G';
 }
-function renderAll() { renderHeader(); renderInventory(); renderCauldron(); renderShelf(); }
+function renderAll() { renderHeader(); renderInventory(); renderCauldron(); renderShelf(); renderQuest(); }
+function renderQuest() {
+  if (!el.questBox) return;
+  const q = state.currentQuest;
+  if (!q) {
+    el.questBox.innerHTML = '<div class="quest-header"><span>✦ 掲示板の依頼</span><span>本日分は完了済</span></div><div class="quest-body" style="color:var(--text-sub); font-size:10.5px;">翌朝になると新しい依頼が届きます。</div>';
+    return;
+  }
+  const hasMatch = state.shelf.some(p => p.name === q.targetName);
+  const btnHtml = hasMatch
+    ? '<button id="btn-deliver-quest" class="btn-primary">✦ 納品する</button>'
+    : '<button id="btn-skip-quest" class="btn-sub">見送る</button>';
+  el.questBox.innerHTML = '<div class="quest-header"><span>✦ 依頼：' + q.client + '</span><span>目標品あり</span></div>'
+    + '<div class="quest-body">「<strong>' + q.targetName + '</strong>」を1個納品してほしい！</div>'
+    + '<div class="quest-footer"><span class="quest-reward">報酬：' + q.reward.toLocaleString() + ' G</span>' + btnHtml + '</div>';
+  const deliverBtn = document.getElementById('btn-deliver-quest');
+  if (deliverBtn) deliverBtn.addEventListener('click', completeQuest);
+  const skipBtn = document.getElementById('btn-skip-quest');
+  if (skipBtn) skipBtn.addEventListener('click', skipQuest);
+}
 function updateCraftPreview() {
   const info = evaluateCauldron();
   if (info.pieces === 0) {
