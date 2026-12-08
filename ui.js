@@ -176,18 +176,6 @@ function renderQuest() {
   const skipBtn = document.getElementById('btn-skip-quest');
   if (skipBtn) skipBtn.addEventListener('click', skipQuest);
 }
-  const hasMatch = state.shelf.some(p => p.name === q.targetName);
-  const btnHtml = hasMatch
-    ? '<button id="btn-deliver-quest" class="btn-primary">✦ 納品する</button>'
-    : '<button id="btn-skip-quest" class="btn-sub">見送る</button>';
-  el.questBox.innerHTML = '<div class="quest-header"><span>✦ 依頼：' + q.client + '</span><span>目標品あり</span></div>'
-    + '<div class="quest-body">「<strong>' + q.targetName + '</strong>」を1個納品してほしい！</div>'
-    + '<div class="quest-footer"><span class="quest-reward">報酬：' + q.reward.toLocaleString() + ' G</span>' + btnHtml + '</div>';
-  const deliverBtn = document.getElementById('btn-deliver-quest');
-  if (deliverBtn) deliverBtn.addEventListener('click', completeQuest);
-  const skipBtn = document.getElementById('btn-skip-quest');
-  if (skipBtn) skipBtn.addEventListener('click', skipQuest);
-}
 function updateCraftPreview() {
   const info = evaluateCauldron();
   if (info.pieces === 0) {
@@ -236,10 +224,7 @@ function setupHerbTouchAndDrag(card, herb) {
   };
   const handleMove = (x, y, ev) => {
     if (!isDragging) {
-      if (Math.abs(x - startX) > 10 || Math.abs(y - startY) > 10) {
-        moved = true;
-        clearTimeout(holdTimer);
-      }
+      if (Math.abs(x - startX) > 10 || Math.abs(y - startY) > 10) { moved = true; clearTimeout(holdTimer); }
       return;
     }
     if (ev && ev.cancelable) ev.preventDefault();
