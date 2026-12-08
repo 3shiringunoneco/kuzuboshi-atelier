@@ -294,10 +294,18 @@ function generateNewQuest() {
 }
 function completeQuest() {
   if (!state.currentQuest) return;
-  const idx = state.shelf.findIndex(p => p.name === state.currentQuest.targetName);
-  if (idx === -1) return;
-  state.shelf.splice(idx, 1);
-  state.money += state.currentQuest.reward;
+  let bestIdx = -1;
+  let bestPrice = -1;
+  state.shelf.forEach((p, i) => {
+    if (p.name.trim() === state.currentQuest.targetName.trim() && p.price > bestPrice) {
+      bestPrice = p.price;
+      bestIdx = i;
+    }
+  });
+  if (bestIdx === -1) return;
+  const finalReward = Math.max(state.currentQuest.reward, Math.round((bestPrice * 1.5) / 10) * 10);
+  state.shelf.splice(bestIdx, 1);
+  state.money += finalReward;
   state.currentQuest = null;
   say('questComplete');
   saveGame(); renderHeader(); renderShelf(); renderQuest();
