@@ -139,7 +139,7 @@ function renderAll() { renderHeader(); renderInventory(); renderCauldron(); rend
 function updateCraftPreview() {
   const info = evaluateCauldron();
   if (info.pieces === 0) {
-    el.comboPreview.innerHTML = '異なる2属性以上を入れて調合（マス数自由！）';
+    el.comboPreview.innerHTML = '異なる2属性以上を入れて調合';
     el.qualityPreview.innerHTML = '投入数：0個 <span style="font-size:10px; color:var(--text-sub);">（同属性重複OK・多いほど高品質）</span>';
     return;
   }
