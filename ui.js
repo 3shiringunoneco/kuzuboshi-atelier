@@ -164,13 +164,19 @@ function renderQuest() {
     box.innerHTML = '<div class="quest-header"><span>✦ 掲示板の依頼</span><span>本日分は完了済</span></div><div class="quest-body" style="color:var(--text-sub); font-size:10.5px;">翌朝になると新しい依頼が届きます。</div>';
     return;
   }
-  const hasMatch = state.shelf.some(p => p.name.trim() === q.targetName.trim());
+  const matches = state.shelf.filter(p => p.name.trim() === q.targetName.trim());
+  const hasMatch = matches.length > 0;
+  let displayReward = q.reward;
+  if (hasMatch) {
+    const bestPrice = Math.max(...matches.map(p => p.price));
+    displayReward = Math.max(q.reward, Math.round((bestPrice * 1.5) / 10) * 10);
+  }
   const btnHtml = hasMatch
     ? '<button id="btn-deliver-quest" class="btn-primary">✦ 納品する</button>'
     : '<button id="btn-skip-quest" class="btn-sub">見送る</button>';
   box.innerHTML = '<div class="quest-header"><span>✦ 依頼：' + q.client + '</span><span>' + (hasMatch ? '納品可能！' : '調合待ち') + '</span></div>'
     + '<div class="quest-body">「<strong>' + q.targetName + '</strong>」を1個納品してほしい！</div>'
-    + '<div class="quest-footer"><span class="quest-reward">報酬：' + q.reward.toLocaleString() + ' G</span>' + btnHtml + '</div>';
+    + '<div class="quest-footer"><span class="quest-reward">報酬：' + displayReward.toLocaleString() + ' G' + (hasMatch ? '（品質UP）' : '') + '</span>' + btnHtml + '</div>';
   const deliverBtn = document.getElementById('btn-deliver-quest');
   if (deliverBtn) deliverBtn.addEventListener('click', completeQuest);
   const skipBtn = document.getElementById('btn-skip-quest');
