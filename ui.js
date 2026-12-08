@@ -22,6 +22,7 @@ const el = {
   costRepayExtra: document.getElementById('repay-extra-cost'),
   resultModal: document.getElementById('result-modal')
 };
+let selectedHerbId = null;
 function say(category) {
   const list = DIALOGUES[category];
   if (!list || list.length === 0 || !el.dialogueText) return;
@@ -37,14 +38,20 @@ function renderHeader() {
   const paidRatio = Math.min(100, Math.max(0, ((TARGET_DEBT - state.debt) / TARGET_DEBT) * 100));
   el.debtBar.style.width = paidRatio + '%';
 }
-
 function renderInventory() {
   el.inventoryCount.textContent = state.inventory.length + '個';
   el.inventoryList.innerHTML = '';
+  if (selectedHerbId && !state.inventory.some(h => h.id === selectedHerbId)) {
+    selectedHerbId = null;
+  }
   state.inventory.forEach(herb => {
     const card = document.createElement('div');
     card.className = 'herb-item';
     card.dataset.herbId = herb.id;
+    if (selectedHerbId === herb.id) {
+      card.style.border = '2px solid #2B4C7E';
+      card.style.background = 'rgba(235, 243, 255, 0.95)';
+    }
     const badge = document.createElement('span');
     badge.className = 'attr-badge';
     badge.dataset.attr = herb.attr;
@@ -67,7 +74,7 @@ function renderInventory() {
       }
     }
     card.appendChild(preview);
-    card.addEventListener('pointerdown', (e) => startDrag(e, herb, card));
+    setupHerbTouchAndDrag(card, herb);
     el.inventoryList.appendChild(card);
   });
 }
@@ -93,11 +100,24 @@ function renderCauldron() {
         cell.dataset.attr = placedData.attr;
         cell.title = 'タップで手持ちに戻す';
         cell.addEventListener('click', () => removePlacedHerb(placedData.herbId));
+      } else {
+        cell.addEventListener('click', () => placeSelectedHerbAt(r, c));
       }
       el.cauldronGrid.appendChild(cell);
     }
   }
   updateCraftPreview();
+}
+function placeSelectedHerbAt(row, col) {
+  if (!selectedHerbId) return;
+  const herb = state.inventory.find(h => h.id === selectedHerbId);
+  if (!herb) return;
+  if (canPlace(herb, row, col)) {
+    state.inventory = state.inventory.filter(h => h.id !== herb.id);
+    state.placedHerbs.push({ herb, row, col });
+    selectedHerbId = null;
+    saveGame(); renderInventory(); renderCauldron();
+  }
 }
 function renderShelf() {
   el.shelfCountLabel.textContent = state.shelf.length + ' / ' + state.shelfCapacity + ' 枠';
@@ -135,7 +155,6 @@ function renderShelf() {
   el.costRepayExtra.textContent = state.debt <= 0 ? '完済済' : repayAmount.toLocaleString() + ' G';
 }
 function renderAll() { renderHeader(); renderInventory(); renderCauldron(); renderShelf(); }
-
 function updateCraftPreview() {
   const info = evaluateCauldron();
   if (info.pieces === 0) {
@@ -153,83 +172,90 @@ function updateCraftPreview() {
   el.qualityPreview.innerHTML = '投入 ' + info.sortedAttrs.length + '属性（' + info.filledCells + '/' + info.totalCells + 'マス）：<span class="' + info.qualityClass + '">' + info.qualityLabel + '</span>' + priceHint;
 }
 let dragGhost = null;
-function startDrag(e, herb, sourceCard) {
-  if (e.button !== undefined && e.button !== 0) return;
-  const startX = e.clientX;
-  const startY = e.clientY;
-  let isDragging = false;
-  let holdTimer = null;
-
-  const preventContext = (ev) => ev.preventDefault();
-  window.addEventListener('contextmenu', preventContext);
-
-  const beginDrag = (currX, currY) => {
+function setupHerbTouchAndDrag(card, herb) {
+  let startX = 0, startY = 0, isDragging = false, moved = false, holdTimer = null;
+  const cleanup = () => {
+    clearTimeout(holdTimer);
+    card.style.opacity = '1';
+    window.removeEventListener('touchmove', onTouchMove);
+    window.removeEventListener('touchend', onTouchEnd);
+    window.removeEventListener('mousemove', onMouseMove);
+    window.removeEventListener('mouseup', onMouseUp);
+    if (dragGhost) { dragGhost.remove(); dragGhost = null; }
+    clearHighlights();
+  };
+  const beginDrag = (x, y) => {
     isDragging = true;
-    if (navigator.vibrate) navigator.vibrate(25);
-    sourceCard.style.opacity = '0.35';
-    dragGhost = sourceCard.cloneNode(true);
+    selectedHerbId = herb.id;
+    if (navigator.vibrate) navigator.vibrate(20);
+    card.style.opacity = '0.35';
+    dragGhost = card.cloneNode(true);
     dragGhost.style.position = 'fixed';
     dragGhost.style.pointerEvents = 'none';
     dragGhost.style.zIndex = '9999';
     dragGhost.style.opacity = '0.92';
-    dragGhost.style.width = sourceCard.offsetWidth + 'px';
+    dragGhost.style.width = card.offsetWidth + 'px';
     dragGhost.style.transform = 'scale(1.15)';
-    dragGhost.style.boxShadow = '0 8px 20px rgba(43, 76, 126, 0.3)';
     document.body.appendChild(dragGhost);
-    dragGhost.style.left = (currX - sourceCard.offsetWidth / 2) + 'px';
-    dragGhost.style.top = (currY - 60) + 'px';
-    highlightTargetCells(currX, currY - 30, herb);
+    dragGhost.style.left = (x - card.offsetWidth / 2) + 'px';
+    dragGhost.style.top = (y - 60) + 'px';
+    highlightTargetCells(x, y - 30, herb);
   };
-
-  holdTimer = setTimeout(() => { beginDrag(startX, startY); }, 130);
-
-  const moveGhost = (ev) => {
-    const dx = Math.abs(ev.clientX - startX);
-    const dy = Math.abs(ev.clientY - startY);
+  const handleMove = (x, y, ev) => {
     if (!isDragging) {
-      if (dx > 12 || dy > 12) { clearTimeout(holdTimer); cleanup(); }
+      if (Math.abs(x - startX) > 10 || Math.abs(y - startY) > 10) {
+        moved = true;
+        clearTimeout(holdTimer);
+      }
       return;
     }
-    if (ev.cancelable) ev.preventDefault();
-    dragGhost.style.left = (ev.clientX - sourceCard.offsetWidth / 2) + 'px';
-    dragGhost.style.top = (ev.clientY - 60) + 'px';
-    highlightTargetCells(ev.clientX, ev.clientY - 30, herb);
+    if (ev && ev.cancelable) ev.preventDefault();
+    dragGhost.style.left = (x - card.offsetWidth / 2) + 'px';
+    dragGhost.style.top = (y - 60) + 'px';
+    highlightTargetCells(x, y - 30, herb);
   };
-
-  const cleanup = () => {
-    clearTimeout(holdTimer);
-    sourceCard.style.opacity = '1';
-    window.removeEventListener('contextmenu', preventContext);
-    window.removeEventListener('pointermove', moveGhost);
-    window.removeEventListener('pointerup', endDrag);
-    window.removeEventListener('pointercancel', endDrag);
-    if (dragGhost) { dragGhost.remove(); dragGhost = null; }
-    clearHighlights();
-  };
-
-  const endDrag = (ev) => {
+  const handleEnd = (x, y) => {
     const wasDragging = isDragging;
+    const wasMoved = moved;
     cleanup();
-    if (!wasDragging) return;
-    const targetCell = getCellAtPoint(ev.clientX, ev.clientY - 30);
-    if (targetCell) {
-      const row = parseInt(targetCell.dataset.row, 10);
-      const col = parseInt(targetCell.dataset.col, 10);
-      if (canPlace(herb, row, col)) {
-        state.inventory = state.inventory.filter(h => h.id !== herb.id);
-        state.placedHerbs.push({ herb, row, col });
-        saveGame();
-        renderInventory();
-        renderCauldron();
+    if (wasDragging) {
+      const targetCell = getCellAtPoint(x, y - 30);
+      if (targetCell) {
+        const row = parseInt(targetCell.dataset.row, 10);
+        const col = parseInt(targetCell.dataset.col, 10);
+        if (canPlace(herb, row, col)) {
+          state.inventory = state.inventory.filter(h => h.id !== herb.id);
+          state.placedHerbs.push({ herb, row, col });
+          selectedHerbId = null;
+          saveGame(); renderInventory(); renderCauldron();
+          return;
+        }
       }
+      renderInventory();
+    } else if (!wasMoved) {
+      selectedHerbId = (selectedHerbId === herb.id) ? null : herb.id;
+      renderInventory();
     }
   };
-
-  window.addEventListener('pointermove', moveGhost, { passive: false });
-  window.addEventListener('pointerup', endDrag);
-  window.addEventListener('pointercancel', endDrag);
+  const onTouchMove = (ev) => { const t = ev.touches[0]; handleMove(t.clientX, t.clientY, ev); };
+  const onTouchEnd = (ev) => { const t = ev.changedTouches[0]; handleEnd(t.clientX, t.clientY); };
+  const onMouseMove = (ev) => handleMove(ev.clientX, ev.clientY, ev);
+  const onMouseUp = (ev) => handleEnd(ev.clientX, ev.clientY);
+  card.addEventListener('touchstart', (ev) => {
+    const t = ev.touches[0];
+    startX = t.clientX; startY = t.clientY; isDragging = false; moved = false;
+    holdTimer = setTimeout(() => beginDrag(startX, startY), 150);
+    window.addEventListener('touchmove', onTouchMove, { passive: false });
+    window.addEventListener('touchend', onTouchEnd);
+  }, { passive: true });
+  card.addEventListener('mousedown', (ev) => {
+    if (ev.button !== 0) return;
+    startX = ev.clientX; startY = ev.clientY; isDragging = false; moved = false;
+    holdTimer = setTimeout(() => beginDrag(startX, startY), 120);
+    window.addEventListener('mousemove', onMouseMove);
+    window.addEventListener('mouseup', onMouseUp);
+  });
 }
-
 function getCellAtPoint(x, y) {
   const elem = document.elementFromPoint(x, y);
   return elem ? elem.closest('.grid-cell') : null;
