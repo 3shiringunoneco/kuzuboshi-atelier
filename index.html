@@ -48,7 +48,6 @@
     --glass-bg-strong: rgba(255, 255, 255, 0.92);
     --glass-border: rgba(255, 255, 255, 0.88);
     --glass-shadow: 0 4px 16px rgba(43, 76, 126, 0.08);
-    /* ペールトーン属性カラー（火・水・風・光） */
     --attr-fire: rgba(244, 184, 188, 0.88);
     --attr-fire-border: rgba(219, 146, 152, 0.92);
     --attr-fire-bg: rgba(244, 184, 188, 0.28);
@@ -85,10 +84,10 @@
     font-family: "Hiragino Kaku Gothic ProN", "Yu Gothic", "Meiryo", sans-serif;
     color: var(--text-main);
     background: linear-gradient(135deg, var(--bg-gradient-1) 0%, var(--bg-gradient-2) 60%, var(--bg-gradient-3) 100%);
-    min-height: 100dvh;
+    height: 100dvh;
     width: 100%;
     max-width: 100vw;
-    overflow-x: hidden;
+    overflow: hidden;
     display: flex;
     flex-direction: column;
     font-size: 13px;
@@ -171,18 +170,21 @@
     grid-template-columns: 31% 36% 33%;
     gap: 8px;
     padding: 6px 8px 8px 8px;
-    height: calc(100dvh - 50px);
+    min-height: 0;
     overflow: hidden;
   }
 
   @media (max-width: 780px) {
-    body { height: auto; overflow-y: auto; padding-bottom: env(safe-area-inset-bottom, 16px); }
-    #game-header { margin: 6px; padding: 6px 8px; }
+    body { height: 100dvh; overflow: hidden; padding-bottom: env(safe-area-inset-bottom, 4px); }
+    #game-header { margin: 4px 6px 0 6px; padding: 4px 8px; gap: 4px; }
     .debt-container { order: 3; max-width: 100%; width: 100%; flex-basis: 100%; }
-    #main-workspace { display: flex; flex-direction: column; height: auto; overflow: visible; gap: 10px; padding: 6px; }
-    .column-panel { width: 100%; overflow: visible; }
-    #inventory-list { max-height: 210px; grid-template-columns: repeat(3, 1fr); }
-    #shelf-list { max-height: 200px; }
+    #main-workspace { flex: 1; display: flex; flex-direction: column; height: auto; min-height: 0; overflow: hidden; gap: 6px; padding: 6px; }
+    .column-panel { width: 100%; min-height: 0; padding: 6px 8px; }
+    #left-panel, #right-panel { flex: 1; }
+    #cauldron-panel { flex: 0 0 auto; }
+    .cauldron-wrapper { padding: 2px 0; }
+    #inventory-list { flex: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; grid-template-columns: repeat(3, 1fr); }
+    #shelf-list { flex: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; }
   }
   .column-panel { display: flex; flex-direction: column; padding: 8px; overflow: hidden; }
   .section-title {
@@ -192,22 +194,22 @@
     display: flex; align-items: center; justify-content: space-between; flex-shrink: 0;
   }
 
-  .gather-section { display: flex; flex-direction: column; gap: 6px; margin-bottom: 8px; flex-shrink: 0; }
-  #btn-gather { width: 100%; padding: 8px; font-size: 12px; }
+  .gather-section { display: flex; flex-direction: column; gap: 6px; margin-bottom: 6px; flex-shrink: 0; }
+  #btn-gather { width: 100%; padding: 7px; font-size: 12px; }
   .dialogue-box {
     display: flex; align-items: center; gap: 8px;
     background: rgba(255, 255, 255, 0.72); border: 1px solid rgba(43, 76, 126, 0.25);
-    border-radius: 8px; padding: 6px 8px; min-height: 46px;
+    border-radius: 8px; padding: 5px 8px; min-height: 40px;
   }
   .chara-icon {
-    width: 28px; height: 28px; border-radius: 50%;
+    width: 26px; height: 26px; border-radius: 50%;
     background: linear-gradient(135deg, #3A6098 0%, #2B4C7E 100%);
     border: 1.5px solid var(--accent-beige);
     display: flex; align-items: center; justify-content: center;
-    font-size: 13px; color: #F4ECE1; flex-shrink: 0;
+    font-size: 12px; color: #F4ECE1; flex-shrink: 0;
     box-shadow: 0 2px 5px rgba(43, 76, 126, 0.2);
   }
-  .dialogue-text { font-size: 11px; line-height: 1.35; color: var(--text-main); }
+  .dialogue-text { font-size: 11px; line-height: 1.3; color: var(--text-main); }
   #inventory-list {
     flex: 1; overflow-y: auto; display: grid;
     grid-template-columns: repeat(2, 1fr); gap: 6px; padding: 2px; align-content: start;
@@ -221,7 +223,7 @@
     background: rgba(255, 255, 255, 0.75); border: 1px solid var(--accent-beige);
     border-radius: 8px; padding: 6px 4px 5px 4px;
     display: flex; flex-direction: column; align-items: center; justify-content: space-between;
-    position: relative; cursor: grab; touch-action: none; min-height: 72px;
+    position: relative; cursor: grab; touch-action: none; min-height: 68px;
     transition: border-color 0.15s ease, transform 0.1s ease;
   }
   .herb-item:hover { border-color: rgba(43, 76, 126, 0.45); }
@@ -236,7 +238,7 @@
   .attr-badge[data-attr="wind"] { background: var(--attr-wind-bg); color: var(--attr-wind-text); }
   .attr-badge[data-attr="light"] { background: var(--attr-light-bg); color: var(--attr-light-text); }
 
-  .mino-preview { display: grid; grid-template-columns: repeat(3, 13px); grid-template-rows: repeat(3, 13px); gap: 2px; margin-top: 12px; }
+  .mino-preview { display: grid; grid-template-columns: repeat(3, 13px); grid-template-rows: repeat(3, 13px); gap: 2px; margin-top: 10px; }
   .mino-cell { width: 13px; height: 13px; border-radius: 3px; }
   .mino-cell.filled { backdrop-filter: blur(2px); box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.8), 0 1px 2px rgba(0, 0, 0, 0.06); }
   .mino-cell.filled[data-attr="fire"] { background: var(--attr-fire); border: 1px solid var(--attr-fire-border); }
@@ -245,13 +247,13 @@
   .mino-cell.filled[data-attr="light"] { background: var(--attr-light); border: 1px solid var(--attr-light-border); }
   #cauldron-panel { align-items: center; justify-content: space-between; }
   #cauldron-panel .section-title { width: 100%; }
-  .cauldron-wrapper { flex: 1; display: flex; align-items: center; justify-content: center; width: 100%; padding: 6px 0; }
+  .cauldron-wrapper { flex: 1; display: flex; align-items: center; justify-content: center; width: 100%; padding: 4px 0; }
 
   #cauldron-grid {
     display: grid;
     grid-template-columns: repeat(var(--grid-size), var(--cell-size));
     grid-template-rows: repeat(var(--grid-size), var(--cell-size));
-    gap: 4px; padding: 8px;
+    gap: 4px; padding: 6px;
     background: linear-gradient(145deg, rgba(43, 76, 126, 0.08) 0%, rgba(230, 213, 184, 0.25) 100%);
     border: 1.5px solid rgba(43, 76, 126, 0.35); border-radius: 12px;
     box-shadow: inset 0 2px 8px rgba(43, 76, 126, 0.08);
@@ -276,21 +278,21 @@
   .craft-status-box {
     width: 100%; background: rgba(255, 255, 255, 0.78);
     border: 1px solid rgba(43, 76, 126, 0.22); border-radius: 8px;
-    padding: 6px 8px; text-align: center; margin-bottom: 6px;
+    padding: 5px 8px; text-align: center; margin-bottom: 5px;
   }
-  .combo-preview { font-size: 11.5px; font-weight: bold; color: var(--text-sub); margin-bottom: 3px; }
-  .quality-preview { font-size: 11.5px; font-weight: bold; color: var(--text-main); }
+  .combo-preview { font-size: 11.5px; font-weight: bold; color: var(--text-sub); margin-bottom: 2px; }
+  .quality-preview { font-size: 11px; font-weight: bold; color: var(--text-main); }
   .quality-high { color: var(--accent-ultramarine); }
   .quality-warn { color: #9E4747; font-size: 11px; }
 
   .craft-actions { width: 100%; display: flex; gap: 8px; flex-shrink: 0; }
-  .craft-actions button { flex: 1; padding: 9px 6px; }
+  .craft-actions button { flex: 1; padding: 8px 6px; }
 
-  #shelf-list { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 5px; padding-right: 2px; margin-bottom: 6px; }
+  #shelf-list { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 5px; padding-right: 2px; margin-bottom: 5px; }
   .shelf-slot {
     background: rgba(255, 255, 255, 0.82); border: 1px solid var(--accent-beige);
-    border-radius: 8px; padding: 5px 8px; display: flex; align-items: center;
-    justify-content: space-between; min-height: 42px; position: relative;
+    border-radius: 8px; padding: 4px 8px; display: flex; align-items: center;
+    justify-content: space-between; min-height: 38px; position: relative;
   }
   .shelf-slot.empty {
     background: rgba(255, 255, 255, 0.42); border: 1px dashed rgba(43, 76, 126, 0.3);
@@ -304,9 +306,9 @@
     padding: 2px 6px; border-radius: 6px; border: 1px solid rgba(43, 76, 126, 0.25); white-space: nowrap;
   }
 
-  .upgrade-actions { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; flex-shrink: 0; }
-  .upgrade-actions button { font-size: 11px; padding: 6px 4px; flex-direction: column; gap: 1px; line-height: 1.25; }
-  .upgrade-cost { font-size: 10px; color: var(--text-sub); font-weight: normal; }
+  .upgrade-actions { display: grid; grid-template-columns: repeat(2, 1fr); gap: 5px; flex-shrink: 0; }
+  .upgrade-actions button { font-size: 11px; padding: 5px 4px; flex-direction: column; gap: 1px; line-height: 1.2; }
+  .upgrade-cost { font-size: 9.5px; color: var(--text-sub); font-weight: normal; }
   #result-modal {
     display: none; position: fixed; inset: 0; background: rgba(30, 45, 70, 0.45);
     backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px);
@@ -386,7 +388,7 @@
       <div class="section-title"><span><span class="star-deco">✦</span> 錬金釜（1回 1個完成）</span><span id="cauldron-size-label" style="font-size:11px; color:var(--text-sub);">3 × 3</span></div>
       <div class="cauldron-wrapper"><div id="cauldron-grid" data-rows="3" data-cols="3"></div></div>
       <div class="craft-status-box">
-        <div class="combo-preview" id="combo-preview">異なる2属性以上を入れて調合</div>
+        <div class="combo-preview" id="combo-preview">異なる2属性以上を入れて調合（マス数自由！）</div>
         <div class="quality-preview" id="quality-preview">投入数：0個 <span style="font-size:10px; font-weight:normal; color:var(--text-sub);">（多く埋めるほど高品質＆高単価）</span></div>
       </div>
       <div class="craft-actions">
@@ -687,9 +689,10 @@
     return state.attrBag.pop();
   }
 
-  function generateRandomShape(maxBlocks) {
-    const minBlocks = state.cauldronSize >= 4 ? 3 : 2;
-    const blockCount = Math.floor(Math.random() * (maxBlocks - minBlocks + 1)) + minBlocks;
+  function generateRandomShape(maxBlocks, forceSmall = false) {
+    const minBlocks = 1;
+    const upperBlocks = forceSmall ? 2 : maxBlocks;
+    const blockCount = Math.floor(Math.random() * (upperBlocks - minBlocks + 1)) + minBlocks;
     const cells = [{ r: 0, c: 0 }];
     const dirs = [{ dr: -1, dc: 0 }, { dr: 1, dc: 0 }, { dr: 0, dc: -1 }, { dr: 0, dc: 1 }];
 
@@ -720,10 +723,10 @@
     return grid;
   }
 
-  function createRandomHerb(allowLight = true) {
+  function createRandomHerb(allowLight = true, forceSmall = false) {
     const attr = drawAttrFromBag(allowLight);
     const maxBlocks = state.cauldronSize === 3 ? 4 : state.cauldronSize === 4 ? 5 : 6;
-    return { id: 'herb-' + (herbIdCounter++), attr, shape: generateRandomShape(maxBlocks) };
+    return { id: 'herb-' + (herbIdCounter++), attr, shape: generateRandomShape(maxBlocks, forceSmall) };
   }
 
   function initGame() {
@@ -741,7 +744,7 @@
 
   function setupInitialData() {
     state.attrBag = new Array();
-    state.inventory = [createRandomHerb(false), createRandomHerb(false), createRandomHerb(false), createRandomHerb(false)];
+    state.inventory = [createRandomHerb(false, true), createRandomHerb(false, false), createRandomHerb(false, false), createRandomHerb(false, false)];
     state.shelf = new Array();
     state.placedHerbs = new Array();
   }
@@ -799,7 +802,7 @@
     el.cauldronTitle.innerHTML = '<span class="star-deco">✦</span> 錬金釜（1回 ' + getBatchCount() + '個完成）';
     el.cauldronSizeLabel.textContent = size + ' × ' + size;
     document.documentElement.style.setProperty('--grid-size', size);
-    const cellPx = size === 3 ? 48 : size === 4 ? 40 : 34;
+    const cellPx = size === 3 ? 46 : size === 4 ? 38 : 31;
     document.documentElement.style.setProperty('--cell-size', cellPx + 'px');
     el.cauldronGrid.innerHTML = '';
     const board = getOccupiedBoard();
@@ -968,44 +971,55 @@
     const sortedAttrs = Array.from(attrSet).sort();
     const comboKey = sortedAttrs.join('+');
     let recipe = RECIPES[comboKey] || null;
-    let blockReason = '';
-    if (recipe && sortedAttrs.length === 4 && filledCells < totalCells) {
-      recipe = null;
-      blockReason = 'エリキシル剤は釜の全マス埋めが必須（あと' + (totalCells - filledCells) + 'マス）';
-    }
-    let qualityLabel = '—', priceMult = 1.0, sellRate = 0.75, qualityClass = '';
     const isFullPerfect = (filledCells === totalCells);
+
+    if (recipe && sortedAttrs.length === 4 && !isFullPerfect) {
+      recipe = { name: 'カオス・ブレンド', basePrice: 3500 };
+    }
+
+    let qualityLabel = '—', priceMult = 1.0, sellRate = 0.70, qualityClass = '';
+    const emptyCells = totalCells - filledCells;
+
     if (pieces > 0) {
-      if (filledCells >= 9) {
-        qualityLabel = isFullPerfect ? '✦極上・満タン完璧✦' : '✦極上・最高品質✦';
-        priceMult = isFullPerfect ? 1.8 : 1.4;
-        sellRate = isFullPerfect ? 0.98 : 0.90;
+      if (isFullPerfect) {
+        qualityLabel = '✦極上・満タン完璧✦';
+        priceMult = 1.8;
+        sellRate = 0.98;
         qualityClass = 'quality-high';
-      } else if (filledCells >= 6) {
-        qualityLabel = '✦最高品質✦'; priceMult = 1.15; sellRate = 0.80; qualityClass = 'quality-high';
+      } else if (emptyCells <= 2) {
+        qualityLabel = '✦最高品質✦';
+        priceMult = 1.25;
+        sellRate = 0.85;
+        qualityClass = 'quality-high';
+      } else if (filledCells >= Math.ceil(totalCells * 0.5)) {
+        qualityLabel = '良品';
+        priceMult = 1.0;
+        sellRate = 0.70;
       } else if (filledCells >= 4) {
-        qualityLabel = '良品'; priceMult = 0.90; sellRate = 0.65;
+        qualityLabel = '並品';
+        priceMult = 0.80;
+        sellRate = 0.58;
       } else {
-        qualityLabel = '試作品（小盛）'; priceMult = 0.65; sellRate = 0.50;
+        qualityLabel = '試作品（小盛）';
+        priceMult = 0.55;
+        sellRate = 0.45;
       }
     }
     const cellBonus = 1 + (filledCells * 0.08);
     const finalPrice = recipe ? Math.round((recipe.basePrice * priceMult * cellBonus) / 10) * 10 : 0;
-    return { pieces, filledCells, totalCells, isFullPerfect, sortedAttrs, recipe, blockReason, qualityLabel, sellRate, qualityClass, finalPrice };
+    return { pieces, filledCells, totalCells, isFullPerfect, sortedAttrs, recipe, qualityLabel, sellRate, qualityClass, finalPrice };
   }
 
   function updateCraftPreview() {
     const info = evaluateCauldron();
     if (info.pieces === 0) {
-      el.comboPreview.innerHTML = '異なる2属性以上を入れて調合';
+      el.comboPreview.innerHTML = '異なる2属性以上を入れて調合（マス数自由！）';
       el.qualityPreview.innerHTML = '投入数：0個 <span style="font-size:10px; color:var(--text-sub);">（同属性重複OK・多いほど高品質）</span>';
       return;
     }
     const attrText = info.sortedAttrs.map(a => ATTR_NAMES[a]).join(' × ');
     if (info.recipe) {
       el.comboPreview.innerHTML = 'レシピ：<strong style="color:var(--accent-ultramarine);">' + info.recipe.name + '</strong>（' + attrText + '）';
-    } else if (info.blockReason) {
-      el.comboPreview.innerHTML = '<span class="quality-warn">' + info.blockReason + '</span>';
     } else {
       el.comboPreview.innerHTML = '属性：' + attrText + ' <span class="quality-warn">（あと1属性以上必要）</span>';
     }
@@ -1016,7 +1030,9 @@
     if (state.ap <= 0) { say('warnAp'); return; }
     state.ap -= 1;
     const count = Math.floor(Math.random() * 3) + 4;
-    for (let i = 0; i < count; i++) state.inventory.push(createRandomHerb(true));
+    // 1回の採取で必ず最初の1個は1〜2マスの小さな調整用ピースを保証
+    state.inventory.push(createRandomHerb(true, true));
+    for (let i = 1; i < count; i++) state.inventory.push(createRandomHerb(true, false));
     say('gather'); saveGame(); renderHeader(); renderInventory();
   });
 
@@ -1040,7 +1056,7 @@
     }
     state.placedHerbs.length = 0;
     if (info.recipe.isElixir) say('craftElixir');
-    else if (info.isFullPerfect || info.filledCells >= 9) say('craftPerfect');
+    else if (info.isFullPerfect) say('craftPerfect');
     else say('craftGood');
     saveGame(); renderHeader(); renderCauldron(); renderShelf();
   });
