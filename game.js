@@ -162,7 +162,7 @@ function evaluateCauldron() {
   let recipe = RECIPES[comboKey] || null;
   const isFullPerfect = (filledCells === totalCells);
   if (recipe && sortedAttrs.length === 4 && !isFullPerfect) {
-    recipe = { name: 'カオス・ブレンド', basePrice: 3500 };
+    recipe = { name: 'カオス・ブレンド', basePrice: 1800 };
   }
   let qualityLabel = '—', priceMult = 1.0, sellRate = 0.70, qualityClass = '';
   const emptyCells = totalCells - filledCells;
