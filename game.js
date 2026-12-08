@@ -279,7 +279,7 @@ document.getElementById('btn-next-day').addEventListener('click', () => {
 document.getElementById('btn-hard-reset').addEventListener('click', () => {
   if (!window.confirm('現在の進行データを消去して、1日目からやり直しますか？')) return;
   localStorage.removeItem('kuzuboshi_atelier_v2');
-  state = { day: 1, ap: 3, maxAp: 3, apUpgradeCost: 8000, money: 5000, debt: 1000000, hasSeenEnding: false, cauldronSize: 3, cauldronUpgradeCost: 15000, shelfCapacity: 4, shelfUpgradeCost: 10000, attrBag: new Array(), inventory: new Array(), placedHerbs: new Array(), shelf: new Array() };
+  state = { day: 1, ap: 3, maxAp: 3, apUpgradeCost: 8000, money: 5000, debt: 500000, hasSeenEnding: false, cauldronSize: 3, cauldronUpgradeCost: 15000, shelfCapacity: 4, shelfUpgradeCost: 10000, attrBag: new Array(), inventory: new Array(), placedHerbs: new Array(), shelf: new Array() };
   setupInitialData(); saveGame(); renderAll(); startOpening();
 });
 function setupInitialData() {
