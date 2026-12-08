@@ -321,7 +321,7 @@ function initGame() {
     try {
       state = JSON.parse(saved);
       if (!state.attrBag) state.attrBag = new Array();
-      if (state.currentQuest === undefined) generateNewQuest();
+      if (!state.currentQuest) generateNewQuest();
       herbIdCounter = 1000;
       potionIdCounter = 1000;
     } catch (e) { setupInitialData(); startOpening(); }
