@@ -282,7 +282,8 @@ document.getElementById('btn-hard-reset').addEventListener('click', () => {
   localStorage.removeItem('kuzuboshi_atelier_v2');
   state = { day: 1, ap: 3, maxAp: 3, apUpgradeCost: 8000, money: 5000, debt: 500000, hasSeenEnding: false, cauldronSize: 3, cauldronUpgradeCost: 15000, shelfCapacity: 4, shelfUpgradeCost: 10000, attrBag: new Array(), inventory: new Array(), placedHerbs: new Array(), shelf: new Array() };
   setupInitialData(); saveGame(); renderAll(); startOpening();
-});const QUEST_CLIENTS = ['駆け出しの冒険者', '酒場のマスター', '旅の商人', '魔王', '隣町の薬士', '大剣を背負った女性'];
+});
+const QUEST_CLIENTS = ['駆け出しの冒険者', '酒場のマスター', '旅の商人', '魔王', '隣町の薬士', '大剣を背負った女性'];
 function generateNewQuest() {
   const keys = Object.keys(RECIPES).filter(k => !RECIPES[k].isElixir);
   const pickKey = keys[Math.floor(Math.random() * keys.length)];
