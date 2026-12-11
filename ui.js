@@ -1,242 +1,302 @@
-function renderAll() {
-  document.getElementById('ui-day').textContent = save.day + '日目';
-  document.getElementById('ui-location').textContent =
-    state.mode === 'atelier' ? 'アトリエ' : '遺跡 ' + state.floor + 'F';
-
-  const lan = getLanternInfo();
-  document.getElementById('ui-relic-name').textContent = lan.name;
-  document.getElementById('tab-exchange').textContent = '✦ 交換所（' + save.kuzuPoint + '枚）';
-
-  const pool = state.mode === 'explore' ? state.bag : save.warehouse;
-  const topRecoverBtn = document.getElementById('btn-recover-light');
-  if (topRecoverBtn) {
-    topRecoverBtn.disabled =
-      (state.mode !== 'explore') || (pool.mat_dust || 0) <= 0 || state.light >= state.maxLight;
+const el = {
+  dayCount: document.getElementById('day-count'),
+  apCurrent: document.getElementById('ap-current'),
+  apMax: document.getElementById('ap-max'),
+  apDots: document.getElementById('ap-dots'),
+  goldAmount: document.getElementById('current-gold'),
+  debtRemaining: document.getElementById('debt-remaining'),
+  debtBar: document.getElementById('debt-progress-bar'),
+  dialogueText: document.getElementById('dialogue-text'),
+  inventoryCount: document.getElementById('inventory-count'),
+  inventoryList: document.getElementById('inventory-list'),
+  cauldronTitle: document.querySelector('#cauldron-panel .section-title span:first-child'),
+  cauldronSizeLabel: document.getElementById('cauldron-size-label'),
+  cauldronGrid: document.getElementById('cauldron-grid'),
+  comboPreview: document.getElementById('combo-preview'),
+  qualityPreview: document.getElementById('quality-preview'),
+  shelfCountLabel: document.getElementById('shelf-capacity'),
+  shelfList: document.getElementById('shelf-list'),
+  costUpgradeCauldron: document.getElementById('cauldron-upgrade-cost'),
+  costUpgradeShelf: document.getElementById('shelf-upgrade-cost'),
+  costUpgradeAp: document.getElementById('ap-upgrade-cost'),
+  costRepayExtra: document.getElementById('repay-extra-cost'),
+  questBox: document.getElementById('quest-box'),
+  resultModal: document.getElementById('result-modal')
+};
+let selectedHerbId = null;
+function say(category) {
+  const list = DIALOGUES[category];
+  if (!list || list.length === 0 || !el.dialogueText) return;
+  el.dialogueText.textContent = list[Math.floor(Math.random() * list.length)];
+}
+function renderHeader() {
+  el.dayCount.textContent = state.day;
+  el.apCurrent.textContent = state.ap;
+  el.apMax.textContent = state.maxAp;
+  el.apDots.textContent = '✦'.repeat(state.ap) + '✧'.repeat(Math.max(0, state.maxAp - state.ap));
+  el.goldAmount.textContent = state.money.toLocaleString();
+  el.debtRemaining.textContent = Math.max(0, state.debt).toLocaleString();
+  const paidRatio = Math.min(100, Math.max(0, ((TARGET_DEBT - state.debt) / TARGET_DEBT) * 100));
+  el.debtBar.style.width = paidRatio + '%';
+}
+function renderInventory() {
+  el.inventoryCount.textContent = state.inventory.length + '個';
+  el.inventoryList.innerHTML = '';
+  if (selectedHerbId && !state.inventory.some(h => h.id === selectedHerbId)) {
+    selectedHerbId = null;
   }
-
-  document.getElementById('ui-bag-label').textContent =
-    state.mode === 'explore' ? '✦ 携行バッグ' : '✦ 預かり（くずぼし）';
-
-  const bagRow = document.getElementById('ui-mini-bag');
-  const keys = Object.keys(ITEM_DB).filter(function(k) { return (pool[k] || 0) > 0; });
-  bagRow.innerHTML = keys.length
-    ? keys.map(function(k) { return '<span class="bag-chip">' + ITEM_DB[k].icon + ' ' + ITEM_DB[k].name + ' ×' + pool[k] + '</span>'; }).join('')
-    : '<span class="item-sub">所持なし</span>';
-
-  const topActions = document.getElementById('ui-top-actions');
-  if (state.mode === 'atelier') {
-    topActions.innerHTML = '';
-  } else {
-    const curTile = state.grid[state.pos.r][state.pos.c];
-    if (curTile.type === 'stairs') {
-      topActions.innerHTML =
-        '<button class="btn btn-primary" onclick="openStairsConfirmModal()" ' + (state.enemy ? 'disabled' : '') + '>✦ 階段を調べる ✦</button>' +
-        '<button class="btn btn-soft" onclick="returnToAtelier(false)" ' + (state.enemy ? 'disabled' : '') + '>✦ 帰還 ✦</button>';
-    } else {
-      topActions.innerHTML = '<button class="btn btn-soft" onclick="returnToAtelier(false)" ' + (state.enemy ? 'disabled' : '') + '>✦ 帰還 ✦</button>';
+  state.inventory.forEach(herb => {
+    const card = document.createElement('div');
+    card.className = 'herb-item';
+    card.dataset.herbId = herb.id;
+    if (selectedHerbId === herb.id) {
+      card.style.border = '2px solid #2B4C7E';
+      card.style.background = 'rgba(235, 243, 255, 0.95)';
+    }
+    const badge = document.createElement('span');
+    badge.className = 'attr-badge';
+    badge.dataset.attr = herb.attr;
+    badge.textContent = ATTR_NAMES[herb.attr];
+    card.appendChild(badge);
+    const preview = document.createElement('div');
+    preview.className = 'mino-preview';
+    const gridDim = Math.max(3, herb.shape.length, herb.shape[0].length);
+    const cellPx = gridDim === 3 ? 13 : 10;
+    preview.style.gridTemplateColumns = 'repeat(' + gridDim + ', ' + cellPx + 'px)';
+    preview.style.gridTemplateRows = 'repeat(' + gridDim + ', ' + cellPx + 'px)';
+    for (let r = 0; r < gridDim; r++) {
+      for (let c = 0; c < gridDim; c++) {
+        const cell = document.createElement('div');
+        cell.className = 'mino-cell';
+        cell.style.width = cellPx + 'px';
+        cell.style.height = cellPx + 'px';
+        if (herb.shape[r] && herb.shape[r][c] === 1) { cell.classList.add('filled'); cell.dataset.attr = herb.attr; }
+        preview.appendChild(cell);
+      }
+    }
+    card.appendChild(preview);
+    setupHerbTouchAndDrag(card, herb);
+    el.inventoryList.appendChild(card);
+  });
+}
+function getBatchCount() { return state.cauldronSize === 3 ? 1 : state.cauldronSize === 4 ? 2 : 3; }
+function renderCauldron() {
+  const size = state.cauldronSize;
+  el.cauldronTitle.innerHTML = '<span class="star-deco">✦</span> 錬金釜（1回 ' + getBatchCount() + '個完成）';
+  el.cauldronSizeLabel.textContent = size + ' × ' + size;
+  document.documentElement.style.setProperty('--grid-size', size);
+  const cellPx = size === 3 ? 46 : size === 4 ? 38 : 31;
+  document.documentElement.style.setProperty('--cell-size', cellPx + 'px');
+  el.cauldronGrid.innerHTML = '';
+  const board = getOccupiedBoard();
+  for (let r = 0; r < size; r++) {
+    for (let c = 0; c < size; c++) {
+      const cell = document.createElement('div');
+      cell.className = 'grid-cell';
+      cell.dataset.row = r;
+      cell.dataset.col = c;
+      const placedData = board[r][c];
+      if (placedData) {
+        cell.classList.add('occupied');
+        cell.dataset.attr = placedData.attr;
+        cell.title = 'タップで手持ちに戻す';
+        cell.addEventListener('click', () => removePlacedHerb(placedData.herbId));
+      } else {
+        cell.addEventListener('click', () => placeSelectedHerbAt(r, c));
+      }
+      el.cauldronGrid.appendChild(cell);
     }
   }
-
-  document.getElementById('ui-kuzuboshi').textContent = state.kuzuQuote;
-  renderAtelierContent();
-  renderMapArea();
-
-  document.getElementById('ui-party-lv').textContent = '探索 Lv.' + state.level;
-
-  const frontKey = state.frontChar;
-  const backKey = frontKey === 'hotaru' ? 'nibe' : 'hotaru';
-  const fObj = state[frontKey];
-  const bObj = state[backKey];
-
-  const fPct = ((fObj.hp / fObj.maxHp) * 100) + '%';
-  const fNameEl = document.getElementById('ui-front-name');
-  fNameEl.textContent = '✦ ' + fObj.name;
-  fNameEl.className = 'char-label ' + (frontKey === 'hotaru' ? 'name-hotaru' : 'name-nibe');
-  document.getElementById('ui-front-hp').textContent = fObj.hp + '/' + fObj.maxHp;
-  document.getElementById('ui-front-bar').style.width = fPct;
-  document.getElementById('ui-front-ghost').style.width = fPct;
-  document.getElementById('ui-front-bar').className = frontKey === 'hotaru' ? 'bar-fill-pink' : 'bar-fill-blue';
-
-  const bPct = ((bObj.hp / bObj.maxHp) * 100) + '%';
-  const bNameEl = document.getElementById('ui-back-name');
-  bNameEl.textContent = '✦ ' + bObj.name;
-  bNameEl.className = 'char-label ' + (backKey === 'hotaru' ? 'name-hotaru' : 'name-nibe');
-  document.getElementById('ui-back-hp').textContent = bObj.hp + '/' + bObj.maxHp;
-  document.getElementById('ui-back-bar').style.width = bPct;
-  document.getElementById('ui-back-ghost').style.width = bPct;
-  document.getElementById('ui-back-bar').className = backKey === 'hotaru' ? 'bar-fill-pink' : 'bar-fill-blue';
-
-  const enemyBox = document.getElementById('ui-enemy-box');
-  if (state.enemy) {
-    const ePct = ((state.enemy.hp / state.enemy.maxHp) * 100) + '%';
-    enemyBox.classList.add('enemy-active');
-    document.getElementById('ui-enemy-name').textContent = '⚔ ' + state.enemy.name + ' ATK ' + state.enemy.atk;
-    document.getElementById('ui-enemy-hp').textContent = state.enemy.hp + '/' + state.enemy.maxHp;
-    document.getElementById('ui-enemy-bar').style.width = ePct;
-    document.getElementById('ui-enemy-ghost').style.width = ePct;
-  } else {
-    enemyBox.classList.remove('enemy-active');
-    document.getElementById('ui-enemy-name').textContent = '✦ 静寂';
-    document.getElementById('ui-enemy-hp').textContent = '-- / --';
-    document.getElementById('ui-enemy-bar').style.width = '0%';
-    document.getElementById('ui-enemy-ghost').style.width = '0%';
-  }
-
-  const logBox = document.getElementById('ui-log-box');
-  logBox.innerHTML = state.logs.map(function(l) {
-    const cls = l.speaker === 'hotaru' ? 'log-line hotaru' : (l.speaker === 'event' ? 'log-line event' : 'log-line');
-    return '<div class="' + cls + '">' + l.text + '</div>';
-  }).join('');
-  logBox.scrollTop = logBox.scrollHeight;
-
-  renderCommandArea(pool);
+  updateCraftPreview();
 }
-
-function renderCommandArea(pool) {
-  const cmdContainer = document.querySelector('.action-grid-4');
-  if (!cmdContainer) return;
-
-  const inBattle = (state.mode === 'explore' && !!state.enemy);
-  const isFullHp = (state.hotaru.hp >= state.hotaru.maxHp && state.nibe.hp >= state.nibe.maxHp);
-  const salveCount = pool.heal_salve || 0;
-  const canHeal = (state.mode === 'explore') && salveCount > 0 && !isFullHp;
-
-  if (inBattle) {
-    const flamCount = pool.bomb_flam || 0;
-    const canBomb = flamCount > 0;
-    const stars = '✦'.repeat(state.swapLeft) + '✧'.repeat(3 - state.swapLeft);
-    const canSwap = state.swapLeft > 0 && !state.swapCooldown;
-
-    cmdContainer.classList.remove('mode-explore-cmd');
-    cmdContainer.innerHTML =
-      '<button id="btn-cmd-atk" class="btn btn-primary" onclick="battleAttack()">攻撃</button>' +
-      '<button id="btn-cmd-heal" class="btn btn-soft" onclick="battleHeal()" ' + (!canHeal ? 'disabled' : '') + '>回復' + (salveCount > 0 ? ' ×' + salveCount : '') + '</button>' +
-      '<button id="btn-cmd-bomb" class="btn btn-pink" onclick="battleBomb()" ' + (!canBomb ? 'disabled' : '') + '>フラム' + (flamCount > 0 ? ' ×' + flamCount : '') + '</button>' +
-      '<button id="btn-cmd-swap" class="btn btn-soft" onclick="battleSwap()" ' + (!canSwap ? 'disabled' : '') + '>交代 ' + stars + '</button>';
-  } else {
-    const dustCount = pool.mat_dust || 0;
-    const canStoke = (state.mode === 'explore') && dustCount > 0 && state.light < state.maxLight;
-    const isLowLight = (state.mode === 'explore' && state.light <= 3);
-    const lanternWarnClass = isLowLight ? ' btn-lantern-warn' : ' btn-soft';
-
-    cmdContainer.classList.add('mode-explore-cmd');
-    cmdContainer.innerHTML =
-      '<button id="btn-cmd-heal" class="btn btn-soft" onclick="battleHeal()" ' + (!canHeal ? 'disabled' : '') + '>回復（×' + salveCount + '）</button>' +
-      '<button id="btn-cmd-lantern" class="btn' + lanternWarnClass + '" onclick="checkLanternStatus()">✦ ランタン ' + state.light + '/' + state.maxLight + '</button>' +
-      '<button id="btn-cmd-stoke" class="btn btn-primary cmd-span-2" onclick="recoverLightWithDust()" ' + (!canStoke ? 'disabled' : '') + '>✧ 星屑の欠片をくべる（×' + dustCount + '）</button>';
+function placeSelectedHerbAt(row, col) {
+  if (!selectedHerbId) return;
+  const herb = state.inventory.find(h => h.id === selectedHerbId);
+  if (!herb) return;
+  if (canPlace(herb, row, col)) {
+    state.inventory = state.inventory.filter(h => h.id !== herb.id);
+    state.placedHerbs.push({ herb, row, col });
+    selectedHerbId = null;
+    saveGame(); renderInventory(); renderCauldron();
   }
 }
-function renderMapArea() {
-  const header = document.getElementById('ui-map-header');
-  const area = document.getElementById('ui-map-area');
-
-  if (state.mode === 'atelier') {
-    header.innerHTML = '<span class="star">✦</span>星見のアトリエ';
-    const clearBadge = (save.clearCount && save.clearCount > 0)
-      ? ' ／ <span style="color:#F4D5CE; font-weight:bold;">★踏破 ' + save.clearCount + '回</span>'
-      : '';
-    area.innerHTML =
-      '<div style="text-align:center; padding:12px; display:flex; flex-direction:column; gap:8px; align-items:center; color:var(--text-light);">' +
-      '<div style="font-weight:bold; color:var(--text-light); text-shadow:0 1px 4px rgba(0,0,0,0.25);">✦ まよいぼしの遺跡（全5F） ✦</div>' +
-      '<div style="font-size:11px; color:rgba(255, 255, 255, 0.9); line-height:1.6;">' +
-      '最深到達：<strong style="color:#FFFFFF;">' + save.bestFloor + 'F</strong> ／ 宮瀬遭遇：<strong style="color:#FFFFFF;">' + save.miyaseMetCount + '回</strong>' + clearBadge +
-      '</div>' +
-      '<button class="btn btn-primary" style="flex:none; padding:7px 22px;" onclick="startExpedition()">✦ 遺跡へ出発（' + save.day + '日目） ✦</button>' +
-      '</div>';
+function renderShelf() {
+  el.shelfCountLabel.textContent = state.shelf.length + ' / ' + state.shelfCapacity + ' 枠';
+  el.shelfList.innerHTML = '';
+  for (let i = 0; i < state.shelfCapacity; i++) {
+    const potion = state.shelf[i];
+    const slot = document.createElement('div');
+    if (potion) {
+      slot.className = 'shelf-slot';
+      const infoDiv = document.createElement('div');
+      infoDiv.className = 'potion-info';
+      const nameDiv = document.createElement('div');
+      nameDiv.className = 'potion-name';
+      nameDiv.textContent = '✦ ' + potion.name;
+      infoDiv.appendChild(nameDiv);
+      const metaDiv = document.createElement('div');
+      metaDiv.className = 'potion-meta';
+      metaDiv.textContent = '品質：' + potion.qualityLabel + (potion.isUnsold ? ' [売れ残り]' : '');
+      infoDiv.appendChild(metaDiv);
+      const priceDiv = document.createElement('div');
+      priceDiv.className = 'potion-price';
+      priceDiv.textContent = potion.price.toLocaleString() + ' G';
+      slot.appendChild(infoDiv);
+      slot.appendChild(priceDiv);
+    } else {
+      slot.className = 'shelf-slot empty';
+      slot.textContent = '— 空きスロット —';
+    }
+    el.shelfList.appendChild(slot);
+  }
+  el.costUpgradeCauldron.textContent = state.cauldronSize >= 5 ? 'MAX' : state.cauldronUpgradeCost.toLocaleString() + ' G';
+  el.costUpgradeShelf.textContent = state.shelfCapacity >= 10 ? 'MAX' : state.shelfUpgradeCost.toLocaleString() + ' G';
+  el.costUpgradeAp.textContent = state.maxAp >= 5 ? 'MAX' : state.apUpgradeCost.toLocaleString() + ' G';
+  const repayAmount = Math.min(10000, state.debt);
+  el.costRepayExtra.textContent = state.debt <= 0 ? '完済済' : repayAmount.toLocaleString() + ' G';
+}
+function renderAll() { renderHeader(); renderInventory(); renderCauldron(); renderShelf(); renderQuest(); }
+function renderQuest() {
+  const box = document.getElementById('quest-box');
+  if (!box) return;
+  const q = state.currentQuest;
+  if (!q) {
+    box.innerHTML = '<div class="quest-header"><span>✦ 掲示板の依頼</span><span>本日分は完了済</span></div><div class="quest-body" style="color:var(--text-sub); font-size:10.5px;">翌朝になると新しい依頼が届きます。</div>';
     return;
   }
-
-  header.innerHTML = '<span class="star">✦</span>まよいぼしの遺跡 ' + state.floor + 'F / ' + state.maxFloors + 'F';
-
-  const icons = {
-    start: '⌂', empty: '·', dust: '✧', herb: '✦',
-    rest: '❤', event: '？', enemy: '⚔', stairs: '▼', altar: '✦', wall: ''
+  const matches = state.shelf.filter(p => p.name.trim() === q.targetName.trim());
+  const hasMatch = matches.length > 0;
+  let displayReward = q.reward;
+  if (hasMatch) {
+    const bestPrice = Math.max(...matches.map(p => p.price));
+    displayReward = Math.max(q.reward, Math.round((bestPrice * 1.5) / 10) * 10);
+  }
+  const btnHtml = hasMatch
+    ? '<button id="btn-deliver-quest" class="btn-primary">✦ 納品する</button>'
+    : '<button id="btn-skip-quest" class="btn-sub">見送る</button>';
+  box.innerHTML = '<div class="quest-header"><span>✦ 依頼：' + q.client + '</span><span>' + (hasMatch ? '納品可能！' : '調合待ち') + '</span></div>'
+    + '<div class="quest-body">「<strong>' + q.targetName + '</strong>」を1個納品してほしい！</div>'
+    + '<div class="quest-footer"><span class="quest-reward">報酬：' + displayReward.toLocaleString() + ' G' + (hasMatch ? '（品質UP）' : '') + '</span>' + btnHtml + '</div>';
+  const deliverBtn = document.getElementById('btn-deliver-quest');
+  if (deliverBtn) deliverBtn.addEventListener('click', completeQuest);
+  const skipBtn = document.getElementById('btn-skip-quest');
+  if (skipBtn) skipBtn.addEventListener('click', skipQuest);
+}
+function updateCraftPreview() {
+  const info = evaluateCauldron();
+  if (info.pieces === 0) {
+    el.comboPreview.innerHTML = '異なる2属性以上を入れて調合';
+    el.qualityPreview.innerHTML = '投入数：0個 <span style="font-size:10px; color:var(--text-sub);">（同属性重複OK・多いほど高品質）</span>';
+    return;
+  }
+  const attrText = info.sortedAttrs.map(a => ATTR_NAMES[a]).join(' × ');
+  if (info.recipe) {
+    el.comboPreview.innerHTML = 'レシピ：<strong style="color:var(--accent-ultramarine);">' + info.recipe.name + '</strong>（' + attrText + '）';
+  } else {
+    el.comboPreview.innerHTML = '属性：' + attrText + ' <span class="quality-warn">（あと1属性以上必要）</span>';
+  }
+  const priceHint = info.recipe ? ' ／ 予想売価 ' + info.finalPrice.toLocaleString() + ' G' : '';
+  el.qualityPreview.innerHTML = '投入 ' + info.sortedAttrs.length + '属性（' + info.filledCells + '/' + info.totalCells + 'マス）：<span class="' + info.qualityClass + '">' + info.qualityLabel + '</span>' + priceHint;
+}
+let dragGhost = null;
+function setupHerbTouchAndDrag(card, herb) {
+  let startX = 0, startY = 0, isDragging = false, moved = false, holdTimer = null;
+  const cleanup = () => {
+    clearTimeout(holdTimer);
+    card.style.opacity = '1';
+    window.removeEventListener('touchmove', onTouchMove);
+    window.removeEventListener('touchend', onTouchEnd);
+    window.removeEventListener('mousemove', onMouseMove);
+    window.removeEventListener('mouseup', onMouseUp);
+    if (dragGhost) { dragGhost.remove(); dragGhost = null; }
+    clearHighlights();
   };
-
-  let html = '<div class="grid-board">';
-  for (let r = 0; r < 9; r++) {
-    for (let c = 0; c < 9; c++) {
-      const tile = state.grid[r][c];
-      const isCur = (r === state.pos.r && c === state.pos.c);
-      const popCls = (state.lastRevealed === (r + ',' + c)) ? ' just-revealed' : '';
-      const lightLv = getLanternLightLevel(r, c);
-      const litCls = lightLv > 0 ? (' lit-' + lightLv) : '';
-      const canSeeUnvisitedStairs = (lightLv > 0 && save.lanternLv >= 2 && tile.type === 'stairs');
-
-      let arrow = '';
-      if (!isCur && isAdjacent(r, c) && tile.type !== 'wall') {
-        if (r < state.pos.r) arrow = '▲';
-        else if (r > state.pos.r) arrow = '▼';
-        else if (c < state.pos.c) arrow = '◀';
-        else if (c > state.pos.c) arrow = '▶';
+  const beginDrag = (x, y) => {
+    isDragging = true;
+    selectedHerbId = herb.id;
+    if (navigator.vibrate) navigator.vibrate(20);
+    card.style.opacity = '0.35';
+    dragGhost = card.cloneNode(true);
+    dragGhost.style.position = 'fixed';
+    dragGhost.style.pointerEvents = 'none';
+    dragGhost.style.zIndex = '9999';
+    dragGhost.style.opacity = '0.92';
+    dragGhost.style.width = card.offsetWidth + 'px';
+    dragGhost.style.transform = 'scale(1.15)';
+    document.body.appendChild(dragGhost);
+    dragGhost.style.left = (x - card.offsetWidth / 2) + 'px';
+    dragGhost.style.top = (y - 60) + 'px';
+    highlightTargetCells(x, y - 30, herb);
+  };
+  const handleMove = (x, y, ev) => {
+    if (!isDragging) {
+      if (Math.abs(x - startX) > 10 || Math.abs(y - startY) > 10) { moved = true; clearTimeout(holdTimer); }
+      return;
+    }
+    if (ev && ev.cancelable) ev.preventDefault();
+    dragGhost.style.left = (x - card.offsetWidth / 2) + 'px';
+    dragGhost.style.top = (y - 60) + 'px';
+    highlightTargetCells(x, y - 30, herb);
+  };
+  const handleEnd = (x, y) => {
+    const wasDragging = isDragging;
+    const wasMoved = moved;
+    cleanup();
+    if (wasDragging) {
+      const targetCell = getCellAtPoint(x, y - 30);
+      if (targetCell) {
+        const row = parseInt(targetCell.dataset.row, 10);
+        const col = parseInt(targetCell.dataset.col, 10);
+        if (canPlace(herb, row, col)) {
+          state.inventory = state.inventory.filter(h => h.id !== herb.id);
+          state.placedHerbs.push({ herb, row, col });
+          selectedHerbId = null;
+          saveGame(); renderInventory(); renderCauldron();
+          return;
+        }
       }
-
-      if (isCur) {
-        html += '<div class="tile current' + litCls + popCls + '">✦</div>';
-      } else if (tile.sighted && tile.type === 'wall') {
-        html += '<div class="tile wall' + litCls + '"></div>';
-      } else if (tile.visited) {
-        if (arrow) {
-          html += '<div class="tile explored adj' + litCls + popCls + '" onclick="onTileClick(' + r + ',' + c + ')">' + arrow + '</div>';
-        } else {
-          html += '<div class="tile explored' + litCls + popCls + '" onclick="onTileClick(' + r + ',' + c + ')">' + icons[tile.type] + '</div>';
-        }
-      } else if (tile.sighted) {
-        if (arrow) {
-          html += '<div class="tile sighted adj' + litCls + '" onclick="onTileClick(' + r + ',' + c + ')">' + arrow + '</div>';
-        } else if (canSeeUnvisitedStairs) {
-          html += '<div class="tile sighted stairs-spotted' + litCls + '">' + icons.stairs + '</div>';
-        } else {
-          html += '<div class="tile sighted' + litCls + '"></div>';
-        }
-      } else {
-        html += '<div class="tile fog"></div>';
+      renderInventory();
+    } else if (!wasMoved) {
+      selectedHerbId = (selectedHerbId === herb.id) ? null : herb.id;
+      renderInventory();
+    }
+  };
+  const onTouchMove = (ev) => { const t = ev.touches[0]; handleMove(t.clientX, t.clientY, ev); };
+  const onTouchEnd = (ev) => { const t = ev.changedTouches[0]; handleEnd(t.clientX, t.clientY); };
+  const onMouseMove = (ev) => handleMove(ev.clientX, ev.clientY, ev);
+  const onMouseUp = (ev) => handleEnd(ev.clientX, ev.clientY);
+  card.addEventListener('touchstart', (ev) => {
+    const t = ev.touches[0];
+    startX = t.clientX; startY = t.clientY; isDragging = false; moved = false;
+    holdTimer = setTimeout(() => beginDrag(startX, startY), 150);
+    window.addEventListener('touchmove', onTouchMove, { passive: false });
+    window.addEventListener('touchend', onTouchEnd);
+  }, { passive: true });
+  card.addEventListener('mousedown', (ev) => {
+    if (ev.button !== 0) return;
+    startX = ev.clientX; startY = ev.clientY; isDragging = false; moved = false;
+    holdTimer = setTimeout(() => beginDrag(startX, startY), 120);
+    window.addEventListener('mousemove', onMouseMove);
+    window.addEventListener('mouseup', onMouseUp);
+  });
+}
+function getCellAtPoint(x, y) {
+  const elem = document.elementFromPoint(x, y);
+  return elem ? elem.closest('.grid-cell') : null;
+}
+function clearHighlights() { document.querySelectorAll('.grid-cell').forEach(c => { c.style.outline = ''; }); }
+function highlightTargetCells(x, y, herb) {
+  clearHighlights();
+  const cell = getCellAtPoint(x, y);
+  if (!cell) return;
+  const startRow = parseInt(cell.dataset.row, 10), startCol = parseInt(cell.dataset.col, 10);
+  const valid = canPlace(herb, startRow, startCol);
+  for (let r = 0; r < herb.shape.length; r++) {
+    for (let c = 0; c < herb.shape[r].length; c++) {
+      if (herb.shape[r][c] === 1) {
+        const target = el.cauldronGrid.querySelector('.grid-cell[data-row="' + (startRow + r) + '"][data-col="' + (startCol + c) + '"]');
+        if (target) target.style.outline = valid ? '2px solid #2B4C7E' : '2px solid #C62828';
       }
     }
   }
-  html += '</div>';
-  area.innerHTML = html;
 }
-
-function renderAtelierContent() {
-  const container = document.getElementById('ui-atelier-content');
-  const isAtHome = (state.mode === 'atelier');
-
-  if (state.atelierTab === 'relics') {
-    const cur = getLanternInfo();
-    const next = LANTERN_LEVELS.find(function(c) { return c.lv === save.lanternLv + 1; });
-    let html =
-      '<div class="list-item">' +
-      '<div class="list-item-info"><span style="font-weight:bold;">✦ ' + cur.name + ' (Lv.' + cur.lv + ')</span><span class="item-sub">光輝 ' + cur.maxLight + ' ／ ' + cur.visionDesc + '</span></div>' +
-      '<span class="pill" style="background:var(--ash-blue-dark); color:#fff;">装備中</span>' +
-      '</div>';
-
-    if (next) {
-      const ok = isAtHome && (save.warehouse.mat_dust || 0) >= next.costDust;
-      html +=
-        '<div class="list-item">' +
-        '<div class="list-item-info"><span style="font-weight:bold;">✧ 強化：' + next.name + '</span><span class="item-sub">' + next.visionDesc + '（星屑×' + next.costDust + '）</span></div>' +
-        '<button class="btn btn-primary" style="flex:none; padding:4px 10px;" onclick="upgradeLantern()" ' + (!ok ? 'disabled' : '') + '>✦ 強化 ✦</button>' +
-        '</div>';
-    } else {
-      html += '<div class="list-item"><span class="item-sub">✦ ランタンは最大強化済（星屑は帰還時に引換券へ変換）</span></div>';
-    }
-    container.innerHTML = html;
-  } else if (state.atelierTab === 'exchange') {
-    const canSalve = isAtHome && save.kuzuPoint >= 2;
-    const canFlam = isAtHome && save.kuzuPoint >= 3;
-
-    container.innerHTML =
-      '<div class="list-item">' +
-      '<div class="list-item-info"><span style="font-weight:bold;">✦ ヒーリングサルヴ</span><span class="item-sub">全体HP+14（必要 2 枚）</span></div>' +
-      '<button class="btn btn-primary" style="flex:none; padding:4px 10px;" onclick="redeemPointItem(\'heal_salve\', 2)" ' + (!canSalve ? 'disabled' : '') + '>✦ 交換 ✦</button>' +
-      '</div>' +
-      '<div class="list-item">' +
-      '<div class="list-item-info"><span style="font-weight:bold;">✦ フラム</span><span class="item-sub">敵に16ダメージ（必要 3 枚）</span></div>' +
-      '<button class="btn btn-primary" style="flex:none; padding:4px 10px;" onclick="redeemPointItem(\'bomb_flam\', 3)" ' + (!canFlam ? 'disabled' : '') + '>✦ 交換 ✦</button>' +
-      '</div>';
-  }
-}
-
-syncViewportLayout();
-renderAll();

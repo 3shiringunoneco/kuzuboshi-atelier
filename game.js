@@ -1,512 +1,340 @@
-let save = loadSave();
-
-let state = {
-  mode: 'atelier',
-  atelierTab: 'relics',
-  floor: 1,
-  maxFloors: 5,
-  level: 1,
-  exp: 0,
-  nextExp: 15,
-  hotaru: { name: '蛍', hp: 14, maxHp: 14 },
-  nibe:   { name: '仁部', hp: 11, maxHp: 11 },
-  frontChar: 'hotaru',
-  light: 15,
-  maxLight: 15,
-  lowLightWarned: false,
-  darkSteps: 0,
-  bag: { mat_dust: 0, mat_herb: 0, heal_salve: 0, bomb_flam: 0 },
-  grid: [],
-  pos: { r: 3, c: 0 },
-  lastRevealed: null,
-  enemy: null,
-  swapLeft: 3,
-  swapCooldown: false,
-  kuzuQuote: '✦ くずぼし「暇ですねえ……」',
-  logs: [
-    { speaker: 'hotaru', text: '<span class="name-hotaru">蛍</span>「<span class="name-nibe">仁部</span>さん、いつでも遺跡へ出発できます」' },
-    { speaker: 'nibe',   text: '<span class="name-nibe">仁部</span>「うん。装備の確認ができたら向かおうか」' }
-  ]
-};
-
-function loadSave() {
-  try {
-    const raw = localStorage.getItem('mayoiboshi_ruins_save_v6');
-    if (raw) {
-      const parsed = JSON.parse(raw);
-      return {
-        day: parsed.day || 1,
-        bestFloor: parsed.bestFloor || 1,
-        lanternLv: parsed.lanternLv || 1,
-        kuzuPoint: parsed.kuzuPoint || 0,
-        clearCount: parsed.clearCount || 0,
-        warehouse: Object.assign({ mat_dust: 2, mat_herb: 1, heal_salve: 1, bomb_flam: 1 }, parsed.warehouse || {}),
-        miyaseMetCount: parsed.miyaseMetCount || 0,
-        seenOp: !!parsed.seenOp
-      };
-    }
-  } catch (e) {}
-  return Object.assign({ seenOp: false }, JSON.parse(JSON.stringify(DEFAULT_SAVE)));
-}
-
-function persistSave() {
-  try {
-    localStorage.setItem('mayoiboshi_ruins_save_v6', JSON.stringify(save));
-  } catch (e) {}
-}
-
-function addLog(text, speaker) {
-  state.logs.push({ speaker: speaker || 'system', text: text });
-  if (state.logs.length > 80) state.logs.shift();
-}
-
-function pickRandom(arr) {
-  return arr[Math.floor(Math.random() * arr.length)];
-}
-
-function getLanternInfo() {
-  return LANTERN_LEVELS.find(function(c) { return c.lv === save.lanternLv; }) || LANTERN_LEVELS[0];
-}
-
-function syncViewportLayout() {
-  const vh = (window.visualViewport ? window.visualViewport.height : window.innerHeight) * 0.01;
-  document.documentElement.style.setProperty('--app-vh', vh + 'px');
-  if (typeof renderAll === 'function' && document.getElementById('ui-map-area')) {
-    renderAll();
-  }
-}
-
-window.addEventListener('resize', syncViewportLayout);
-window.addEventListener('orientationchange', function() {
-  setTimeout(syncViewportLayout, 120);
-});
-if (window.visualViewport) {
-  window.visualViewport.addEventListener('resize', syncViewportLayout);
-}
-
 let opIndex = 0;
-
-function renderOpStep() {
-  const step = OP_STEPS[opIndex];
-  const spEl = document.getElementById('ui-op-speaker');
-  const txEl = document.getElementById('ui-op-text');
-  const prEl = document.getElementById('ui-op-progress');
-  if (spEl) {
-    spEl.innerHTML = '<span class="star">✦</span><span class="' + step.cls + '">' + step.speaker + '</span>';
-  }
-  if (txEl) txEl.textContent = step.text;
-  if (prEl) prEl.textContent = 'タップして次へ ・ (' + (opIndex + 1) + '/' + OP_STEPS.length + ')';
+const opOverlay = document.getElementById('opening-overlay');
+const opSpeakerEl = document.getElementById('op-speaker-name');
+const opTextEl = document.getElementById('op-text');
+const opHintEl = document.getElementById('op-hint');
+function startOpening() { opIndex = 0; opOverlay.style.display = 'flex'; renderOpeningStep(); }
+function renderOpeningStep() {
+  const step = OPENING_SCRIPT[opIndex];
+  opSpeakerEl.textContent = step.speaker;
+  opTextEl.textContent = step.text;
+  opHintEl.textContent = (opIndex === OPENING_SCRIPT.length - 1) ? 'タップしてアトリエを始める ✦' : 'タップして次へ ▾ (' + (opIndex + 1) + '/' + OPENING_SCRIPT.length + ')';
 }
-
-function startOpScreen() {
-  opIndex = 0;
-  renderOpStep();
-  const scr = document.getElementById('ui-op-screen');
-  if (scr) scr.style.display = 'flex';
+opOverlay.addEventListener('click', (e) => {
+  if (e.target.id === 'btn-skip-op') return;
+  opIndex++;
+  if (opIndex >= OPENING_SCRIPT.length) opOverlay.style.display = 'none';
+  else renderOpeningStep();
+});
+document.getElementById('btn-skip-op').addEventListener('click', () => { opOverlay.style.display = 'none'; });
+let edIndex = 0;
+const edOverlay = document.getElementById('ending-overlay');
+const edSpeakerEl = document.getElementById('ed-speaker-name');
+const edTextEl = document.getElementById('ed-text');
+const edHintEl = document.getElementById('ed-hint');
+const edSummaryEl = document.getElementById('ed-clear-summary');
+const edButtonsEl = document.getElementById('ed-end-buttons');
+function startEnding() {
+  if (state.hasSeenEnding) return;
+  state.hasSeenEnding = true;
+  saveGame();
+  edIndex = 0;
+  edSummaryEl.style.display = 'none';
+  edButtonsEl.style.display = 'none';
+  document.getElementById('ed-footer-hint').style.display = 'flex';
+  edOverlay.style.display = 'flex';
+  renderEndingStep();
 }
-
-function nextOpStep() {
-  opIndex += 1;
-  if (opIndex >= OP_STEPS.length) {
-    skipOp();
+function renderEndingStep() {
+  const step = ENDING_SCRIPT[edIndex];
+  edSpeakerEl.textContent = step.speaker;
+  edTextEl.textContent = step.text;
+  if (edIndex === ENDING_SCRIPT.length - 1) {
+    document.getElementById('ed-footer-hint').style.display = 'none';
+    edSummaryEl.style.display = 'block';
+    edButtonsEl.style.display = 'flex';
+    document.getElementById('ed-clear-days').textContent = state.day;
+    document.getElementById('ed-clear-money').textContent = state.money.toLocaleString();
   } else {
-    renderOpStep();
+    edHintEl.textContent = 'タップして次へ ▾ (' + (edIndex + 1) + '/' + ENDING_SCRIPT.length + ')';
   }
 }
-
-function skipOp() {
-  const scr = document.getElementById('ui-op-screen');
-  if (scr) scr.style.display = 'none';
-  window.scrollTo(0, 0);
-  syncViewportLayout();
-  requestAnimationFrame(syncViewportLayout);
+edOverlay.addEventListener('click', (e) => {
+  if (e.target.tagName === 'BUTTON') return;
+  if (edIndex < ENDING_SCRIPT.length - 1) { edIndex++; renderEndingStep(); }
+});
+document.getElementById('btn-ed-continue').addEventListener('click', () => {
+  edOverlay.style.display = 'none';
+  el.dialogueText.textContent = 'くずぼし「これからも『くずぼしのアトリエ』、みんなで楽しく続けていきましょうねっ！」';
+});
+document.getElementById('btn-ed-restart').addEventListener('click', () => {
+  edOverlay.style.display = 'none';
+  document.getElementById('btn-hard-reset').click();
+});
+function drawAttrFromBag(allowLight = true) {
+  if (!allowLight) {
+    const basics = ['fire', 'water', 'wind'];
+    return basics[Math.floor(Math.random() * basics.length)];
+  }
+  if (!state.attrBag || state.attrBag.length === 0) {
+    const freshBag = ['fire', 'fire', 'water', 'water', 'wind', 'wind', 'light'];
+    for (let i = freshBag.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [freshBag[i], freshBag[j]] = [freshBag[j], freshBag[i]];
+    }
+    state.attrBag = freshBag;
+  }
+  return state.attrBag.pop();
 }
-
-if (!save.seenOp) {
-  save.seenOp = true;
-  persistSave();
-  window.addEventListener('DOMContentLoaded', startOpScreen);
+function generateRandomShape(maxBlocks, forceSmall = false) {
+  const minBlocks = 1;
+  const upperBlocks = forceSmall ? 2 : maxBlocks;
+  const blockCount = Math.floor(Math.random() * (upperBlocks - minBlocks + 1)) + minBlocks;
+  const cells = [{ r: 0, c: 0 }];
+  const dirs = [{ dr: -1, dc: 0 }, { dr: 1, dc: 0 }, { dr: 0, dc: -1 }, { dr: 0, dc: 1 }];
+  let guard = 0;
+  while (cells.length < blockCount && guard < 100) {
+    guard++;
+    const base = cells[Math.floor(Math.random() * cells.length)];
+    const dir = dirs[Math.floor(Math.random() * dirs.length)];
+    const nr = base.r + dir.dr;
+    const nc = base.c + dir.dc;
+    const exists = cells.some(cell => cell.r === nr && cell.c === nc);
+    const maxSpan = state.cauldronSize >= 4 ? 4 : 3;
+    const minR = Math.min(nr, ...cells.map(c => c.r));
+    const maxR = Math.max(nr, ...cells.map(c => c.r));
+    const minC = Math.min(nc, ...cells.map(c => c.c));
+    const maxC = Math.max(nc, ...cells.map(c => c.c));
+    if (!exists && (maxR - minR < maxSpan) && (maxC - minC < maxSpan)) cells.push({ r: nr, c: nc });
+  }
+  const minRow = Math.min(...cells.map(c => c.r));
+  const maxRow = Math.max(...cells.map(c => c.r));
+  const minCol = Math.min(...cells.map(c => c.c));
+  const maxCol = Math.max(...cells.map(c => c.c));
+  const rows = maxRow - minRow + 1;
+  const cols = maxCol - minCol + 1;
+  const grid = Array.from({ length: rows }, () => Array(cols).fill(0));
+  cells.forEach(cell => { grid[cell.r - minRow][cell.c - minCol] = 1; });
+  return grid;
 }
-
-function getLanternLightLevel(r, c) {
-  if (state.mode !== 'explore') return 0;
-  const lan = getLanternInfo();
-  const dr = Math.abs(r - state.pos.r);
-  const dc = Math.abs(c - state.pos.c);
-
-  if (dr === 0 && dc === 0) return 1;
-
-  const isOrtho = (dr === 0 && dc <= lan.ortho) || (dc === 0 && dr <= lan.ortho);
-  const isDiag = (dr > 0 && dc > 0 && Math.max(dr, dc) <= lan.diag);
-  if (!isOrtho && !isDiag) return 0;
-
-  const dist = Math.max(dr, dc);
-  if (dist === 1) return 2;
-  return 3;
+function createRandomHerb(allowLight = true, forceSmall = false) {
+  const attr = drawAttrFromBag(allowLight);
+  const maxBlocks = state.cauldronSize === 3 ? 4 : state.cauldronSize === 4 ? 5 : 6;
+  return { id: 'herb-' + (herbIdCounter++), attr, shape: generateRandomShape(maxBlocks, forceSmall) };
 }
-
-function updateLanternSight() {
-  const lan = getLanternInfo();
-  const pr = state.pos.r;
-  const pc = state.pos.c;
-
-  for (let r = 0; r < 9; r++) {
-    for (let c = 0; c < 9; c++) {
-      const dr = Math.abs(r - pr);
-      const dc = Math.abs(c - pc);
-      const isOrtho = (dr === 0 && dc <= lan.ortho) || (dc === 0 && dr <= lan.ortho);
-      const isDiag = (dr > 0 && dc > 0 && Math.max(dr, dc) <= lan.diag);
-      if (isOrtho || isDiag) {
-        state.grid[r][c].sighted = true;
+function getOccupiedBoard() {
+  const size = state.cauldronSize;
+  const board = Array.from({ length: size }, () => Array(size).fill(null));
+  state.placedHerbs.forEach(item => {
+    const { herb, row, col } = item;
+    for (let r = 0; r < herb.shape.length; r++) {
+      for (let c = 0; c < herb.shape[r].length; c++) {
+        if (herb.shape[r][c] === 1 && board[row + r] && board[row + r][col + c] !== undefined) {
+          board[row + r][col + c] = { attr: herb.attr, herbId: herb.id };
+        }
+      }
+    }
+  });
+  return board;
+}
+function canPlace(herb, startRow, startCol) {
+  const size = state.cauldronSize;
+  const board = getOccupiedBoard();
+  for (let r = 0; r < herb.shape.length; r++) {
+    for (let c = 0; c < herb.shape[r].length; c++) {
+      if (herb.shape[r][c] === 1) {
+        const tr = startRow + r, tc = startCol + c;
+        if (tr < 0 || tr >= size || tc < 0 || tc >= size) return false;
+        if (board[tr][tc] !== null) return false;
       }
     }
   }
+  return true;
 }
-
-function generateFloor(floorNum) {
-  const rows = 9, cols = 9;
-  state.grid = [];
-  for (let r = 0; r < rows; r++) {
-    const row = [];
-    for (let c = 0; c < cols; c++) {
-      row.push({ type: 'empty', visited: false, sighted: false });
-    }
-    state.grid.push(row);
-  }
-
-  const startR = Math.floor(Math.random() * rows);
-  const startC = Math.floor(Math.random() * cols);
-  state.pos = { r: startR, c: startC };
-  state.grid[startR][startC].type = 'start';
-  state.grid[startR][startC].visited = true;
-
-  const goalCandidates = [];
-  for (let r = 0; r < rows; r++) {
-    for (let c = 0; c < cols; c++) {
-      const dist = Math.abs(r - startR) + Math.abs(c - startC);
-      if (dist >= 8) goalCandidates.push({ r, c });
-    }
-  }
-  const goal = goalCandidates[Math.floor(Math.random() * goalCandidates.length)];
-  const goalType = (floorNum === state.maxFloors) ? 'altar' : 'stairs';
-  state.grid[goal.r][goal.c].type = goalType;
-
-  const pathSet = new Set([startR + ',' + startC, goal.r + ',' + goal.c]);
-  let curR = startR, curC = startC;
-  while (curR !== goal.r || curC !== goal.c) {
-    const moves = [];
-    if (curR < goal.r) moves.push({ dr: 1, dc: 0 });
-    if (curR > goal.r) moves.push({ dr: -1, dc: 0 });
-    if (curC < goal.c) moves.push({ dr: 0, dc: 1 });
-    if (curC > goal.c) moves.push({ dr: 0, dc: -1 });
-    if (Math.random() < 0.25) {
-      const side = [
-        { dr: -1, dc: 0 }, { dr: 1, dc: 0 },
-        { dr: 0, dc: -1 }, { dr: 0, dc: 1 }
-      ].filter(m => {
-        const nr = curR + m.dr, nc = curC + m.dc;
-        return nr >= 0 && nr < rows && nc >= 0 && nc < cols;
-      });
-      if (side.length > 0) {
-        const pick = side[Math.floor(Math.random() * side.length)];
-        curR += pick.dr;
-        curC += pick.dc;
-        pathSet.add(curR + ',' + curC);
-        continue;
-      }
-    }
-    const step = moves[Math.floor(Math.random() * moves.length)];
-    curR += step.dr;
-    curC += step.dc;
-    pathSet.add(curR + ',' + curC);
-  }
-
-  for (let r = 0; r < rows; r++) {
-    for (let c = 0; c < cols; c++) {
-      if (pathSet.has(r + ',' + c)) continue;
-      const rnd = Math.random();
-      if (rnd < 0.42) {
-        state.grid[r][c].type = 'empty';
-      } else {
-        const sub = Math.random();
-        if (sub < 0.16) state.grid[r][c].type = 'wall';
-        else if (sub < 0.38) state.grid[r][c].type = 'dust';
-        else if (sub < 0.52) state.grid[r][c].type = 'herb';
-        else if (sub < 0.75) state.grid[r][c].type = 'enemy';
-        else if (sub < 0.95) state.grid[r][c].type = 'event';
-        else state.grid[r][c].type = 'rest';
-      }
-    }
-  }
-
-  state.lastRevealed = null;
-  updateLanternSight();
+function removePlacedHerb(herbId) {
+  const targetIndex = state.placedHerbs.findIndex(item => item.herb.id === herbId);
+  if (targetIndex === -1) return;
+  const removed = state.placedHerbs.splice(targetIndex, 1)[0];
+  state.inventory.push(removed.herb);
+  saveGame(); renderInventory(); renderCauldron();
 }
-
-function startExpedition() {
-  state.mode = 'explore';
-  state.floor = 1;
-  state.level = 1;
-  state.exp = 0;
-  state.nextExp = 15;
-  state.hotaru = { name: '蛍', hp: 14, maxHp: 14 };
-  state.nibe = { name: '仁部', hp: 11, maxHp: 11 };
-  state.frontChar = 'hotaru';
-  state.enemy = null;
-  state.swapLeft = 3;
-  state.swapCooldown = false;
-  state.darkSteps = 0;
-  state.lowLightWarned = false;
-
-  const lan = getLanternInfo();
-  state.maxLight = lan.maxLight;
-  state.light = state.maxLight;
-
-  const leftHerbs = save.warehouse.mat_herb || 0;
-  if (leftHerbs > 0) {
-    save.warehouse.mat_herb = 0;
-    save.kuzuPoint += leftHerbs;
-    addLog('✦ 残っていた薬草 ×' + leftHerbs + ' を引換券 ' + leftHerbs + ' 枚に変換した！', 'event');
+function evaluateCauldron() {
+  const pieces = state.placedHerbs.length;
+  const totalCells = state.cauldronSize * state.cauldronSize;
+  let filledCells = 0;
+  const attrSet = new Set();
+  state.placedHerbs.forEach(item => {
+    attrSet.add(item.herb.attr);
+    item.herb.shape.forEach(row => row.forEach(v => { if (v === 1) filledCells++; }));
+  });
+  const sortedAttrs = Array.from(attrSet).sort();
+  const comboKey = sortedAttrs.join('+');
+  let recipe = RECIPES[comboKey] || null;
+  const isFullPerfect = (filledCells === totalCells);
+  if (recipe && sortedAttrs.length === 4 && !isFullPerfect) {
+    recipe = { name: 'カオス・ブレンド', basePrice: 1800 };
   }
-
-  state.bag = {
-    mat_dust: 0,
-    mat_herb: 0,
-    heal_salve: save.warehouse.heal_salve || 0,
-    bomb_flam: save.warehouse.bomb_flam || 0
-  };
-  save.warehouse.heal_salve = 0;
-  save.warehouse.bomb_flam = 0;
-
-  generateFloor(1);
-  addLog('✦ ' + save.day + '日目：まよいぼしの遺跡 1Fへ出発！', 'event');
-
-  const dep = pickRandom(DEPART_LINES);
-  dep.forEach(function(l) { addLog(l.text, l.speaker); });
-
-  state.kuzuQuote = '✦ くずぼし「お気をつけて！」';
-  persistSave();
-  renderAll();
-}
-function returnToAtelier(isDefeated) {
-  closeStairsConfirmModal();
-  state.mode = 'atelier';
-  state.enemy = null;
-  save.day += 1;
-
-  if (isDefeated) {
-    state.bag = { mat_dust: 0, mat_herb: 0, heal_salve: 0, bomb_flam: 0 };
-    addLog('✦ 力尽きてしまった……携行していたアイテムをすべて失った！', 'event');
-    addLog('<span class="name-hotaru">蛍</span>「すみません……次はもっと慎重に進みます」', 'hotaru');
-    addLog('<span class="name-nibe">仁部</span>「大丈夫大丈夫、とにかく帰れてよかった」', 'nibe');
-    state.kuzuQuote = '✦ くずぼし「とにかく無事でよかったです」';
-  } else {
-    const herbs = state.bag.mat_herb || 0;
-    const dusts = state.bag.mat_dust || 0;
-    const isMaxLantern = (save.lanternLv >= LANTERN_LEVELS.length);
-    let earnedTickets = herbs;
-
-    if (isMaxLantern && dusts > 0) {
-      earnedTickets += dusts;
-      addLog('✦ ランタン最大強化済のため、星屑の欠片も引換券に変換した！', 'event');
-    } else if (dusts > 0) {
-      save.warehouse.mat_dust = (save.warehouse.mat_dust || 0) + dusts;
-    }
-
-    if (earnedTickets > 0) {
-      save.kuzuPoint += earnedTickets;
-    }
-
-    save.warehouse.heal_salve = (save.warehouse.heal_salve || 0) + (state.bag.heal_salve || 0);
-    save.warehouse.bomb_flam = (save.warehouse.bomb_flam || 0) + (state.bag.bomb_flam || 0);
-    state.bag = { mat_dust: 0, mat_herb: 0, heal_salve: 0, bomb_flam: 0 };
-
-    addLog('✦ アトリエへ帰還！' + (earnedTickets > 0 ? '（引換券 +' + earnedTickets + '枚 獲得）' : ''), 'event');
-    addLog('<span class="name-nibe">仁部</span>「お疲れさま、<span class="name-hotaru">蛍</span>さん」', 'nibe');
-    addLog('<span class="name-hotaru">蛍</span>「<span class="name-nibe">仁部</span>さんも、お疲れさまでした」', 'hotaru');
-
-    if (save.kuzuPoint >= 10) {
-      state.kuzuQuote = '✦ くずぼし「大盤振る舞いですね」';
+  let qualityLabel = '—', priceMult = 1.0, sellRate = 0.70, qualityClass = '';
+  const emptyCells = totalCells - filledCells;
+  if (pieces > 0) {
+    if (isFullPerfect) {
+      qualityLabel = '✦極上・満タン完璧✦'; priceMult = 1.8; sellRate = 0.98; qualityClass = 'quality-high';
+    } else if (emptyCells <= 2) {
+      qualityLabel = '✦最高品質✦'; priceMult = 1.25; sellRate = 0.85; qualityClass = 'quality-high';
+    } else if (filledCells >= Math.ceil(totalCells * 0.5)) {
+      qualityLabel = '良品'; priceMult = 1.0; sellRate = 0.70;
+    } else if (filledCells >= 4) {
+      qualityLabel = '並品'; priceMult = 0.80; sellRate = 0.58;
     } else {
-      state.kuzuQuote = '✦ くずぼし「おかえりなさい！」';
+      qualityLabel = '試作品（小盛）'; priceMult = 0.55; sellRate = 0.45;
     }
   }
-
-  persistSave();
-  renderAll();
+  const cellBonus = 1 + (filledCells * 0.08);
+  const finalPrice = recipe ? Math.round((recipe.basePrice * priceMult * cellBonus) / 10) * 10 : 0;
+  return { pieces, filledCells, totalCells, isFullPerfect, sortedAttrs, recipe, qualityLabel, sellRate, qualityClass, finalPrice };
 }
-
-function openStairsConfirmModal() {
-  if (state.mode !== 'explore' || state.enemy) return;
-  const curTile = state.grid[state.pos.r][state.pos.c];
-  if (!curTile || curTile.type !== 'stairs') return;
-  if (document.getElementById('ui-stairs-modal')) return;
-
-  const overlay = document.createElement('div');
-  overlay.id = 'ui-stairs-modal';
-  overlay.className = 'modal-overlay';
-  overlay.onclick = function(e) {
-    if (e.target === overlay) closeStairsConfirmModal();
-  };
-
-  overlay.innerHTML =
-    '<div class="modal-card" style="display:flex; flex-direction:column; gap:12px;">' +
-      '<div style="font-size:13px; font-weight:bold; color:var(--ash-blue-dark);"><span class="star">✦</span>下層への階段</div>' +
-      '<div style="font-size:12px; line-height:1.65; color:var(--text-main);">階段を下りて、さらに奥へ進みますか？</div>' +
-      '<div style="display:flex; gap:6px;">' +
-        '<button class="btn btn-primary" onclick="confirmDescendFloor()">✦ 次の階へ ✦</button>' +
-        '<button class="btn btn-soft" onclick="closeStairsConfirmModal()">この階に残る</button>' +
-      '</div>' +
-    '</div>';
-
-  document.body.appendChild(overlay);
-}
-
-function closeStairsConfirmModal() {
-  const modal = document.getElementById('ui-stairs-modal');
-  if (modal) modal.remove();
-}
-
-function confirmDescendFloor() {
-  closeStairsConfirmModal();
-  descendFloor();
-}
-
-function descendFloor() {
-  if (state.floor < state.maxFloors) {
-    state.floor += 1;
-    if (state.floor > save.bestFloor) save.bestFloor = state.floor;
-    generateFloor(state.floor);
-    addLog('✦ 階段を降り、遺跡 ' + state.floor + 'F へ到達！', 'event');
-
-    const pair = (Math.random() < 0.35)
-      ? DESCEND_LINES.alt
-      : (state.floor === 2 ? DESCEND_LINES.f2 : DESCEND_LINES.f3);
-    pair.forEach(function(l) { addLog(l.text, l.speaker); });
-
-    persistSave();
-    renderAll();
+document.getElementById('btn-gather').addEventListener('click', () => {
+  if (state.ap <= 0) { say('warnAp'); return; }
+  state.ap -= 1;
+  const count = Math.floor(Math.random() * 3) + 4;
+  state.inventory.push(createRandomHerb(true, true));
+  for (let i = 1; i < count; i++) state.inventory.push(createRandomHerb(true, false));
+  say('gather'); saveGame(); renderHeader(); renderInventory();
+});
+document.getElementById('btn-reset-cauldron').addEventListener('click', () => {
+  if (state.placedHerbs.length === 0) return;
+  state.placedHerbs.forEach(item => state.inventory.push(item.herb));
+  state.placedHerbs.length = 0;
+  saveGame(); renderInventory(); renderCauldron();
+});
+document.getElementById('btn-craft').addEventListener('click', () => {
+  if (state.ap <= 0) { say('warnAp'); return; }
+  const info = evaluateCauldron();
+  if (!info.recipe) { say('warnRecipe'); return; }
+  const freeSlots = state.shelfCapacity - state.shelf.length;
+  if (freeSlots <= 0) { say('warnShelf'); return; }
+  state.ap -= 1;
+  const makeCount = Math.min(getBatchCount(), freeSlots);
+  for (let i = 0; i < makeCount; i++) {
+    state.shelf.push({ id: 'pot-' + (potionIdCounter++), name: info.recipe.name, qualityLabel: info.qualityLabel, price: info.finalPrice, sellRate: info.sellRate, isUnsold: false });
   }
+  state.placedHerbs.length = 0;
+  if (info.recipe.isElixir) say('craftElixir');
+  else if (info.isFullPerfect) say('craftPerfect');
+  else say('craftGood');
+  saveGame(); renderHeader(); renderCauldron(); renderShelf(); renderQuest();
+});
+document.getElementById('btn-upgrade-cauldron').addEventListener('click', () => {
+  if (state.cauldronSize >= 5) return;
+  if (state.money < state.cauldronUpgradeCost) { say('warnMoney'); return; }
+  if (state.placedHerbs.length > 0) { state.placedHerbs.forEach(item => state.inventory.push(item.herb)); state.placedHerbs.length = 0; }
+  state.money -= state.cauldronUpgradeCost; state.cauldronSize += 1; state.cauldronUpgradeCost *= 2;
+  say('upgrade'); saveGame(); renderAll();
+});
+document.getElementById('btn-upgrade-shelf').addEventListener('click', () => {
+  if (state.shelfCapacity >= 10) return;
+  if (state.money < state.shelfUpgradeCost) { say('warnMoney'); return; }
+  state.money -= state.shelfUpgradeCost; state.shelfCapacity += 2; state.shelfUpgradeCost *= 2;
+  say('upgrade'); saveGame(); renderHeader(); renderShelf();
+});
+document.getElementById('btn-upgrade-ap').addEventListener('click', () => {
+  if (state.maxAp >= 5) return;
+  if (state.money < state.apUpgradeCost) { say('warnMoney'); return; }
+  state.money -= state.apUpgradeCost; state.maxAp += 1; state.ap += 1; state.apUpgradeCost *= 2;
+  say('upgradeAp'); saveGame(); renderHeader(); renderShelf();
+});
+document.getElementById('btn-repay-extra').addEventListener('click', () => {
+  if (state.debt <= 0) return;
+  const repayAmount = Math.min(10000, state.debt);
+  if (state.money < repayAmount) { say('warnMoney'); return; }
+  state.money -= repayAmount; state.debt = Math.max(0, state.debt - repayAmount);
+  say('repayExtra'); saveGame(); renderHeader(); renderShelf();
+  if (state.debt <= 0) startEnding();
+});
+document.getElementById('btn-end-day').addEventListener('click', () => {
+  const sold = new Array(), unsold = new Array();
+  let totalSales = 0;
+  state.shelf.forEach(potion => {
+    if (Math.random() < potion.sellRate) { sold.push(potion); totalSales += potion.price; }
+    else { potion.isUnsold = true; potion.price = Math.max(100, Math.round((potion.price * 0.8) / 10) * 10); unsold.push(potion); }
+  });
+  const debtPaid = Math.floor(totalSales * 0.5);
+  const netChange = (totalSales - debtPaid) - DAILY_LIVING_COST;
+  state.shelf = unsold; state.debt = Math.max(0, state.debt - debtPaid); state.money += netChange;
+  let deficit = 0;
+  if (state.money < 0) { deficit = Math.abs(state.money); state.debt += deficit; state.money = 0; }
+  document.getElementById('result-day').textContent = state.day;
+  const soldListEl = document.getElementById('sold-potion-list'), unsoldListEl = document.getElementById('unsold-potion-list');
+  soldListEl.innerHTML = '';
+  if (sold.length) sold.forEach(p => { const li = document.createElement('li'); li.textContent = p.name + ' ： ' + p.price.toLocaleString() + ' G'; soldListEl.appendChild(li); });
+  else { const li = document.createElement('li'); li.style.color = 'var(--text-sub)'; li.textContent = '売れたものはありませんでした（0 G）'; soldListEl.appendChild(li); }
+  unsoldListEl.innerHTML = '';
+  if (unsold.length) unsold.forEach(p => { const li = document.createElement('li'); li.textContent = p.name + ' ： ' + p.price.toLocaleString() + ' G（値下）'; unsoldListEl.appendChild(li); });
+  else { const li = document.createElement('li'); li.style.color = 'var(--text-sub)'; li.textContent = 'すべて完売しました！'; unsoldListEl.appendChild(li); }
+  document.getElementById('result-total-sales').textContent = totalSales.toLocaleString() + ' G';
+  document.getElementById('result-debt-paid').textContent = '- ' + debtPaid.toLocaleString() + ' G';
+  document.getElementById('result-living-cost').textContent = '- ' + DAILY_LIVING_COST.toLocaleString() + ' G';
+  const netEl = document.getElementById('result-net-income');
+  if (deficit > 0) { netEl.textContent = netChange.toLocaleString() + ' G（不足 ' + deficit.toLocaleString() + ' Gを借金加算）'; netEl.style.color = '#9E4747'; }
+  else if (netChange >= 0) { netEl.textContent = '+ ' + netChange.toLocaleString() + ' G'; netEl.style.color = 'var(--accent-ultramarine)'; }
+  else { netEl.textContent = netChange.toLocaleString() + ' G'; netEl.style.color = '#9E4747'; }
+  if (deficit > 0) say('livingShortage'); else if (netChange < 0) say('resultDeficit'); else if (unsold.length > 0) say('hasUnsold');
+  saveGame(); renderHeader(); renderShelf(); el.resultModal.style.display = 'flex';
+});
+document.getElementById('btn-next-day').addEventListener('click', () => {
+  el.resultModal.style.display = 'none'; state.day += 1; state.ap = state.maxAp;
+  if (!state.currentQuest) generateNewQuest();
+  saveGame(); renderHeader(); renderQuest();
+  if (state.debt <= 0) startEnding(); else say('newDay');
+});
+document.getElementById('btn-hard-reset').addEventListener('click', () => {
+  if (!window.confirm('現在の進行データを消去して、1日目からやり直しますか？')) return;
+  localStorage.removeItem('kuzuboshi_atelier_v2');
+  state = { day: 1, ap: 3, maxAp: 3, apUpgradeCost: 8000, money: 5000, debt: 500000, hasSeenEnding: false, cauldronSize: 3, cauldronUpgradeCost: 15000, shelfCapacity: 4, shelfUpgradeCost: 10000, attrBag: new Array(), inventory: new Array(), placedHerbs: new Array(), shelf: new Array() };
+  setupInitialData(); saveGame(); renderAll(); startOpening();
+});
+const QUEST_CLIENTS = ['駆け出しの冒険者', '酒場のマスター', '旅の商人', '魔王', '隣町の薬士', '大剣を背負った女性'];
+function generateNewQuest() {
+  const keys = Object.keys(RECIPES).filter(k => !RECIPES[k].isElixir);
+  const pickKey = keys[Math.floor(Math.random() * keys.length)];
+  const recipe = RECIPES[pickKey];
+  const client = QUEST_CLIENTS[Math.floor(Math.random() * QUEST_CLIENTS.length)];
+  const reward = Math.round((recipe.basePrice * 1.8) / 10) * 10;
+  state.currentQuest = { client, targetName: recipe.name, reward };
 }
-
-function checkLanternStatus() {
-  const lan = getLanternInfo();
-  const dustCount = state.mode === 'explore' ? (state.bag.mat_dust || 0) : (save.warehouse.mat_dust || 0);
-  addLog(
-    '✦ 【' + lan.name + '】光輝：' + state.light + ' / ' + state.maxLight +
-    '（視界：' + lan.visionDesc + ' ／ 星屑の欠片：' + dustCount + '個）',
-    'event'
-  );
-  renderAll();
-}
-
-function recoverLightWithDust() {
-  if (state.mode !== 'explore') return;
-  if ((state.bag.mat_dust || 0) <= 0 || state.light >= state.maxLight) return;
-  state.bag.mat_dust -= 1;
-  state.light = Math.min(state.maxLight, state.light + 5);
-  state.darkSteps = 0;
-  if (state.light > 3) state.lowLightWarned = false;
-  addLog('✦ 星屑の欠片をくべ、ランタンの光輝が5回復した！（残り ' + state.light + '/' + state.maxLight + '）', 'event');
-  renderAll();
-}
-
-function isAdjacent(r, c) {
-  return Math.abs(r - state.pos.r) + Math.abs(c - state.pos.c) === 1;
-}
-
-function onTileClick(r, c) {
-  if (state.mode !== 'explore' || state.enemy) return;
-  const tile = state.grid[r][c];
-  if (r === state.pos.r && c === state.pos.c) return;
-  if (!isAdjacent(r, c)) return;
-  if (tile.type === 'wall') return;
-
-  const isFirstVisit = !tile.visited;
-  state.pos = { r: r, c: c };
-  tile.sighted = true;
-  tile.visited = true;
-  state.lastRevealed = isFirstVisit ? (r + ',' + c) : null;
-  updateLanternSight();
-
-  state.light = Math.max(0, state.light - 1);
-
-  if (Math.random() < 0.35) {
-    state.kuzuQuote = pickRandom(KUZU_IDLE_LINES);
-  }
-
-  if (state.light > 0 && state.light <= 3 && !state.lowLightWarned) {
-    state.lowLightWarned = true;
-    const warn = pickRandom(LOW_LIGHT_LINES);
-    warn.forEach(function(l) { addLog(l.text, l.speaker); });
-  }
-
-  if (state.light === 0) {
-    state.darkSteps += 1;
-    state.hotaru.hp = Math.max(0, state.hotaru.hp - 1);
-    state.nibe.hp = Math.max(0, state.nibe.hp - 1);
-    addLog('✦ 光輝が尽き、深い霧が体力を奪う！（全員HP-1）', 'event');
-
-    if (state.hotaru.hp === 0 || state.nibe.hp === 0) {
-      returnToAtelier(true);
-      return;
+function completeQuest() {
+  if (!state.currentQuest) return;
+  let bestIdx = -1;
+  let bestPrice = -1;
+  state.shelf.forEach((p, i) => {
+    if (p.name.trim() === state.currentQuest.targetName.trim() && p.price > bestPrice) {
+      bestPrice = p.price;
+      bestIdx = i;
     }
-    if (state.darkSteps >= 3 && Math.random() < 0.55) {
-      addLog('✦ 【警告】暗闇から鎖の音が響く……『深淵の刈り取り手』が現れた！', 'event');
-      startReaperBattle();
-      renderAll();
-      return;
-    }
-  } else {
-    state.darkSteps = 0;
-  }
-
-  if (isFirstVisit && !tile.cleared) {
-    triggerTileEvent(tile);
-  }
+  });
+  if (bestIdx === -1) return;
+  const finalReward = Math.max(state.currentQuest.reward, Math.round((bestPrice * 1.5) / 10) * 10);
+  state.shelf.splice(bestIdx, 1);
+  state.money += finalReward;
+  state.currentQuest = null;
+  say('questComplete');
+  saveGame(); renderHeader(); renderShelf(); renderQuest();
+}
+function skipQuest() {
+  if (!state.currentQuest) return;
+  state.currentQuest = null;
+  el.dialogueText.textContent = 'くずのは「今回の依頼は見送り。明日の朝また新しい貼り紙が出るはず」';
+  saveGame(); renderQuest();
+}
+function setupInitialData() {
+  state.attrBag = new Array();
+  state.inventory = [createRandomHerb(false, true), createRandomHerb(false, false), createRandomHerb(false, false), createRandomHerb(false, false)];
+  state.shelf = new Array();
+  state.placedHerbs = new Array();
+  generateNewQuest();
+}
+function saveGame() { localStorage.setItem('kuzuboshi_atelier_v2', JSON.stringify(state)); }
+function initGame() {
+  const saved = localStorage.getItem('kuzuboshi_atelier_v2');
+  if (saved) {
+    try {
+      state = JSON.parse(saved);
+      if (!state.attrBag) state.attrBag = new Array();
+      if (!state.currentQuest) generateNewQuest();
+      herbIdCounter = 1000;
+      potionIdCounter = 1000;
+    } catch (e) { setupInitialData(); startOpening(); }
+  } else { setupInitialData(); startOpening(); }
   renderAll();
 }
-
-function triggerTileEvent(tile) {
-  tile.cleared = true;
-  if (tile.type === 'dust') {
-    state.bag.mat_dust = (state.bag.mat_dust || 0) + 1;
-    addLog('<span class="name-hotaru">蛍</span>「きれいな欠片が落ちています」', 'hotaru');
-    addLog('<span class="name-nibe">仁部</span>「くずぼしさんが欲しがっていたやつだね」', 'nibe');
-    addLog('✦ 【星屑の欠片】を入手！', 'event');
-  } else if (tile.type === 'herb') {
-    state.bag.mat_herb = (state.bag.mat_herb || 0) + 1;
-    addLog('<span class="name-hotaru">蛍</span>「薬草を見つけました。持ち帰りましょう」', 'hotaru');
-    addLog('<span class="name-nibe">仁部</span>「くずぼしちゃんも喜びそうだね」', 'nibe');
-    addLog('✦ 【薬草】を入手！', 'event');
-  } else if (tile.type === 'rest') {
-    state.hotaru.hp = Math.min(state.hotaru.maxHp, state.hotaru.hp + 5);
-    state.nibe.hp = Math.min(state.nibe.maxHp, state.nibe.maxHp + 5);
-    state.light = Math.min(state.maxLight, state.light + 3);
-    if (state.light > 3) state.lowLightWarned = false;
-    addLog('<span class="name-hotaru">蛍</span>「綺麗な泉ですね。少し休んでいきましょうか」', 'hotaru');
-    addLog('<span class="name-nibe">仁部</span>「そうだね、今のうちに体勢を整えておこう」', 'nibe');
-    addLog('✦ 星灯りの泉で休んだ。（全員HP+5・光輝+3回復）', 'event');
-  } else if (tile.type === 'enemy') {
-    startBattle(false);
-  } else if (tile.type === 'altar') {
-    addLog('✦ 最深部の「星核の祭壇」にたどり着いた！', 'event');
-    startBattle(true);
-  } else if (tile.type === 'stairs') {
-    addLog('✦ 下層へ続く階段を見つけた。', 'event');
-  } else if (tile.type === 'event') {
-    if (Math.random() < 0.25) {
-      save.miyaseMetCount += 1;
-      const ev = pickRandom(MIYASE_EVENTS);
-      state.bag[ev.gift] = (state.bag[ev.gift] || 0) + 1;
-      addLog(ev.intro, 'event');
-      ev.lines.forEach(function(l) { addLog(l.text, l.speaker); });
-      addLog('✦ 【' + ITEM_DB[ev.gift].name + '入手】', 'event');
-      persistSave();
-    } else {
-      state.bag.mat_dust = (state.bag.mat_dust || 0) + 1;
-      addLog('✦ 崩れた石碑の影から星屑の欠片を1個発見！', 'event');
-    }
-  }
-}
-
+initGame();
