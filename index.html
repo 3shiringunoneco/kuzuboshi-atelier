@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#2B4C7E">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>✦ くずぼしのアトリエ ✦</title>
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=6">
 <script>
 (() => {
   const svgNs = 'http://' + 'www.w3.org/2000/svg';
@@ -74,9 +74,13 @@
             <span class="potion-swatch-star">✦</span>
           </div>
         </div>
-        <div class="craft-prediction">
-          <div class="prediction-line"><span class="prediction-heading">調合予測</span><span class="prediction-result" id="prediction-result">—</span></div>
-          <button id="btn-craft" class="btn-primary"><span class="star-deco">✦</span> 調合する（AP -1） <span class="star-deco">✦</span></button>
+        <div class="craft-prediction" aria-label="調合情報">
+          <div class="prediction-item"><span>✦ ポーション名</span><strong id="prediction-name">—</strong></div>
+          <div class="prediction-item"><span>✦ 品質</span><strong id="prediction-quality">—</strong></div>
+          <div class="prediction-item"><span>✦ 予想価格</span><strong id="prediction-price">—</strong></div>
+        </div>
+        <div class="craft-action">
+          <button id="btn-craft" class="btn-primary"><span class="craft-button-title"><span class="star-deco">✦</span> 調合する <span class="star-deco">✦</span></span><span class="craft-button-cost">（−1AP）</span></button>
         </div>
       </div>
     </section>
@@ -155,7 +159,7 @@
   </div>
 
   <script src="data.js?v=5"></script>
-  <script src="ui.js?v=5"></script>
+  <script src="ui.js?v=6"></script>
   <script src="game.js?v=5"></script>
 </body>
 </html>
