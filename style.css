@@ -526,3 +526,27 @@ button:active { transform: scale(0.96); }
 @media (prefers-reduced-motion: reduce) {
   .potion-swatch-liquid::before { animation: none; }
 }
+
+
+/* Fine spacing for the cauldron frame and potion preview. */
+#cauldron-grid {
+  border: 0;
+}
+#cauldron-grid::before {
+  content: "";
+  position: absolute;
+  inset: -9px;
+  border: 1.5px solid var(--accent-beige-dark);
+  border-radius: 12px;
+  pointer-events: none;
+}
+.potion-swatch {
+  background: #FFFFFF;
+}
+.potion-swatch-liquid {
+  left: 3px;
+  right: 3px;
+  bottom: 3px;
+  height: 66.666%;
+  border-radius: 0 0 50% 50%;
+}
