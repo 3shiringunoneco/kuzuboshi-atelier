@@ -12,6 +12,7 @@ const el = {
   cauldronTitle: document.querySelector('#cauldron-panel .section-title span:first-child'),
   cauldronSizeLabel: document.getElementById('cauldron-size-label'),
   cauldronGrid: document.getElementById('cauldron-grid'),
+  potionLiquid: document.querySelector('.potion-liquid'),
   comboPreview: document.getElementById('combo-preview'),
   qualityPreview: document.getElementById('quality-preview'),
   shelfCountLabel: document.getElementById('shelf-capacity'),
@@ -80,6 +81,35 @@ function renderInventory() {
   });
 }
 function getBatchCount() { return state.cauldronSize === 3 ? 1 : state.cauldronSize === 4 ? 2 : 3; }
+function updatePotionColorPreview() {
+  if (!el.potionLiquid) return;
+  const colorByAttr = {
+    fire: [226, 139, 145],
+    water: [125, 177, 218],
+    wind: [132, 190, 148],
+    light: [226, 196, 111]
+  };
+  const totals = { fire: 0, water: 0, wind: 0, light: 0 };
+  state.placedHerbs.forEach(item => {
+    item.herb.shape.forEach(row => row.forEach(cell => {
+      if (cell === 1 && totals[item.herb.attr] !== undefined) totals[item.herb.attr]++;
+    }));
+  });
+  const total = Object.values(totals).reduce((sum, count) => sum + count, 0);
+  if (total === 0) {
+    el.potionLiquid.style.background = 'linear-gradient(180deg, rgba(187,205,235,0.82), rgba(145,170,214,0.88))';
+    return;
+  }
+  const mixed = [0, 0, 0];
+  Object.keys(totals).forEach(attr => {
+    const weight = totals[attr] / total;
+    colorByAttr[attr].forEach((channel, index) => { mixed[index] += channel * weight; });
+  });
+  const base = mixed.map(channel => Math.round(channel));
+  const top = base.map(channel => Math.min(255, Math.round(channel + (255 - channel) * 0.22)));
+  el.potionLiquid.style.background =
+    'linear-gradient(180deg, rgb(' + top.join(',') + '), rgb(' + base.join(',') + '))';
+}
 function renderCauldron() {
   const size = state.cauldronSize;
   el.cauldronTitle.innerHTML = '<span class="star-deco">✦</span> 錬金釜（1回 ' + getBatchCount() + '個完成）';
@@ -107,6 +137,7 @@ function renderCauldron() {
       el.cauldronGrid.appendChild(cell);
     }
   }
+  updatePotionColorPreview();
   updateCraftPreview();
 }
 function placeSelectedHerbAt(row, col) {
