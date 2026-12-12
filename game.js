@@ -191,12 +191,7 @@ document.getElementById('btn-gather').addEventListener('click', () => {
   for (let i = 1; i < count; i++) state.inventory.push(createRandomHerb(true, false));
   say('gather'); saveGame(); renderHeader(); renderInventory();
 });
-document.getElementById('btn-reset-cauldron').addEventListener('click', () => {
-  if (state.placedHerbs.length === 0) return;
-  state.placedHerbs.forEach(item => state.inventory.push(item.herb));
-  state.placedHerbs.length = 0;
-  saveGame(); renderInventory(); renderCauldron();
-});
+
 document.getElementById('btn-craft').addEventListener('click', () => {
   if (state.ap <= 0) { say('warnAp'); return; }
   const info = evaluateCauldron();
