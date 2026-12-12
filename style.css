@@ -117,20 +117,27 @@ button:active { transform: scale(0.96); }
   transform: translate(-50%, -50%);
 }
 .cauldron-bottom {
-  width: 100%; flex: 0 0 auto; display: grid; grid-template-columns: 1fr 1fr;
-  align-items: center; gap: 10px; padding: 4px 2px 2px;
+  width: 100%; flex: 0 0 auto; display: grid; grid-template-columns: 0.8fr 1.5fr 0.9fr;
+  align-items: stretch; gap: 8px; padding: 4px 2px 2px;
 }
-.potion-preview { min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 7px; }
+.potion-preview { min-width: 0; display: flex; align-items: center; justify-content: center; }
 .potion-swatch {
   position: relative; width: 48px; height: 48px; overflow: hidden;
   border: 1.5px solid var(--accent-beige-dark); border-radius: 50%; background: #A9B9D5;
 }
 .potion-swatch-liquid { position: absolute; inset: 0; background: #A9B9D5; }
 .potion-swatch-star { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: var(--accent-beige); font-size: 15px; }
-.craft-prediction { min-width: 0; display: flex; flex-direction: column; align-items: stretch; justify-content: center; gap: 6px; }
-.prediction-heading { color: var(--text-sub); font-size: 11px; font-weight: bold; text-align: center; }
-.prediction-result { color: var(--accent-ultramarine); font-size: 13px; font-weight: bold; text-align: center; min-height: 18px; }
-.craft-prediction #btn-craft { width: 100%; padding: 8px 5px; white-space: nowrap; }
+.craft-prediction { min-width: 0; display: flex; flex-direction: column; justify-content: center; gap: 7px; }
+.prediction-item { min-width: 0; display: flex; flex-direction: column; gap: 2px; font-size: 10px; line-height: 1.25; }
+.prediction-item > span { color: var(--text-sub); font-weight: bold; white-space: nowrap; }
+.prediction-item > strong { color: var(--accent-ultramarine); font-size: 11px; overflow-wrap: anywhere; }
+.craft-action { min-width: 0; display: flex; align-items: center; justify-content: center; }
+.craft-action #btn-craft {
+  width: 100%; min-height: 54px; padding: 6px 3px; white-space: normal;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+}
+.craft-button-title { white-space: nowrap; font-size: 11px; }
+.craft-button-cost { font-size: 10px; font-weight: normal; }
 #btn-reset-cauldron { padding: 4px 10px; font-size: 10px; }
 #shelf-list { flex: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; }
 }
