@@ -96,7 +96,7 @@ function updatePotionColorPreview() {
   });
   const total = Object.values(totals).reduce((sum, count) => sum + count, 0);
   if (total === 0) {
-    el.potionLiquid.style.background = 'rgb(169, 185, 213)';
+    el.potionLiquid.style.backgroundColor = '#FFFFFF';
     return;
   }
   const mixed = [0, 0, 0];
@@ -104,7 +104,7 @@ function updatePotionColorPreview() {
     const weight = totals[attr] / total;
     colorByAttr[attr].forEach((channel, index) => { mixed[index] += channel * weight; });
   });
-  el.potionLiquid.style.background = 'rgb(' + mixed.map(channel => Math.round(channel)).join(',') + ')';
+  el.potionLiquid.style.backgroundColor = 'rgb(' + mixed.map(channel => Math.round(channel)).join(',') + ')';
 }
 function renderCauldron() {
   const size = state.cauldronSize;
