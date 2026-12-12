@@ -64,7 +64,20 @@
 
     <section id="cauldron-panel" class="column-panel glass-panel">
       <div class="section-title"><span><span class="star-deco">✦</span> 錬金釜（1回 1個完成）</span><span id="cauldron-size-label" style="font-size:11px; color:var(--text-sub);">3 × 3</span></div>
-      <div class="cauldron-wrapper"><div id="cauldron-grid" data-rows="3" data-cols="3"></div></div>
+      <div class="cauldron-wrapper">
+        <div id="cauldron-grid" data-rows="3" data-cols="3"></div>
+        <div class="potion-preview" aria-label="ポーションの完成色プレビュー">
+          <span class="potion-preview-label">完成色</span>
+          <div class="potion-bottle" aria-hidden="true">
+            <div class="potion-cap"></div>
+            <div class="potion-neck"></div>
+            <div class="potion-body">
+              <div class="potion-liquid"><span class="potion-liquid-wave"></span></div>
+              <span class="potion-glass-shine"></span>
+            </div>
+          </div>
+        </div>
+      </div>
       <div class="craft-status-box">
         <div class="combo-preview" id="combo-preview">異なる2属性以上を入れて調合</div>
         <div class="quality-preview" id="quality-preview">投入数：0個 <span style="font-size:10px; font-weight:normal; color:var(--text-sub);">（多く埋めるほど高品質＆高単価）</span></div>
@@ -80,9 +93,9 @@
       <input class="right-tab-radio" type="radio" name="right-view" id="right-tab-shelf">
       <input class="right-tab-radio" type="radio" name="right-view" id="right-tab-upgrades">
       <div class="right-tabs" role="tablist" aria-label="右パネルの表示切り替え">
-        <label for="right-tab-quests" role="tab">依頼</label>
-        <label for="right-tab-shelf" role="tab">棚</label>
-        <label for="right-tab-upgrades" role="tab">拡張</label>
+        <label for="right-tab-quests" role="tab"><span class="tab-star">✦</span> 依頼 <span class="tab-star">✦</span></label>
+        <label for="right-tab-shelf" role="tab"><span class="tab-star">✦</span> 棚 <span class="tab-star">✦</span></label>
+        <label for="right-tab-upgrades" role="tab"><span class="tab-star">✦</span> 拡張 <span class="tab-star">✦</span></label>
       </div>
       <div class="right-tab-content">
         <section id="quest-panel" class="right-tab-pane">
@@ -105,10 +118,10 @@
       <section class="alchemy-note" aria-label="調合メモ">
         <div class="alchemy-note-heading"><span><span class="star-deco">✦</span> 調合メモ</span><span class="alchemy-note-caption">発見したポーション</span></div>
         <div class="alchemy-note-paper">
-          <div class="alchemy-note-empty">ポーションを発見すると、ここに記録されます。</div>
+          <div class="alchemy-note-empty">発見したポーションはまだありません。</div>
         </div>
         <div class="alchemy-note-pagination" aria-hidden="true">
-          <span>◀</span><span>—</span><span>▶</span>
+          <span>◀</span><span>1 / 1</span><span>▶</span>
         </div>
       </section>
     </section>
