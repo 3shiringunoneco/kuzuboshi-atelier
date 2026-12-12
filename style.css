@@ -550,3 +550,27 @@ button:active { transform: scale(0.96); }
   height: calc(50% - 3px);
   border-radius: 0 0 999px 999px;
 }
+
+
+/* Drag placement preview: show the material footprint directly on the grid. */
+.grid-cell.placement-preview {
+  position: relative;
+  z-index: 3;
+}
+.grid-cell.placement-preview::after {
+  content: "";
+  position: absolute;
+  inset: 3px;
+  border-radius: 4px;
+  pointer-events: none;
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,0.72), 0 1px 3px rgba(43,76,126,0.08);
+  background: rgba(230,213,184,0.58);
+}
+.grid-cell.placement-preview[data-preview-attr="fire"]::after { background: rgba(244,184,188,0.62); }
+.grid-cell.placement-preview[data-preview-attr="water"]::after { background: rgba(180,212,240,0.62); }
+.grid-cell.placement-preview[data-preview-attr="wind"]::after { background: rgba(186,226,198,0.62); }
+.grid-cell.placement-preview[data-preview-attr="light"]::after { background: rgba(246,228,168,0.66); }
+.grid-cell.placement-preview-invalid::after {
+  background: rgba(198,40,40,0.34);
+  box-shadow: inset 0 0 0 1.5px rgba(174,42,42,0.72);
+}
