@@ -12,9 +12,8 @@ const el = {
   cauldronTitle: document.querySelector('#cauldron-panel .section-title span:first-child'),
   cauldronSizeLabel: document.getElementById('cauldron-size-label'),
   cauldronGrid: document.getElementById('cauldron-grid'),
-  potionLiquid: document.querySelector('.potion-liquid'),
-  comboPreview: document.getElementById('combo-preview'),
-  qualityPreview: document.getElementById('quality-preview'),
+  potionLiquid: document.querySelector('.potion-swatch-liquid'),
+  predictionResult: document.getElementById('prediction-result'),
   shelfCountLabel: document.getElementById('shelf-capacity'),
   shelfList: document.getElementById('shelf-list'),
   costUpgradeCauldron: document.getElementById('cauldron-upgrade-cost'),
@@ -97,7 +96,7 @@ function updatePotionColorPreview() {
   });
   const total = Object.values(totals).reduce((sum, count) => sum + count, 0);
   if (total === 0) {
-    el.potionLiquid.style.background = 'linear-gradient(180deg, rgba(187,205,235,0.82), rgba(145,170,214,0.88))';
+    el.potionLiquid.style.background = 'rgb(169, 185, 213)';
     return;
   }
   const mixed = [0, 0, 0];
@@ -105,10 +104,7 @@ function updatePotionColorPreview() {
     const weight = totals[attr] / total;
     colorByAttr[attr].forEach((channel, index) => { mixed[index] += channel * weight; });
   });
-  const base = mixed.map(channel => Math.round(channel));
-  const top = base.map(channel => Math.min(255, Math.round(channel + (255 - channel) * 0.22)));
-  el.potionLiquid.style.background =
-    'linear-gradient(180deg, rgb(' + top.join(',') + '), rgb(' + base.join(',') + '))';
+  el.potionLiquid.style.background = 'rgb(' + mixed.map(channel => Math.round(channel)).join(',') + ')';
 }
 function renderCauldron() {
   const size = state.cauldronSize;
@@ -137,6 +133,20 @@ function renderCauldron() {
       el.cauldronGrid.appendChild(cell);
     }
   }
+  const starLayer = document.createElement('div');
+  starLayer.className = 'grid-star-layer';
+  starLayer.setAttribute('aria-hidden', 'true');
+  for (let r = 0; r <= size; r++) {
+    for (let c = 0; c <= size; c++) {
+      const star = document.createElement('span');
+      star.className = 'grid-star';
+      star.textContent = '✦';
+      star.style.gridRow = String(r + 1);
+      star.style.gridColumn = String(c + 1);
+      starLayer.appendChild(star);
+    }
+  }
+  el.cauldronGrid.appendChild(starLayer);
   updatePotionColorPreview();
   updateCraftPreview();
 }
@@ -214,20 +224,17 @@ function renderQuest() {
   if (skipBtn) skipBtn.addEventListener('click', skipQuest);
 }
 function updateCraftPreview() {
+  if (!el.predictionResult) return;
   const info = evaluateCauldron();
-  if (info.pieces === 0) {
-    el.comboPreview.innerHTML = '異なる2属性以上を入れて調合';
-    el.qualityPreview.innerHTML = '投入数：0個 <span style="font-size:10px; color:var(--text-sub);">（同属性重複OK・多いほど高品質）</span>';
+  if (!info.recipe) {
+    el.predictionResult.textContent = '—';
     return;
   }
-  const attrText = info.sortedAttrs.map(a => ATTR_NAMES[a]).join(' × ');
-  if (info.recipe) {
-    el.comboPreview.innerHTML = 'レシピ：<strong style="color:var(--accent-ultramarine);">' + info.recipe.name + '</strong>（' + attrText + '）';
-  } else {
-    el.comboPreview.innerHTML = '属性：' + attrText + ' <span class="quality-warn">（あと1属性以上必要）</span>';
-  }
-  const priceHint = info.recipe ? ' ／ 予想売価 ' + info.finalPrice.toLocaleString() + ' G' : '';
-  el.qualityPreview.innerHTML = '投入 ' + info.sortedAttrs.length + '属性（' + info.filledCells + '/' + info.totalCells + 'マス）：<span class="' + info.qualityClass + '">' + info.qualityLabel + '</span>' + priceHint;
+  const recipeName = info.recipe.name;
+  let category = 'その他';
+  if (/回復|ヒーリング|ヒール/.test(recipeName)) category = '回復';
+  else if (/爆薬|爆弾|ボム|ボンバー/.test(recipeName)) category = '爆薬';
+  el.predictionResult.textContent = '✦ ' + category;
 }
 let dragGhost = null;
 function setupHerbTouchAndDrag(card, herb) {
