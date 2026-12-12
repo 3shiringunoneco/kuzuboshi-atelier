@@ -87,10 +87,51 @@ button:active { transform: scale(0.96); }
   #main-workspace { flex: 1; display: flex; flex-direction: column; height: auto; min-height: 0; overflow: hidden; gap: 6px; padding: 6px; }
   .column-panel { width: 100%; min-height: 0; padding: 6px 8px; }
   #left-panel, #right-panel { flex: 1; }
-  #cauldron-panel { flex: 0 0 auto; }
-  .cauldron-wrapper { padding: 2px 0; }
-  #inventory-list { flex: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; grid-template-columns: repeat(3, 1fr); }
-  #shelf-list { flex: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+  #cauldron-panel { align-items: center; justify-content: space-between; }
+#cauldron-panel .section-title { width: 100%; }
+.cauldron-wrapper { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; width: 100%; padding: 4px 0 8px; }
+#cauldron-grid {
+  position: relative; display: grid;
+  grid-template-columns: repeat(var(--grid-size), var(--cell-size));
+  grid-template-rows: repeat(var(--grid-size), var(--cell-size));
+  gap: 0; padding: 0; border: 1.5px solid var(--accent-beige-dark);
+  border-radius: 8px; background: rgba(255,255,255,0.18);
+}
+.grid-cell {
+  position: relative; z-index: 1; width: var(--cell-size); height: var(--cell-size);
+  background: transparent; border: 0; border-radius: 3px;
+  transition: background 0.15s ease, transform 0.1s ease, filter 0.15s ease;
+}
+.grid-cell.occupied { cursor: pointer; box-shadow: inset 0 0 0 1px rgba(200,178,142,0.45); }
+.grid-cell.occupied:active { transform: scale(0.92); filter: brightness(1.05); }
+.grid-cell.occupied[data-attr="fire"] { background: var(--attr-fire); }
+.grid-cell.occupied[data-attr="water"] { background: var(--attr-water); }
+.grid-cell.occupied[data-attr="wind"] { background: var(--attr-wind); }
+.grid-cell.occupied[data-attr="light"] { background: var(--attr-light); }
+.grid-star-layer {
+  position: absolute; inset: 0; z-index: 2; display: grid;
+  grid-template-columns: repeat(calc(var(--grid-size) + 1), 1fr);
+  grid-template-rows: repeat(calc(var(--grid-size) + 1), 1fr);
+  pointer-events: none; color: var(--accent-beige-dark);
+}
+.grid-star { display: flex; align-items: center; justify-content: center; font-size: 11px; line-height: 1; transform: translate(-50%, -50%); }
+.cauldron-bottom {
+  width: 100%; flex: 0 0 auto; display: grid; grid-template-columns: 1fr 1fr;
+  align-items: center; gap: 10px; padding: 4px 2px 2px;
+}
+.potion-preview { min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 7px; }
+.potion-swatch {
+  position: relative; width: 48px; height: 48px; overflow: hidden;
+  border: 1.5px solid var(--accent-beige-dark); border-radius: 50%; background: #A9B9D5;
+}
+.potion-swatch-liquid { position: absolute; inset: 0; background: #A9B9D5; }
+.potion-swatch-star { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: var(--accent-beige); font-size: 15px; }
+.craft-prediction { min-width: 0; display: flex; flex-direction: column; align-items: stretch; justify-content: center; gap: 6px; }
+.prediction-heading { color: var(--text-sub); font-size: 11px; font-weight: bold; text-align: center; }
+.prediction-result { color: var(--accent-ultramarine); font-size: 13px; font-weight: bold; text-align: center; min-height: 18px; }
+.craft-prediction #btn-craft { width: 100%; padding: 8px 5px; white-space: nowrap; }
+#btn-reset-cauldron { padding: 4px 10px; font-size: 10px; }
+#shelf-list { flex: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; }
 }
 .column-panel { display: flex; flex-direction: column; padding: 8px; overflow: hidden; }
 .section-title {
@@ -291,15 +332,14 @@ button:active { transform: scale(0.96); }
   .mino-preview { transform: scale(0.82); transform-origin: center; margin: 0; }
   #cauldron-panel { justify-content: space-between; }
   .cauldron-wrapper { min-height: 0; padding: 2px 0; gap: 8px; }
-  .potion-preview { flex-basis: 42px; gap: 3px; }
-  .potion-preview-label { font-size: 8px; }
-  .potion-bottle { transform: scale(0.82); transform-origin: center; }
-  #cauldron-grid { max-width: 100%; max-height: 100%; gap: 3px; padding: 4px; }
-  .grid-cell { border-width: 1px; border-radius: 5px; }
-  .craft-status-box { padding: 4px 5px; margin-bottom: 3px; }
-  .combo-preview, .quality-preview { font-size: 10px; }
-  .craft-actions { gap: 4px; }
-  .craft-actions button { padding: 6px 3px; font-size: 10px; }
+  .cauldron-bottom { gap: 6px; padding: 2px 0; }
+  .potion-swatch { width: 40px; height: 40px; }
+  .prediction-heading { font-size: 10px; }
+  .prediction-result { font-size: 11px; }
+  .craft-prediction { gap: 4px; }
+  .craft-prediction #btn-craft { padding: 6px 2px; font-size: 10px; }
+  #btn-reset-cauldron { padding: 3px 8px; font-size: 9px; }
+  #cauldron-grid { max-width: 100%; max-height: 100%; }
   .right-tabs { gap: 3px; padding-bottom: 4px; }
   .right-tabs label { min-height: 26px; padding: 3px 1px; font-size: 9px; }
   .right-tabs .tab-star { margin: 0 1px; }
