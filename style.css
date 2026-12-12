@@ -544,7 +544,9 @@ button:active { transform: scale(0.96); }
   background: #FFFFFF;
 }
 .potion-swatch-liquid {
-  inset: 3px;
-  height: auto;
-  border-radius: 50%;
+  left: 3px;
+  right: 3px;
+  bottom: 3px;
+  height: calc(50% - 3px);
+  border-radius: 0 0 999px 999px;
 }
