@@ -322,7 +322,12 @@ function getCellAtPoint(x, y) {
   const elem = document.elementFromPoint(x, y);
   return elem ? elem.closest('.grid-cell') : null;
 }
-function clearHighlights() { document.querySelectorAll('.grid-cell').forEach(c => { c.style.outline = ''; }); }
+function clearHighlights() {
+  el.cauldronGrid.querySelectorAll('.grid-cell.placement-preview').forEach(cell => {
+    cell.classList.remove('placement-preview', 'placement-preview-invalid');
+    delete cell.dataset.previewAttr;
+  });
+}
 function highlightTargetCells(x, y, herb) {
   clearHighlights();
   const cell = getCellAtPoint(x, y);
@@ -331,10 +336,12 @@ function highlightTargetCells(x, y, herb) {
   const valid = canPlace(herb, startRow, startCol);
   for (let r = 0; r < herb.shape.length; r++) {
     for (let c = 0; c < herb.shape[r].length; c++) {
-      if (herb.shape[r][c] === 1) {
-        const target = el.cauldronGrid.querySelector('.grid-cell[data-row="' + (startRow + r) + '"][data-col="' + (startCol + c) + '"]');
-        if (target) target.style.outline = valid ? '2px solid #2B4C7E' : '2px solid #C62828';
-      }
+      if (herb.shape[r][c] !== 1) continue;
+      const target = el.cauldronGrid.querySelector('.grid-cell[data-row="' + (startRow + r) + '"][data-col="' + (startCol + c) + '"]');
+      if (!target) continue;
+      target.classList.add('placement-preview');
+      if (!valid) target.classList.add('placement-preview-invalid');
+      target.dataset.previewAttr = herb.attr;
     }
   }
 }
