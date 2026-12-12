@@ -535,7 +535,7 @@ button:active { transform: scale(0.96); }
 #cauldron-grid::before {
   content: "";
   position: absolute;
-  inset: -9px;
+  inset: -22.5px;
   border: 1.5px solid var(--accent-beige-dark);
   border-radius: 12px;
   pointer-events: none;
@@ -544,9 +544,7 @@ button:active { transform: scale(0.96); }
   background: #FFFFFF;
 }
 .potion-swatch-liquid {
-  left: 3px;
-  right: 3px;
-  bottom: 3px;
-  height: 66.666%;
-  border-radius: 0 0 50% 50%;
+  inset: 4.5px;
+  height: auto;
+  border-radius: 50%;
 }
