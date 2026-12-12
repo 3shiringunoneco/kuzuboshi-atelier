@@ -109,12 +109,13 @@ button:active { transform: scale(0.96); }
 .grid-cell.occupied[data-attr="wind"] { background: var(--attr-wind); }
 .grid-cell.occupied[data-attr="light"] { background: var(--attr-light); }
 .grid-star-layer {
-  position: absolute; inset: 0; z-index: 2; display: grid;
-  grid-template-columns: repeat(calc(var(--grid-size) + 1), 1fr);
-  grid-template-rows: repeat(calc(var(--grid-size) + 1), 1fr);
-  pointer-events: none; color: var(--accent-beige-dark);
+  position: absolute; inset: 0; z-index: 2; pointer-events: none;
+  color: var(--accent-beige-dark);
 }
-.grid-star { display: flex; align-items: center; justify-content: center; font-size: 11px; line-height: 1; transform: translate(-50%, -50%); }
+.grid-star {
+  position: absolute; display: block; font-size: 11px; line-height: 1;
+  transform: translate(-50%, -50%);
+}
 .cauldron-bottom {
   width: 100%; flex: 0 0 auto; display: grid; grid-template-columns: 1fr 1fr;
   align-items: center; gap: 10px; padding: 4px 2px 2px;
