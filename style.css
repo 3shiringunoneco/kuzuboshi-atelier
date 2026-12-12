@@ -77,7 +77,7 @@ button:active { transform: scale(0.96); }
 #btn-end-day { padding: 5px 10px; white-space: nowrap; }
 #btn-hard-reset { padding: 4px 8px; font-size: 11px; opacity: 0.85; white-space: nowrap; }
 #main-workspace {
-  flex: 1; display: grid; grid-template-columns: 31% 36% 33%;
+  flex: 1; display: grid; grid-template-columns: minmax(0, 30fr) minmax(0, 45fr) minmax(0, 25fr);
   gap: 8px; padding: 6px 8px 8px 8px; min-height: 0; overflow: hidden;
 }
 @media (max-width: 780px) {
@@ -110,7 +110,7 @@ button:active { transform: scale(0.96); }
   font-size: 12px; color: #F4ECE1; flex-shrink: 0; box-shadow: 0 2px 5px rgba(43, 76, 126, 0.2);
 }
 .dialogue-text { font-size: 11px; line-height: 1.3; color: var(--text-main); }
-#inventory-list { flex: 1; overflow-y: auto; display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; padding: 2px; align-content: start; }
+#inventory-list { flex: 1; min-width: 0; min-height: 0; overflow-y: auto; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; padding: 2px; align-content: start; }
 #inventory-list::-webkit-scrollbar, #shelf-list::-webkit-scrollbar { width: 10px; }
 #inventory-list::-webkit-scrollbar-track, #shelf-list::-webkit-scrollbar-track { background: rgba(43, 76, 126, 0.08); border-radius: 6px; }
 #inventory-list::-webkit-scrollbar-thumb, #shelf-list::-webkit-scrollbar-thumb { background: rgba(43, 76, 126, 0.55); border-radius: 6px; border: 2px solid rgba(255, 255, 255, 0.6); }
@@ -135,7 +135,17 @@ button:active { transform: scale(0.96); }
 .mino-cell.filled[data-attr="light"] { background: var(--attr-light); border: 1px solid var(--attr-light-border); }
 #cauldron-panel { align-items: center; justify-content: space-between; }
 #cauldron-panel .section-title { width: 100%; }
-.cauldron-wrapper { flex: 1; display: flex; align-items: center; justify-content: center; width: 100%; padding: 4px 0; }
+.cauldron-wrapper { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; gap: clamp(10px, 3vw, 24px); width: 100%; padding: 4px 0; }
+.potion-preview { flex: 0 0 58px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; }
+.potion-preview-label { color: var(--text-sub); font-size: 9px; font-weight: bold; letter-spacing: 0.04em; }
+.potion-bottle { position: relative; width: 42px; height: 62px; display: flex; flex-direction: column; align-items: center; filter: drop-shadow(0 2px 3px rgba(43, 76, 126, 0.12)); }
+.potion-cap { width: 17px; height: 7px; margin-top: 1px; background: linear-gradient(180deg, #D8C7A7, #BBA47E); border: 1px solid #A9916B; border-radius: 3px 3px 1px 1px; z-index: 2; }
+.potion-neck { width: 13px; height: 10px; background: rgba(255,255,255,0.62); border-left: 1px solid rgba(125,150,174,0.65); border-right: 1px solid rgba(125,150,174,0.65); }
+.potion-body { position: relative; width: 38px; height: 43px; margin-top: -1px; overflow: hidden; border: 1.5px solid rgba(125,150,174,0.75); border-radius: 10px 10px 13px 13px; background: linear-gradient(110deg, rgba(255,255,255,0.86), rgba(222,234,244,0.34) 35%, rgba(255,255,255,0.62) 72%, rgba(201,218,235,0.48)); box-shadow: inset 0 0 0 2px rgba(255,255,255,0.34); }
+.potion-liquid { position: absolute; left: 2px; right: 2px; bottom: 2px; height: 25px; overflow: hidden; border-radius: 2px 2px 9px 9px; background: linear-gradient(180deg, rgba(187,205,235,0.82), rgba(145,170,214,0.88)); }
+.potion-liquid-wave { position: absolute; left: -25%; top: -4px; width: 150%; height: 9px; border-radius: 45%; background: rgba(224,232,248,0.78); animation: potion-wave 4.8s ease-in-out infinite alternate; transform: rotate(-3deg); }
+.potion-glass-shine { position: absolute; top: 5px; left: 5px; width: 4px; height: 22px; border-radius: 5px; background: rgba(255,255,255,0.76); transform: rotate(4deg); }
+@keyframes potion-wave { from { transform: translateX(-5%) rotate(-4deg); } to { transform: translateX(7%) rotate(4deg); } }
 #cauldron-grid {
   display: grid; grid-template-columns: repeat(var(--grid-size), var(--cell-size));
   grid-template-rows: repeat(var(--grid-size), var(--cell-size)); gap: 4px; padding: 6px;
@@ -200,7 +210,7 @@ button:active { transform: scale(0.96); }
 
 
 /* Right panel: compact tabs with a persistent alchemy note */
-#right-panel { gap: 6px; }
+#right-panel { gap: 6px; min-width: 0; }
 .right-tab-radio { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
 .right-tabs {
   display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px;
@@ -209,16 +219,20 @@ button:active { transform: scale(0.96); }
 .right-tabs label {
   display: flex; align-items: center; justify-content: center;
   min-height: 30px; padding: 4px 3px; cursor: pointer;
-  color: var(--text-sub); background: rgba(255, 255, 255, 0.72);
-  border: 1px solid rgba(43, 76, 126, 0.25); border-radius: 8px;
-  font-size: 11px; font-weight: bold;
+  color: var(--accent-beige-dark); background: transparent;
+  border: 1px solid var(--accent-beige-dark); border-radius: 8px;
+  font-size: 11px; font-weight: bold; white-space: nowrap;
 }
+.right-tabs .tab-star { color: var(--accent-beige-dark); font-size: 0.9em; margin: 0 2px; }
+#right-tab-quests:checked ~ .right-tabs label[for="right-tab-quests"] .tab-star,
+#right-tab-shelf:checked ~ .right-tabs label[for="right-tab-shelf"] .tab-star,
+#right-tab-upgrades:checked ~ .right-tabs label[for="right-tab-upgrades"] .tab-star { color: var(--accent-beige); }
 #right-tab-quests:checked ~ .right-tabs label[for="right-tab-quests"],
 #right-tab-shelf:checked ~ .right-tabs label[for="right-tab-shelf"],
 #right-tab-upgrades:checked ~ .right-tabs label[for="right-tab-upgrades"] {
-  color: var(--accent-ultramarine); background: var(--glass-bg-strong);
-  border-color: var(--accent-beige-dark);
-  box-shadow: inset 0 -1px 0 var(--accent-beige-dark);
+  color: #FFFFFF; background: linear-gradient(180deg, #3A6098 0%, #2B4C7E 100%);
+  border-color: #1E375C; border-radius: 8px;
+  box-shadow: 0 2px 6px rgba(43, 76, 126, 0.08);
 }
 .right-tab-content { flex: 1; min-height: 0; overflow: hidden; display: flex; flex-direction: column; }
 .right-tab-pane { display: none; flex: 1; min-height: 0; overflow: hidden; flex-direction: column; }
@@ -252,7 +266,7 @@ button:active { transform: scale(0.96); }
 
 /* Keep material cards compact; attribute labels are no longer part of the visual language. */
 .attr-badge { display: none; }
-.herb-item { aspect-ratio: 1 / 0.92; min-height: 0; }
+.herb-item { min-width: 0; aspect-ratio: 1 / 0.95; min-height: 0; }
 .mino-preview { margin-top: 2px; }
 
 /* Mobile landscape: preserve the three-column workspace and give the cauldron room. */
@@ -276,7 +290,10 @@ button:active { transform: scale(0.96); }
   .herb-item { min-width: 0; aspect-ratio: 1 / 0.95; padding: 3px 2px; }
   .mino-preview { transform: scale(0.82); transform-origin: center; margin: 0; }
   #cauldron-panel { justify-content: space-between; }
-  .cauldron-wrapper { min-height: 0; padding: 2px 0; }
+  .cauldron-wrapper { min-height: 0; padding: 2px 0; gap: 8px; }
+  .potion-preview { flex-basis: 42px; gap: 3px; }
+  .potion-preview-label { font-size: 8px; }
+  .potion-bottle { transform: scale(0.82); transform-origin: center; }
   #cauldron-grid { max-width: 100%; max-height: 100%; gap: 3px; padding: 4px; }
   .grid-cell { border-width: 1px; border-radius: 5px; }
   .craft-status-box { padding: 4px 5px; margin-bottom: 3px; }
@@ -284,7 +301,8 @@ button:active { transform: scale(0.96); }
   .craft-actions { gap: 4px; }
   .craft-actions button { padding: 6px 3px; font-size: 10px; }
   .right-tabs { gap: 3px; padding-bottom: 4px; }
-  .right-tabs label { min-height: 26px; font-size: 10px; }
+  .right-tabs label { min-height: 26px; padding: 3px 1px; font-size: 9px; }
+  .right-tabs .tab-star { margin: 0 1px; }
   .alchemy-note { flex-basis: 34%; min-height: 86px; padding: 4px 6px 3px; }
   .alchemy-note-heading { font-size: 10px; }
   .alchemy-note-empty { font-size: 9px; }
