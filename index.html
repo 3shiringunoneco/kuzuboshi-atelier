@@ -66,25 +66,20 @@
       <div class="section-title"><span><span class="star-deco">✦</span> 錬金釜（1回 1個完成）</span><span id="cauldron-size-label" style="font-size:11px; color:var(--text-sub);">3 × 3</span></div>
       <div class="cauldron-wrapper">
         <div id="cauldron-grid" data-rows="3" data-cols="3"></div>
-        <div class="potion-preview" aria-label="ポーションの完成色プレビュー">
-          <span class="potion-preview-label">完成色</span>
-          <div class="potion-bottle" aria-hidden="true">
-            <div class="potion-cap"></div>
-            <div class="potion-neck"></div>
-            <div class="potion-body">
-              <div class="potion-liquid"><span class="potion-liquid-wave"></span></div>
-              <span class="potion-glass-shine"></span>
-            </div>
+      </div>
+      <div class="cauldron-bottom">
+        <div class="potion-preview" aria-label="完成色プレビュー">
+          <div class="potion-swatch" aria-hidden="true">
+            <span class="potion-swatch-liquid"></span>
+            <span class="potion-swatch-star">✦</span>
           </div>
+          <button id="btn-reset-cauldron" class="btn-sub">リセット</button>
         </div>
-      </div>
-      <div class="craft-status-box">
-        <div class="combo-preview" id="combo-preview">異なる2属性以上を入れて調合</div>
-        <div class="quality-preview" id="quality-preview">投入数：0個 <span style="font-size:10px; font-weight:normal; color:var(--text-sub);">（多く埋めるほど高品質＆高単価）</span></div>
-      </div>
-      <div class="craft-actions">
-        <button id="btn-reset-cauldron" class="btn-sub">リセット</button>
-        <button id="btn-craft" class="btn-primary"><span class="star-deco">✦</span> 調合する（AP -1）</button>
+        <div class="craft-prediction">
+          <div class="prediction-heading">調合予測</div>
+          <div class="prediction-result" id="prediction-result">—</div>
+          <button id="btn-craft" class="btn-primary"><span class="star-deco">✦</span> 調合する（AP -1）</button>
+        </div>
       </div>
     </section>
 
