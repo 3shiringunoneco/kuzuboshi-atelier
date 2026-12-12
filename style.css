@@ -351,3 +351,178 @@ button:active { transform: scale(0.96); }
 }
 
 /* The existing 1px / 1.5px border rhythm is retained throughout the added UI. */
+
+
+/* Cauldron refresh: star intersections only, responsive sizing, and a calm liquid preview. */
+#cauldron-panel {
+  align-items: center;
+  justify-content: space-between;
+  min-width: 0;
+}
+#cauldron-panel > .section-title { width: 100%; }
+.cauldron-wrapper {
+  flex: 1 1 auto;
+  min-height: 0;
+  min-width: 0;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px 0;
+  overflow: hidden;
+}
+#cauldron-grid {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(var(--grid-size), var(--cell-size));
+  grid-template-rows: repeat(var(--grid-size), var(--cell-size));
+  gap: 0;
+  padding: 0;
+  border: 1.5px solid var(--accent-beige-dark);
+  border-radius: 8px;
+  background: rgba(255,255,255,0.16);
+  box-shadow: none;
+  flex: 0 1 auto;
+  max-width: 100%;
+  max-height: 100%;
+}
+.grid-cell {
+  position: relative;
+  z-index: 1;
+  width: var(--cell-size);
+  height: var(--cell-size);
+  min-width: 0;
+  min-height: 0;
+  border: 0 !important;
+  border-radius: 2px;
+  background: transparent;
+  box-shadow: none;
+  transition: background 0.15s ease, transform 0.1s ease;
+}
+.grid-cell.occupied { cursor: pointer; }
+.grid-cell.occupied[data-attr="fire"] { background: var(--attr-fire); }
+.grid-cell.occupied[data-attr="water"] { background: var(--attr-water); }
+.grid-cell.occupied[data-attr="wind"] { background: var(--attr-wind); }
+.grid-cell.occupied[data-attr="light"] { background: var(--attr-light); }
+.grid-star-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  color: var(--accent-beige-dark);
+}
+.grid-star {
+  position: absolute;
+  display: block;
+  font-size: 11px;
+  line-height: 1;
+  transform: translate(-50%, -50%);
+}
+.cauldron-bottom {
+  width: 100%;
+  flex: 0 0 auto;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+  padding: 6px 2px 2px;
+}
+.potion-preview {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.potion-swatch {
+  position: relative;
+  width: 48px;
+  height: 48px;
+  flex: 0 0 48px;
+  overflow: hidden;
+  border: 1.5px solid var(--accent-beige-dark);
+  border-radius: 50%;
+  background: #FFFFFF;
+}
+.potion-swatch-liquid {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 50%;
+  overflow: hidden;
+  border-radius: 0 0 50% 50%;
+  background: #FFFFFF;
+  transition: background-color 0.35s ease;
+}
+.potion-swatch-liquid::before {
+  content: "";
+  position: absolute;
+  left: -15%;
+  top: -4px;
+  width: 130%;
+  height: 9px;
+  border-radius: 48%;
+  background: rgba(255,255,255,0.38);
+  animation: swatch-liquid-wave 3.8s ease-in-out infinite alternate;
+}
+@keyframes swatch-liquid-wave {
+  from { transform: translateX(-5%) rotate(-5deg); }
+  to { transform: translateX(5%) rotate(5deg); }
+}
+.potion-swatch-star {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--accent-beige);
+  font-size: 15px;
+  pointer-events: none;
+}
+.craft-prediction {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: center;
+  gap: 7px;
+}
+.prediction-line {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-width: 0;
+  white-space: nowrap;
+}
+.prediction-heading {
+  color: var(--text-sub);
+  font-size: 11px;
+  font-weight: bold;
+}
+.prediction-result {
+  color: var(--accent-ultramarine);
+  font-size: 13px;
+  font-weight: bold;
+  min-height: 18px;
+}
+.craft-prediction #btn-craft {
+  width: 100%;
+  min-width: 0;
+  padding: 8px 5px;
+  white-space: nowrap;
+}
+@media (max-width: 780px) {
+  .cauldron-wrapper { padding: 4px 0 6px; }
+  .cauldron-bottom { gap: 6px; padding: 3px 0 1px; }
+  .potion-swatch { width: 40px; height: 40px; flex-basis: 40px; }
+  .prediction-line { gap: 5px; }
+  .prediction-heading { font-size: 10px; }
+  .prediction-result { font-size: 11px; }
+  .craft-prediction { gap: 4px; }
+  .craft-prediction #btn-craft { padding: 6px 3px; font-size: 10px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .potion-swatch-liquid::before { animation: none; }
+}
