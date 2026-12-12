@@ -76,15 +76,41 @@
     </section>
 
     <section id="right-panel" class="column-panel glass-panel">
-      <div class="section-title"><span><span class="star-deco">✦</span> 店舗の陳列棚</span><span id="shelf-capacity" style="font-size:11px; color:var(--text-sub);">0 / 4 枠</span></div>
-      <div id="quest-box" class="quest-box"></div>
-      <div id="shelf-list"></div>
-      <div class="upgrade-actions">
-        <button id="btn-upgrade-cauldron" class="btn-sub"><span><span class="star-deco">✦</span> 釜を拡張</span><span class="upgrade-cost" id="cauldron-upgrade-cost">15,000 G</span></button>
-        <button id="btn-upgrade-shelf" class="btn-sub"><span><span class="star-deco">✦</span> 棚を拡張</span><span class="upgrade-cost" id="shelf-upgrade-cost">10,000 G</span></button>
-        <button id="btn-upgrade-ap" class="btn-sub"><span><span class="star-deco">✦</span> 最大AP+1</span><span class="upgrade-cost" id="ap-upgrade-cost">8,000 G</span></button>
-        <button id="btn-repay-extra" class="btn-sub"><span><span class="star-deco">✦</span> 繰り上げ返済</span><span class="upgrade-cost" id="repay-extra-cost">10,000 G</span></button>
+      <input class="right-tab-radio" type="radio" name="right-view" id="right-tab-quests" checked>
+      <input class="right-tab-radio" type="radio" name="right-view" id="right-tab-shelf">
+      <input class="right-tab-radio" type="radio" name="right-view" id="right-tab-upgrades">
+      <div class="right-tabs" role="tablist" aria-label="右パネルの表示切り替え">
+        <label for="right-tab-quests" role="tab">依頼</label>
+        <label for="right-tab-shelf" role="tab">棚</label>
+        <label for="right-tab-upgrades" role="tab">拡張</label>
       </div>
+      <div class="right-tab-content">
+        <section id="quest-panel" class="right-tab-pane">
+          <div id="quest-box" class="quest-box"></div>
+        </section>
+        <section id="shelf-panel" class="right-tab-pane">
+          <div class="section-title"><span>店舗の陳列棚</span><span id="shelf-capacity" style="font-size:11px; color:var(--text-sub);">0 / 4 枠</span></div>
+          <div id="shelf-list"></div>
+        </section>
+        <section id="upgrade-panel" class="right-tab-pane">
+          <div class="section-title"><span>設備・経営の拡張</span></div>
+          <div class="upgrade-actions">
+            <button id="btn-upgrade-cauldron" class="btn-sub"><span><span class="star-deco">✦</span> 釜を拡張</span><span class="upgrade-cost" id="cauldron-upgrade-cost">15,000 G</span></button>
+            <button id="btn-upgrade-shelf" class="btn-sub"><span><span class="star-deco">✦</span> 棚を拡張</span><span class="upgrade-cost" id="shelf-upgrade-cost">10,000 G</span></button>
+            <button id="btn-upgrade-ap" class="btn-sub"><span><span class="star-deco">✦</span> 最大AP+1</span><span class="upgrade-cost" id="ap-upgrade-cost">8,000 G</span></button>
+            <button id="btn-repay-extra" class="btn-sub"><span><span class="star-deco">✦</span> 繰り上げ返済</span><span class="upgrade-cost" id="repay-extra-cost">10,000 G</span></button>
+          </div>
+        </section>
+      </div>
+      <section class="alchemy-note" aria-label="調合メモ">
+        <div class="alchemy-note-heading"><span><span class="star-deco">✦</span> 調合メモ</span><span class="alchemy-note-caption">発見したポーション</span></div>
+        <div class="alchemy-note-paper">
+          <div class="alchemy-note-empty">ポーションを発見すると、ここに記録されます。</div>
+        </div>
+        <div class="alchemy-note-pagination" aria-hidden="true">
+          <span>◀</span><span>—</span><span>▶</span>
+        </div>
+      </section>
     </section>
   </main>
 
