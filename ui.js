@@ -224,17 +224,14 @@ function renderQuest() {
   if (skipBtn) skipBtn.addEventListener('click', skipQuest);
 }
 function updateCraftPreview() {
-  if (!el.predictionResult) return;
+  const name = document.getElementById('prediction-name');
+  const quality = document.getElementById('prediction-quality');
+  const price = document.getElementById('prediction-price');
+  if (!name || !quality || !price) return;
   const info = evaluateCauldron();
-  if (!info.recipe) {
-    el.predictionResult.textContent = '—';
-    return;
-  }
-  const recipeName = info.recipe.name;
-  let category = 'その他';
-  if (/回復|ヒーリング|ヒール/.test(recipeName)) category = '回復';
-  else if (/爆薬|爆弾|ボム|ボンバー/.test(recipeName)) category = '爆薬';
-  el.predictionResult.textContent = '✦ ' + category;
+  name.textContent = info.recipe ? info.recipe.name : '—';
+  quality.textContent = info.pieces > 0 ? info.qualityLabel : '—';
+  price.textContent = info.recipe ? info.finalPrice.toLocaleString() + ' G' : '—';
 }
 let dragGhost = null;
 function setupHerbTouchAndDrag(card, herb) {
