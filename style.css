@@ -368,8 +368,8 @@ button:active { transform: scale(0.96); }
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 8px 0;
-  overflow: hidden;
+  padding: 24px 0;
+  overflow: visible;
 }
 #cauldron-grid {
   position: relative;
@@ -544,7 +544,7 @@ button:active { transform: scale(0.96); }
   background: #FFFFFF;
 }
 .potion-swatch-liquid {
-  inset: 4.5px;
+  inset: 3px;
   height: auto;
   border-radius: 50%;
 }
