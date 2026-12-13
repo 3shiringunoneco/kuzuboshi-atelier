@@ -226,28 +226,27 @@ function renderAll() { renderHeader(); renderInventory(); renderCauldron(); rend
 function renderQuest() {
   const box = document.getElementById('quest-box');
   if (!box) return;
-  const q = state.currentQuest;
-  if (!q) {
-    box.innerHTML = '<div class="quest-header"><span>✦ 掲示板の依頼</span><span>本日分は完了済</span></div><div class="quest-body" style="color:var(--text-sub); font-size:10.5px;">翌朝になると新しい依頼が届きます。</div>';
-    return;
-  }
-  const matches = state.shelf.filter(p => p.name.trim() === q.targetName.trim());
-  const hasMatch = matches.length > 0;
-  let displayReward = q.reward;
-  if (hasMatch) {
-    const bestPrice = Math.max(...matches.map(p => p.price));
-    displayReward = Math.max(q.reward, Math.round((bestPrice * 1.5) / 10) * 10);
-  }
-  const btnHtml = hasMatch
-    ? '<button id="btn-deliver-quest" class="btn-primary">✦ 納品する</button>'
-    : '<button id="btn-skip-quest" class="btn-sub">見送る</button>';
-  box.innerHTML = '<div class="quest-header"><span>✦ 依頼：' + q.client + '</span><span>' + (hasMatch ? '納品可能！' : '調合待ち') + '</span></div>'
-    + '<div class="quest-body">「<strong>' + q.targetName + '</strong>」を1個納品してほしい！</div>'
-    + '<div class="quest-footer"><span class="quest-reward">報酬：' + displayReward.toLocaleString() + ' G' + (hasMatch ? '（品質UP）' : '') + '</span>' + btnHtml + '</div>';
-  const deliverBtn = document.getElementById('btn-deliver-quest');
-  if (deliverBtn) deliverBtn.addEventListener('click', completeQuest);
-  const skipBtn = document.getElementById('btn-skip-quest');
-  if (skipBtn) skipBtn.addEventListener('click', skipQuest);
+  const quests = Array.isArray(state.quests) ? state.quests : [];
+  const cards = quests.map(q => {
+    const matches = state.shelf.filter(p => p.name.trim() === q.targetName.trim() && getQuestQualityRank(p.qualityLabel) >= q.qualityRank);
+    const bestPotion = matches.sort((a, b) => getQuestQualityRank(b.qualityLabel) - getQuestQualityRank(a.qualityLabel))[0];
+    const delivered = q.status === 'delivered';
+    const reward = delivered ? q.deliveredReward : bestPotion ? getQuestReward(q, bestPotion.qualityLabel) : q.reward;
+    const status = delivered ? '納品済み' : bestPotion ? '納品可能！' : '調合待ち';
+    const action = delivered ? '<span class="quest-delivered">✦ 納品済み</span>' : bestPotion
+      ? '<button class="btn-primary quest-deliver" data-quest-id="' + q.id + '">✦ 納品する</button>'
+      : '<button class="btn-sub quest-skip" data-quest-id="' + q.id + '">見送る</button>';
+    return '<article class="quest-card' + (delivered ? ' is-delivered' : '') + '">'
+      + '<div class="quest-header"><span>依頼主</span><strong>' + q.client + '</strong><span class="quest-status">' + status + '</span></div>'
+      + '<div class="quest-fields"><div><span>依頼品</span><strong>' + q.targetName + '</strong></div>'
+      + '<div><span>品質</span><strong>' + q.qualityLabel + '以上</strong></div>'
+      + '<div><span>期限</span><strong>あと' + Math.max(0, q.expiresDay - state.day + 1) + '日</strong></div></div>'
+      + '<div class="quest-footer"><span class="quest-reward">報酬 ' + reward.toLocaleString() + ' G</span>' + action + '</div></article>';
+  });
+  for (let i = quests.length; i < 3; i++) cards.push('<div class="quest-empty">✦ 空き枠 ✦</div>');
+  box.innerHTML = cards.join('');
+  box.querySelectorAll('.quest-deliver').forEach(btn => btn.addEventListener('click', () => completeQuest(btn.dataset.questId)));
+  box.querySelectorAll('.quest-skip').forEach(btn => btn.addEventListener('click', () => skipQuest(btn.dataset.questId)));
 }
 function updateCraftPreview() {
   const name = document.getElementById('prediction-name');
