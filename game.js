@@ -331,7 +331,8 @@ document.getElementById('btn-craft').addEventListener('click', () => {
     state.shelf.push({ id: 'pot-' + (potionIdCounter++), name: info.recipe.name, qualityLabel: info.qualityLabel, price: info.finalPrice, sellRate: info.sellRate, isUnsold: false, color: getPlacedPotionColor() });
   }
   state.placedHerbs.length = 0;
-  if (info.recipe.isElixir) say('craftElixir');
+  state.craftedToday = (state.craftedToday || 0) + 1;
+  if (info.recipe.isElixir) { state.elixirCraftedToday = true; say('craftElixir'); }
   else if (info.isFullPerfect) say('craftPerfect');
   else say('craftGood');
   saveGame(); renderHeader(); renderCauldron(); renderShelf(); renderQuest();
@@ -372,8 +373,10 @@ document.getElementById('btn-end-day').addEventListener('click', () => {
   });
   const questIncome = (state.questIncomeToday || 0);
   const grossIncome = totalSales + questIncome;
+  const extraEvent = chooseExtraEvent();
+  const extraAmount = extraEvent ? extraEvent.amount : 0;
   const debtPaid = Math.floor(grossIncome * 0.5);
-  const netChange = (grossIncome - debtPaid) - DAILY_LIVING_COST;
+  const netChange = (grossIncome - debtPaid) - DAILY_LIVING_COST + extraAmount;
   state.shelf = unsold; state.debt = Math.max(0, state.debt - debtPaid); state.money += netChange;
   let deficit = 0;
   if (state.money < 0) { deficit = Math.abs(state.money); state.debt += deficit; state.money = 0; }
@@ -396,8 +399,10 @@ document.getElementById('btn-end-day').addEventListener('click', () => {
   if (deficit > 0) { netEl.textContent = netChange.toLocaleString() + ' G（不足 ' + deficit.toLocaleString() + ' Gを借金加算）'; netEl.style.color = '#9E4747'; }
   else if (netChange >= 0) { netEl.textContent = '+ ' + netChange.toLocaleString() + ' G'; netEl.style.color = 'var(--accent-ultramarine)'; }
   else { netEl.textContent = netChange.toLocaleString() + ' G'; netEl.style.color = '#9E4747'; }
-  if (deficit > 0) say('livingShortage'); else if (netChange < 0) say('resultDeficit'); else if (unsold.length > 0) say('hasUnsold');
+  const resultSkit = chooseResultSkit({event:extraEvent,totalSales,unsoldCount:unsold.length,elixirCraftedToday:state.elixirCraftedToday === true});
+  if (resultSkit && el.dialogueText) el.dialogueText.textContent = formatResultSkit(resultSkit);
   state.questIncomeToday = 0;
+  state.craftedToday = 0; state.questDeliveredToday = 0; state.elixirCraftedToday = false;
   saveGame(); renderHeader(); renderShelf(); el.resultModal.style.display = 'flex';
 });
 document.getElementById('btn-next-day').addEventListener('click', () => {
