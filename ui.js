@@ -80,8 +80,7 @@ function renderInventory() {
   });
 }
 function getBatchCount() { return state.cauldronSize === 3 ? 1 : state.cauldronSize === 4 ? 2 : 3; }
-function updatePotionColorPreview() {
-  if (!el.potionLiquid) return;
+function getPlacedPotionColor() {
   const colorByAttr = {
     fire: [217, 133, 168],
     water: [101, 199, 208],
@@ -89,22 +88,20 @@ function updatePotionColorPreview() {
     light: [243, 233, 210]
   };
   const totals = { fire: 0, water: 0, wind: 0, light: 0 };
-  state.placedHerbs.forEach(item => {
-    item.herb.shape.forEach(row => row.forEach(cell => {
-      if (cell === 1 && totals[item.herb.attr] !== undefined) totals[item.herb.attr]++;
-    }));
-  });
+  state.placedHerbs.forEach(item => item.herb.shape.forEach(row => row.forEach(cell => {
+    if (cell === 1 && totals[item.herb.attr] !== undefined) totals[item.herb.attr]++;
+  })));
   const total = Object.values(totals).reduce((sum, count) => sum + count, 0);
-  if (total === 0) {
-    el.potionLiquid.style.backgroundColor = '#FFFFFF';
-    return;
-  }
+  if (!total) return '#FFFFFF';
   const mixed = [0, 0, 0];
   Object.keys(totals).forEach(attr => {
     const weight = totals[attr] / total;
     colorByAttr[attr].forEach((channel, index) => { mixed[index] += channel * weight; });
   });
-  el.potionLiquid.style.backgroundColor = 'rgb(' + mixed.map(channel => Math.round(channel)).join(',') + ')';
+  return 'rgb(' + mixed.map(channel => Math.round(channel)).join(',') + ')';
+}
+function updatePotionColorPreview() {
+  if (el.potionLiquid) el.potionLiquid.style.backgroundColor = getPlacedPotionColor();
 }
 
 function renderCauldron() {
@@ -170,20 +167,39 @@ function renderShelf() {
     const slot = document.createElement('div');
     if (potion) {
       slot.className = 'shelf-slot';
-      const infoDiv = document.createElement('div');
-      infoDiv.className = 'potion-info';
+      const swatch = document.createElement('div');
+      swatch.className = 'potion-swatch shelf-potion-swatch';
+      swatch.setAttribute('aria-label', 'ポーションの色');
+      const liquid = document.createElement('span');
+      liquid.className = 'potion-swatch-liquid';
+      liquid.style.backgroundColor = potion.color || '#FFFFFF';
+      const star = document.createElement('span');
+      star.className = 'potion-swatch-star';
+      star.textContent = '✦';
+      swatch.append(liquid, star);
+      slot.appendChild(swatch);
+
       const nameDiv = document.createElement('div');
       nameDiv.className = 'potion-name';
-      nameDiv.textContent = '✦ ' + potion.name;
-      infoDiv.appendChild(nameDiv);
+      nameDiv.textContent = potion.name;
+      slot.appendChild(nameDiv);
+
       const metaDiv = document.createElement('div');
       metaDiv.className = 'potion-meta';
-      metaDiv.textContent = '品質：' + potion.qualityLabel + (potion.isUnsold ? ' [売れ残り]' : '');
-      infoDiv.appendChild(metaDiv);
+      const quality = document.createElement('span');
+      quality.textContent = '品質：' + potion.qualityLabel;
+      metaDiv.appendChild(quality);
+      if (potion.isUnsold) {
+        const badge = document.createElement('span');
+        badge.className = 'shelf-unsold-badge';
+        badge.textContent = '売れ残り';
+        metaDiv.appendChild(badge);
+      }
+      slot.appendChild(metaDiv);
+
       const priceDiv = document.createElement('div');
       priceDiv.className = 'potion-price';
       priceDiv.textContent = potion.price.toLocaleString() + ' G';
-      slot.appendChild(infoDiv);
       slot.appendChild(priceDiv);
     } else {
       slot.className = 'shelf-slot empty';

@@ -201,7 +201,7 @@ document.getElementById('btn-craft').addEventListener('click', () => {
   state.ap -= 1;
   const makeCount = Math.min(getBatchCount(), freeSlots);
   for (let i = 0; i < makeCount; i++) {
-    state.shelf.push({ id: 'pot-' + (potionIdCounter++), name: info.recipe.name, qualityLabel: info.qualityLabel, price: info.finalPrice, sellRate: info.sellRate, isUnsold: false });
+    state.shelf.push({ id: 'pot-' + (potionIdCounter++), name: info.recipe.name, qualityLabel: info.qualityLabel, price: info.finalPrice, sellRate: info.sellRate, isUnsold: false, color: getPlacedPotionColor() });
   }
   state.placedHerbs.length = 0;
   if (info.recipe.isElixir) say('craftElixir');
