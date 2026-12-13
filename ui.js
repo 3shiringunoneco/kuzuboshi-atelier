@@ -212,7 +212,7 @@ function renderShelf() {
       slot.appendChild(priceDiv);
     } else {
       slot.className = 'shelf-slot empty';
-      slot.textContent = '— 空きスロット —';
+      // 空きスロットは枠のみ表示し、文言は表示しない。
     }
     el.shelfList.appendChild(slot);
   }
