@@ -2,17 +2,30 @@ const TARGET_DEBT = 500000;
 const DAILY_LIVING_COST = 3000;
 const ATTR_NAMES = { fire: 'M', water: 'C', wind: 'Y', light: 'W' };
 const RECIPES = {
-  'fire+light+water+wind': { name: '✦ 特製エリキシル剤', basePrice: 22000, isElixir: true },
-  'fire+water':            { name: 'ヒーリング・サルヴ', basePrice: 8000 },
-  'fire+wind':             { name: 'ゲイル・トニック', basePrice: 7800 },
-  'fire+light':            { name: 'アンバー・ランタン', basePrice: 9200 },
-  'water+wind':            { name: 'シルフィード・ブリーズ', basePrice: 7500 },
-  'light+water':           { name: 'ルナ・ピュリファイ', basePrice: 9000 },
-  'light+wind':            { name: 'サニー・ブレッシング', basePrice: 8800 },
-  'fire+water+wind':       { name: 'ミスト・ブレンド（3種混合）', basePrice: 2400 },
-  'fire+light+water':      { name: 'ドーン・ブレンド（3種混合）', basePrice: 2700 },
-  'fire+light+wind':       { name: 'ステラ・ブレンド（3種混合）', basePrice: 2600 },
-  'light+water+wind':      { name: 'セレス・ブレンド（3種混合）', basePrice: 2800 }
+  'fire+water:water': { name: 'うるおいの雫薬', basePrice: 1000 },
+  'fire+water:equal': { name: 'ゆめいろの霊薬', basePrice: 1400 },
+  'fire+water:fire': { name: 'べにいろの活力', basePrice: 1100 },
+  'fire+wind:fire': { name: 'ほのおのトニック', basePrice: 1400 },
+  'fire+wind:equal': { name: 'ひだまりの霊薬', basePrice: 1800 },
+  'fire+wind:wind': { name: 'きらめきシトラス', basePrice: 1500 },
+  'fire+light:fire': { name: 'さくらの癒し薬', basePrice: 2400 },
+  'fire+light:equal': { name: 'てんしのほほえみ', basePrice: 3000 },
+  'fire+light:light': { name: 'マシュマロ軟膏', basePrice: 2700 },
+  'light+water:water': { name: 'ひょうむの冷薬', basePrice: 2200 },
+  'light+water:equal': { name: 'あさつゆの聖水', basePrice: 2800 },
+  'light+water:light': { name: 'わたゆきのベール', basePrice: 2500 },
+  'light+wind:wind': { name: 'ほしあめシロップ', basePrice: 2600 },
+  'light+wind:equal': { name: 'ほしくずの秘薬', basePrice: 3500 },
+  'light+wind:light': { name: 'おつきさまの雫', basePrice: 3200 },
+  'water+wind:water': { name: 'あおいミント水', basePrice: 1200 },
+  'water+wind:equal': { name: 'そよかぜの秘薬', basePrice: 1600 },
+  'water+wind:wind': { name: 'はやてシロップ', basePrice: 1300 },
+  'fire+light+water': { name: 'パステルミスト', basePrice: 6500 },
+  'light+water+wind': { name: 'ライムトニック', basePrice: 7200 },
+  'fire+light+wind': { name: 'ハニーネクター', basePrice: 8000 },
+  'fire+water+wind': { name: '物体X', basePrice: 100, isFailure: true },
+  'failure': { name: '物体X', basePrice: 100, isFailure: true },
+  'fire+light+water+wind': { name: '特製エリキシル', basePrice: 22000, isElixir: true }
 };
 const OPENING_SCRIPT = [
   { speaker: 'くずぼし', text: '「ししょー、くずのはちゃん！　ついに私たちだけの『アトリエ』がオープンですねっ！」' },
