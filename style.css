@@ -924,9 +924,15 @@ button:active { transform: scale(0.96); }
   line-height: 1.2;
 }
 #shelf-list .potion-original-price {
+  display: block;
+  min-height: 10px;
   color: #A49A8D;
   font-size: 8px;
+  line-height: 10px;
   text-decoration: line-through;
+}
+#shelf-list .potion-original-price.is-hidden {
+  visibility: hidden;
 }
 #shelf-list .potion-current-price {
   color: var(--text-main);
