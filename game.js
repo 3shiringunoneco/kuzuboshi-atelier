@@ -160,7 +160,7 @@ function chooseResultSkit(context) {
  if (!state.miyaseHome) candidates = candidates.filter(s => !s.chars.includes("宮瀬"));
  if (context.event) candidates = candidates.filter(s => s.event === context.event.id);
  else candidates = candidates.filter(s => !s.event);
- if (!context.event && (state.miyaseReturnedToday || state.miyaseLeftToday)) {
+ if (state.miyaseReturnedToday || state.miyaseLeftToday) {
    const statusLines = state.miyaseReturnedToday
     ? [{id:1001,chars:["くずぼし"],lines:["ししょーが帰ってきました！ アトリエがまた賑やかになりますね！"]}]
     : [{id:1002,chars:["くずぼし"],lines:["ししょーは今日から3〜5日ほどお出かけだそうです。"]}];
@@ -413,7 +413,7 @@ document.getElementById('btn-next-day').addEventListener('click', () => {
   state.quests = (state.quests || []).filter(q => q.status !== 'delivered' && state.day <= q.expiresDay);
   if (!Number.isFinite(state.nextQuestDay)) state.nextQuestDay = state.day;
   if (state.day >= state.nextQuestDay) {
-    if (state.quests.length < 3) generateNewQuest();
+    if (state.quests.length < 3) { generateNewQuest(); state.questReceivedDay = state.day; }
     state.nextQuestDay = state.day + 1 + Math.floor(Math.random() * 3);
   }
   saveGame(); renderHeader(); renderQuest();
