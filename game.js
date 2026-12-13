@@ -257,8 +257,10 @@ document.getElementById('btn-end-day').addEventListener('click', () => {
     if (Math.random() < potion.sellRate) { sold.push(potion); totalSales += potion.price; }
     else { if (!potion.originalPrice) potion.originalPrice = potion.price; potion.isUnsold = true; potion.price = Math.max(100, Math.round((potion.price * 0.8) / 10) * 10); unsold.push(potion); }
   });
-  const debtPaid = Math.floor(totalSales * 0.5);
-  const netChange = (totalSales - debtPaid) - DAILY_LIVING_COST;
+  const questIncome = (state.questIncomeToday || 0);
+  const grossIncome = totalSales + questIncome;
+  const debtPaid = Math.floor(grossIncome * 0.5);
+  const netChange = (grossIncome - debtPaid) - DAILY_LIVING_COST;
   state.shelf = unsold; state.debt = Math.max(0, state.debt - debtPaid); state.money += netChange;
   let deficit = 0;
   if (state.money < 0) { deficit = Math.abs(state.money); state.debt += deficit; state.money = 0; }
@@ -271,6 +273,8 @@ document.getElementById('btn-end-day').addEventListener('click', () => {
   if (unsold.length) unsold.forEach(p => { const li = document.createElement('li'); li.textContent = p.name + ' ： ' + p.price.toLocaleString() + ' G（値下）'; unsoldListEl.appendChild(li); });
   else { const li = document.createElement('li'); li.style.color = 'var(--text-sub)'; li.textContent = 'すべて完売しました！'; unsoldListEl.appendChild(li); }
   document.getElementById('result-total-sales').textContent = totalSales.toLocaleString() + ' G';
+  const questIncomeEl = document.getElementById('result-quest-income');
+  if (questIncomeEl) questIncomeEl.textContent = '+ ' + questIncome.toLocaleString() + ' G';
   document.getElementById('result-debt-paid').textContent = '- ' + debtPaid.toLocaleString() + ' G';
   document.getElementById('result-living-cost').textContent = '- ' + DAILY_LIVING_COST.toLocaleString() + ' G';
   const netEl = document.getElementById('result-net-income');
@@ -278,51 +282,83 @@ document.getElementById('btn-end-day').addEventListener('click', () => {
   else if (netChange >= 0) { netEl.textContent = '+ ' + netChange.toLocaleString() + ' G'; netEl.style.color = 'var(--accent-ultramarine)'; }
   else { netEl.textContent = netChange.toLocaleString() + ' G'; netEl.style.color = '#9E4747'; }
   if (deficit > 0) say('livingShortage'); else if (netChange < 0) say('resultDeficit'); else if (unsold.length > 0) say('hasUnsold');
+  state.questIncomeToday = 0;
   saveGame(); renderHeader(); renderShelf(); el.resultModal.style.display = 'flex';
 });
 document.getElementById('btn-next-day').addEventListener('click', () => {
   el.resultModal.style.display = 'none'; state.day += 1; state.ap = state.maxAp;
-  if (!state.currentQuest) generateNewQuest();
+  state.quests = (state.quests || []).filter(q => q.status !== 'delivered' && state.day <= q.expiresDay);
+  if (!Number.isFinite(state.nextQuestDay)) state.nextQuestDay = state.day;
+  if (state.day >= state.nextQuestDay) {
+    if (state.quests.length < 3) generateNewQuest();
+    state.nextQuestDay = state.day + 1 + Math.floor(Math.random() * 3);
+  }
   saveGame(); renderHeader(); renderQuest();
   if (state.debt <= 0) startEnding(); else say('newDay');
 });
 document.getElementById('btn-hard-reset').addEventListener('click', () => {
   if (!window.confirm('現在の進行データを消去して、1日目からやり直しますか？')) return;
   localStorage.removeItem('kuzuboshi_atelier_v2');
-  state = { day: 1, ap: 3, maxAp: 3, apUpgradeCost: 8000, money: 5000, debt: 500000, hasSeenEnding: false, cauldronSize: 3, cauldronUpgradeCost: 15000, shelfCapacity: 4, shelfUpgradeCost: 10000, attrBag: new Array(), inventory: new Array(), placedHerbs: new Array(), shelf: new Array() };
+  state = { day: 1, ap: 3, maxAp: 3, apUpgradeCost: 8000, money: 5000, debt: 500000, hasSeenEnding: false, cauldronSize: 3, cauldronUpgradeCost: 15000, shelfCapacity: 4, shelfUpgradeCost: 10000, attrBag: new Array(), inventory: new Array(), placedHerbs: new Array(), shelf: new Array(), quests: [], nextQuestDay: 2, questIncomeToday: 0 };
   setupInitialData(); saveGame(); renderAll(); startOpening();
 });
 const QUEST_CLIENTS = ['駆け出しの冒険者', '酒場のマスター', '旅の商人', '魔王', '隣町の薬士', '大剣を背負った女性'];
-function generateNewQuest() {
-  const keys = Object.keys(RECIPES).filter(k => !RECIPES[k].isElixir && !RECIPES[k].isFailure);
-  const pickKey = keys[Math.floor(Math.random() * keys.length)];
-  const recipe = RECIPES[pickKey];
-  const client = QUEST_CLIENTS[Math.floor(Math.random() * QUEST_CLIENTS.length)];
-  const reward = Math.round((recipe.basePrice * 1.8) / 10) * 10;
-  state.currentQuest = { client, targetName: recipe.name, reward };
+const QUEST_QUALITIES = [
+  { label: '試作品（小盛）', rank: 0 },
+  { label: '並品', rank: 1 },
+  { label: '良品', rank: 2 },
+  { label: '最高品質', rank: 3 },
+  { label: '極上・満タン完璧', rank: 4 }
+];
+function getQuestQualityRank(label) {
+  const normalized = String(label || '').replace(/[✦]/g, '').trim();
+  const found = QUEST_QUALITIES.find(q => q.label === normalized);
+  return found ? found.rank : 0;
 }
-function completeQuest() {
-  if (!state.currentQuest) return;
-  let bestIdx = -1;
-  let bestPrice = -1;
+function getQuestReward(quest, potionQualityLabel) {
+  const deadlineBonus = quest.deadlineDays <= 2 ? 0.20 : quest.deadlineDays <= 4 ? 0.10 : 0;
+  const qualityBonus = Math.min(0.20, Math.max(0, getQuestQualityRank(potionQualityLabel) - quest.qualityRank) * 0.05);
+  return Math.round((quest.basePrice * 1.10 * (1 + deadlineBonus + qualityBonus)) / 10) * 10;
+}
+function generateNewQuest() {
+  if (!state.quests) state.quests = [];
+  if (state.quests.length >= 3) return null;
+  const keys = Object.keys(RECIPES).filter(k => !RECIPES[k].isElixir && !RECIPES[k].isFailure);
+  const recipe = RECIPES[keys[Math.floor(Math.random() * keys.length)]];
+  const client = QUEST_CLIENTS[Math.floor(Math.random() * QUEST_CLIENTS.length)];
+  const deadlineDays = [1, 2, 3, 4, 5, 5, 6, 7][Math.floor(Math.random() * 8)];
+  const quality = QUEST_QUALITIES[Math.floor(Math.random() * QUEST_QUALITIES.length)];
+  const quest = {
+    id: 'quest-' + Date.now() + '-' + Math.floor(Math.random() * 100000),
+    client, targetName: recipe.name, basePrice: recipe.basePrice,
+    qualityLabel: quality.label, qualityRank: quality.rank,
+    deadlineDays, expiresDay: state.day + deadlineDays - 1,
+    status: 'active', reward: getQuestReward({ basePrice: recipe.basePrice, deadlineDays }, quality.label)
+  };
+  state.quests.push(quest);
+  return quest;
+}
+function completeQuest(questId) {
+  const quest = (state.quests || []).find(q => q.id === questId && q.status === 'active');
+  if (!quest) return;
+  let bestIdx = -1, bestReward = -1;
   state.shelf.forEach((p, i) => {
-    if (p.name.trim() === state.currentQuest.targetName.trim() && p.price > bestPrice) {
-      bestPrice = p.price;
-      bestIdx = i;
-    }
+    if (p.name.trim() !== quest.targetName.trim() || getQuestQualityRank(p.qualityLabel) < quest.qualityRank) return;
+    const reward = getQuestReward(quest, p.qualityLabel);
+    if (reward > bestReward) { bestReward = reward; bestIdx = i; }
   });
   if (bestIdx === -1) return;
-  const finalReward = Math.max(state.currentQuest.reward, Math.round((bestPrice * 1.5) / 10) * 10);
   state.shelf.splice(bestIdx, 1);
-  state.money += finalReward;
-  state.currentQuest = null;
+  quest.status = 'delivered';
+  quest.deliveredReward = bestReward;
+  state.questIncomeToday = (state.questIncomeToday || 0) + bestReward;
   say('questComplete');
   saveGame(); renderHeader(); renderShelf(); renderQuest();
 }
-function skipQuest() {
-  if (!state.currentQuest) return;
-  state.currentQuest = null;
-  el.dialogueText.textContent = 'くずのは「今回の依頼は見送り。明日の朝また新しい貼り紙が出るはず」';
+function skipQuest(questId) {
+  if (!state.quests) return;
+  state.quests = state.quests.filter(q => q.id !== questId);
+  el.dialogueText.textContent = 'くずのは「今回の依頼は見送り。次の依頼を待とう」';
   saveGame(); renderQuest();
 }
 function setupInitialData() {
@@ -330,7 +366,10 @@ function setupInitialData() {
   state.inventory = [createRandomHerb(false, true), createRandomHerb(false, false), createRandomHerb(false, false), createRandomHerb(false, false)];
   state.shelf = new Array();
   state.placedHerbs = new Array();
+  state.quests = [];
+  state.questIncomeToday = 0;
   generateNewQuest();
+  state.nextQuestDay = state.day + 1 + Math.floor(Math.random() * 3);
 }
 function saveGame() { localStorage.setItem('kuzuboshi_atelier_v2', JSON.stringify(state)); }
 function initGame() {
@@ -339,7 +378,13 @@ function initGame() {
     try {
       state = JSON.parse(saved);
       if (!state.attrBag) state.attrBag = new Array();
-      if (!state.currentQuest) generateNewQuest();
+      if (!Array.isArray(state.quests)) {
+        state.quests = state.currentQuest ? [{ ...state.currentQuest, id: 'legacy-' + state.day, basePrice: (Object.values(RECIPES).find(r => r.name === state.currentQuest.targetName) || {}).basePrice || 1000, qualityLabel: '試作品（小盛）', qualityRank: 0, deadlineDays: 5, expiresDay: state.day + 4, status: 'active' }] : [];
+        delete state.currentQuest;
+      }
+      if (!Number.isFinite(state.nextQuestDay)) state.nextQuestDay = state.day + 1;
+      if (!Number.isFinite(state.questIncomeToday)) state.questIncomeToday = 0;
+      if (state.quests.length === 0) generateNewQuest();
       herbIdCounter = 1000;
       potionIdCounter = 1000;
     } catch (e) { setupInitialData(); startOpening(); }
