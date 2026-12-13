@@ -152,18 +152,33 @@ function evaluateCauldron() {
   const pieces = state.placedHerbs.length;
   const totalCells = state.cauldronSize * state.cauldronSize;
   let filledCells = 0;
-  const attrSet = new Set();
+  const attrCounts = { fire: 0, water: 0, wind: 0, light: 0 };
   state.placedHerbs.forEach(item => {
-    attrSet.add(item.herb.attr);
-    item.herb.shape.forEach(row => row.forEach(v => { if (v === 1) filledCells++; }));
+    item.herb.shape.forEach(row => row.forEach(v => {
+      if (v === 1) {
+        filledCells++;
+        if (attrCounts[item.herb.attr] !== undefined) attrCounts[item.herb.attr]++;
+      }
+    }));
   });
-  const sortedAttrs = Array.from(attrSet).sort();
+  const sortedAttrs = Object.keys(attrCounts).filter(attr => attrCounts[attr] > 0).sort();
   const comboKey = sortedAttrs.join('+');
-  let recipe = RECIPES[comboKey] || null;
-  const isFullPerfect = (filledCells === totalCells);
-  if (recipe && sortedAttrs.length === 4 && !isFullPerfect) {
-    recipe = { name: 'カオス・ブレンド', basePrice: 1800 };
+  const isFullPerfect = filledCells === totalCells;
+  let recipe = null;
+
+  if (sortedAttrs.length === 2) {
+    const [a, b] = sortedAttrs;
+    const dominant = attrCounts[a] === attrCounts[b] ? 'equal' : (attrCounts[a] > attrCounts[b] ? a : b);
+    recipe = RECIPES[comboKey + ':' + dominant] || null;
+  } else if (sortedAttrs.length === 3) {
+    recipe = RECIPES[comboKey] || RECIPES.failure;
+  } else if (sortedAttrs.length === 4) {
+    const counts = Object.values(attrCounts).sort((a, b) => a - b);
+    const balanced25 = state.cauldronSize === 5 && isFullPerfect &&
+      counts[0] === 6 && counts[1] === 6 && counts[2] === 6 && counts[3] === 7;
+    recipe = balanced25 ? RECIPES[comboKey] : RECIPES.failure;
   }
+
   let qualityLabel = '—', priceMult = 1.0, sellRate = 0.70, qualityClass = '';
   const emptyCells = totalCells - filledCells;
   if (pieces > 0) {
@@ -280,7 +295,7 @@ document.getElementById('btn-hard-reset').addEventListener('click', () => {
 });
 const QUEST_CLIENTS = ['駆け出しの冒険者', '酒場のマスター', '旅の商人', '魔王', '隣町の薬士', '大剣を背負った女性'];
 function generateNewQuest() {
-  const keys = Object.keys(RECIPES).filter(k => !RECIPES[k].isElixir);
+  const keys = Object.keys(RECIPES).filter(k => !RECIPES[k].isElixir && !RECIPES[k].isFailure);
   const pickKey = keys[Math.floor(Math.random() * keys.length)];
   const recipe = RECIPES[pickKey];
   const client = QUEST_CLIENTS[Math.floor(Math.random() * QUEST_CLIENTS.length)];
