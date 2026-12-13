@@ -117,6 +117,7 @@ function ensureExtraSystems() {
 function updateMiyaseDailyState() {
  ensureExtraSystems();
  state.miyaseReturnedToday = false;
+ state.miyaseLeftToday = false;
  if (state.miyaseAwayDays > 0) {
    state.miyaseAwayDays--;
    if (state.miyaseAwayDays === 0) { state.miyaseHome = true; state.miyaseReturnedToday = true; }
@@ -131,7 +132,8 @@ function chooseExtraEvent() {
  if (state.extraEventCooldown > 0) { state.extraEventCooldown--; return null; }
  if (Math.random() >= 0.10) return null;
  state.extraEventCooldown = 3;
- const choices = EXTRA_EVENT_DEFS.filter(e => e.id !== state.lastExtraEvent);
+ const miyaseRequired = new Set(['tavern','toolRepair','masterThanks']);
+ const choices = EXTRA_EVENT_DEFS.filter(e => e.id !== state.lastExtraEvent && (state.miyaseHome || !miyaseRequired.has(e.id)));
  const event = choices[Math.floor(Math.random() * choices.length)];
  state.lastExtraEvent = event.id;
  return event;
@@ -407,7 +409,7 @@ document.getElementById('btn-end-day').addEventListener('click', () => {
 });
 document.getElementById('btn-next-day').addEventListener('click', () => {
   el.resultModal.style.display = 'none'; state.day += 1; state.ap = state.maxAp;
-  updateMiyaseDailyState(); state.miyaseLeftToday = false;
+  updateMiyaseDailyState();
   state.quests = (state.quests || []).filter(q => q.status !== 'delivered' && state.day <= q.expiresDay);
   if (!Number.isFinite(state.nextQuestDay)) state.nextQuestDay = state.day;
   if (state.day >= state.nextQuestDay) {
