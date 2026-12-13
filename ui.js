@@ -239,11 +239,10 @@ function renderQuest() {
     return '<article class="quest-card' + (delivered ? ' is-delivered' : '') + '">'
       + '<div class="quest-header"><span>依頼主</span><strong>' + q.client + '</strong><span class="quest-status">' + status + '</span></div>'
       + '<div class="quest-fields"><div><span>依頼品</span><strong>' + q.targetName + '</strong></div>'
-      + '<div><span>品質</span><strong>' + q.qualityLabel + '以上</strong></div>'
       + '<div><span>期限</span><strong>あと' + Math.max(0, q.expiresDay - state.day + 1) + '日</strong></div></div>'
       + '<div class="quest-footer"><span class="quest-reward">報酬 ' + reward.toLocaleString() + ' G</span>' + action + '</div></article>';
   });
-  for (let i = quests.length; i < 3; i++) cards.push('<div class="quest-empty">✦ 空き枠 ✦</div>');
+  for (let i = quests.length; i < 3; i++) cards.push('<div class="quest-empty" aria-hidden="true"></div>');
   box.innerHTML = cards.join('');
   box.querySelectorAll('.quest-deliver').forEach(btn => btn.addEventListener('click', () => completeQuest(btn.dataset.questId)));
   box.querySelectorAll('.quest-skip').forEach(btn => btn.addEventListener('click', () => skipQuest(btn.dataset.questId)));
