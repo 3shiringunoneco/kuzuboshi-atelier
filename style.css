@@ -258,10 +258,12 @@ button:active { transform: scale(0.96); }
 .quest-header > span:first-child { color: #8B7B63; }
 .quest-header strong { font-size: 10.5px; color: #514632; }
 .quest-status { margin-left: auto; font-size: 9px; color: #8B7B63; }
-.quest-fields { display: grid; gap: 4px; }
-.quest-fields > div { display: flex; justify-content: space-between; gap: 4px; font-size: 9.5px; }
+.quest-fields { display: grid; gap: 4px; min-width: 0; }
+.quest-fields > div { display: flex; align-items: baseline; gap: 4px; min-width: 0; font-size: 9.5px; white-space: nowrap; }
 .quest-fields span { color: #8B7B63; flex-shrink: 0; }
-.quest-fields strong { color: #514632; text-align: right; overflow-wrap: anywhere; }
+.quest-fields strong { color: #514632; text-align: left; overflow-wrap: normal; white-space: nowrap; }
+.quest-fields .quest-item-name { flex: 0 1 auto; min-width: 0; }
+.quest-fields .quest-deadline { margin-left: auto; flex-shrink: 0; font-size: 9px; }
 .quest-footer { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; margin-top: auto; padding-top: 5px; border-top: 1px dashed #D6C8B2; gap: 4px; }
 .quest-reward { font-size: 10px; font-weight: bold; color: #80652F; }
 .quest-delivered { font-size: 10px; color: #725F43; font-weight: bold; }
