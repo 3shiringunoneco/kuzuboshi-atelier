@@ -166,7 +166,7 @@ function renderShelf() {
     const potion = state.shelf[i];
     const slot = document.createElement('div');
     if (potion) {
-      slot.className = 'shelf-slot';
+      slot.className = 'shelf-slot' + (potion.isUnsold ? ' is-unsold' : '');
       const swatch = document.createElement('div');
       swatch.className = 'potion-swatch shelf-potion-swatch';
       swatch.setAttribute('aria-label', 'ポーションの色');
@@ -184,12 +184,6 @@ function renderShelf() {
       nameDiv.textContent = potion.name;
       slot.appendChild(nameDiv);
 
-      if (potion.isUnsold) {
-        const badge = document.createElement('span');
-        badge.className = 'shelf-unsold-badge';
-        badge.textContent = 'SALE';
-        slot.appendChild(badge);
-      }
 
       const qualityDiv = document.createElement('div');
       qualityDiv.className = 'potion-quality';
