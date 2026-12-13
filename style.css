@@ -665,3 +665,46 @@ button:active { transform: scale(0.96); }
 @media (prefers-reduced-motion: reduce) {
   .potion-swatch-liquid::before { animation: none; }
 }
+
+
+/* Restore the translucent material placement preview on the cauldron grid. */
+.grid-cell.placement-preview {
+  position: relative;
+  z-index: 1;
+  box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.78), inset 0 0 0 999px rgba(216, 195, 161, 0.48);
+}
+.grid-cell.placement-preview[data-preview-attr="fire"] {
+  background: rgba(226, 139, 145, 0.58) !important;
+}
+.grid-cell.placement-preview[data-preview-attr="water"] {
+  background: rgba(125, 177, 218, 0.58) !important;
+}
+.grid-cell.placement-preview[data-preview-attr="wind"] {
+  background: rgba(132, 190, 148, 0.58) !important;
+}
+.grid-cell.placement-preview[data-preview-attr="light"] {
+  background: rgba(226, 196, 111, 0.58) !important;
+}
+.grid-cell.placement-preview-invalid {
+  background: rgba(150, 150, 145, 0.62) !important;
+  box-shadow: inset 0 0 0 1.5px rgba(110, 110, 105, 0.72);
+}
+
+/* A narrow decorative divider between the cauldron and its three-part footer. */
+.cauldron-divider {
+  width: 75%;
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  margin: 2px auto 0;
+  color: var(--accent-beige-dark);
+  font-size: 10px;
+  line-height: 1;
+}
+.cauldron-divider-line {
+  flex: 1;
+  min-width: 0;
+  border-top: 1px dashed var(--accent-beige-dark);
+}
