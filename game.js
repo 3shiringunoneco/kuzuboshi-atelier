@@ -194,8 +194,7 @@ function evaluateCauldron() {
       qualityLabel = '試作品（小盛）'; priceMult = 0.55; sellRate = 0.45;
     }
   }
-  const cellBonus = 1 + (filledCells * 0.08);
-  const finalPrice = recipe ? Math.round((recipe.basePrice * priceMult * cellBonus) / 10) * 10 : 0;
+  const finalPrice = recipe ? Math.round((recipe.basePrice * priceMult) / 10) * 10 : 0;
   return { pieces, filledCells, totalCells, isFullPerfect, sortedAttrs, recipe, qualityLabel, sellRate, qualityClass, finalPrice };
 }
 document.getElementById('btn-gather').addEventListener('click', () => {
