@@ -241,7 +241,7 @@ document.getElementById('btn-end-day').addEventListener('click', () => {
   let totalSales = 0;
   state.shelf.forEach(potion => {
     if (Math.random() < potion.sellRate) { sold.push(potion); totalSales += potion.price; }
-    else { potion.isUnsold = true; potion.price = Math.max(100, Math.round((potion.price * 0.8) / 10) * 10); unsold.push(potion); }
+    else { if (!potion.originalPrice) potion.originalPrice = potion.price; potion.isUnsold = true; potion.price = Math.max(100, Math.round((potion.price * 0.8) / 10) * 10); unsold.push(potion); }
   });
   const debtPaid = Math.floor(totalSales * 0.5);
   const netChange = (totalSales - debtPaid) - DAILY_LIVING_COST;
