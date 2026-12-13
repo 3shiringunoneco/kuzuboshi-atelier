@@ -333,8 +333,10 @@ function generateNewQuest() {
     client, targetName: recipe.name, basePrice: recipe.basePrice,
     qualityLabel: quality.label, qualityRank: quality.rank,
     deadlineDays, expiresDay: state.day + deadlineDays - 1,
-    status: 'active', reward: getQuestReward({ basePrice: recipe.basePrice, deadlineDays }, quality.label)
+    status: 'active', reward: 0
   };
+  // 依頼の初期報酬は要求品質ちょうどで算出し、納品時に上位品質ボーナスを加算する。
+  quest.reward = getQuestReward(quest, quality.label);
   state.quests.push(quest);
   return quest;
 }

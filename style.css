@@ -249,7 +249,8 @@ button:active { transform: scale(0.96); }
 .op-text { font-size: 13.5px; line-height: 1.6; color: var(--text-main); min-height: 44px; }
 .op-footer { display: flex; justify-content: space-between; align-items: center; margin-top: 4px; font-size: 11px; color: var(--text-sub); }
 #btn-skip-op { padding: 4px 10px; font-size: 11px; }
-.quest-box { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-content: start; gap: 7px; margin-bottom: 6px; flex-shrink: 0; }
+.quest-box { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: repeat(3, minmax(0, 1fr)); align-content: stretch; gap: 7px; margin-bottom: 6px; flex: 1; min-height: 0; overflow-y: auto; }
+#quest-panel .quest-card, #quest-panel .quest-empty { min-height: 0; }
 .quest-card { min-width: 0; padding: 7px; display: flex; flex-direction: column; gap: 6px; border: 1px solid rgba(43,76,126,.28); border-radius: 8px; background: linear-gradient(135deg, rgba(255,255,255,.92), rgba(244,236,225,.72)); }
 .quest-card.is-delivered { opacity: .72; }
 .quest-header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 3px 5px; color: var(--accent-ultramarine); font-size: 10px; }
