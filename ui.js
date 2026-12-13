@@ -184,22 +184,34 @@ function renderShelf() {
       nameDiv.textContent = potion.name;
       slot.appendChild(nameDiv);
 
-      const metaDiv = document.createElement('div');
-      metaDiv.className = 'potion-meta';
-      const quality = document.createElement('span');
-      quality.textContent = '品質：' + potion.qualityLabel;
-      metaDiv.appendChild(quality);
       if (potion.isUnsold) {
         const badge = document.createElement('span');
         badge.className = 'shelf-unsold-badge';
-        badge.textContent = '売れ残り';
-        metaDiv.appendChild(badge);
+        badge.textContent = 'SALE';
+        slot.appendChild(badge);
       }
-      slot.appendChild(metaDiv);
+
+      const qualityDiv = document.createElement('div');
+      qualityDiv.className = 'potion-quality';
+      const qualityScore = potion.qualityLabel.includes('極上') || potion.qualityLabel.includes('最高品質') ? 5
+        : potion.qualityLabel === '良品' ? 4
+        : potion.qualityLabel === '並品' ? 3 : 2;
+      qualityDiv.textContent = '✦ '.repeat(qualityScore) + '✧ '.repeat(5 - qualityScore);
+      qualityDiv.setAttribute('aria-label', '品質 ' + qualityScore + ' / 5');
+      slot.appendChild(qualityDiv);
 
       const priceDiv = document.createElement('div');
       priceDiv.className = 'potion-price';
-      priceDiv.textContent = potion.price.toLocaleString() + ' G';
+      if (potion.isUnsold && potion.originalPrice && potion.originalPrice > potion.price) {
+        const oldPrice = document.createElement('span');
+        oldPrice.className = 'potion-original-price';
+        oldPrice.textContent = potion.originalPrice.toLocaleString() + ' G';
+        priceDiv.appendChild(oldPrice);
+      }
+      const currentPrice = document.createElement('span');
+      currentPrice.className = 'potion-current-price';
+      currentPrice.textContent = potion.price.toLocaleString() + ' G';
+      priceDiv.appendChild(currentPrice);
       slot.appendChild(priceDiv);
     } else {
       slot.className = 'shelf-slot empty';
