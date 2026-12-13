@@ -82,15 +82,29 @@ function renderInventory() {
 function getBatchCount() { return state.cauldronSize === 3 ? 1 : state.cauldronSize === 4 ? 2 : 3; }
 function updatePotionColorPreview() {
   if (!el.potionLiquid) return;
-  const info = evaluateCauldron();
-  if (info.pieces === 0) {
+  const colorByAttr = {
+    fire: [226, 139, 145],
+    water: [125, 177, 218],
+    wind: [132, 190, 148],
+    light: [226, 196, 111]
+  };
+  const totals = { fire: 0, water: 0, wind: 0, light: 0 };
+  state.placedHerbs.forEach(item => {
+    item.herb.shape.forEach(row => row.forEach(cell => {
+      if (cell === 1 && totals[item.herb.attr] !== undefined) totals[item.herb.attr]++;
+    }));
+  });
+  const total = Object.values(totals).reduce((sum, count) => sum + count, 0);
+  if (total === 0) {
     el.potionLiquid.style.backgroundColor = '#FFFFFF';
     return;
   }
-  // Highest quality tiers use the atelier beige; other tiers use muted gray.
-  el.potionLiquid.style.backgroundColor = info.qualityClass === 'quality-high'
-    ? '#D8C3A1'
-    : '#B8B8B4';
+  const mixed = [0, 0, 0];
+  Object.keys(totals).forEach(attr => {
+    const weight = totals[attr] / total;
+    colorByAttr[attr].forEach((channel, index) => { mixed[index] += channel * weight; });
+  });
+  el.potionLiquid.style.backgroundColor = 'rgb(' + mixed.map(channel => Math.round(channel)).join(',') + ')';
 }
 
 function renderCauldron() {
@@ -219,6 +233,18 @@ function updateCraftPreview() {
   name.textContent = info.recipe ? info.recipe.name : '—';
   quality.textContent = info.pieces > 0 ? info.qualityLabel : '—';
   price.textContent = info.recipe ? info.finalPrice.toLocaleString() + ' G' : '—';
+
+  const resultClass = info.pieces === 0
+    ? ''
+    : info.qualityClass === 'quality-high'
+      ? 'result-quality-high'
+      : info.qualityLabel === '良品'
+        ? 'result-quality-good'
+        : 'result-quality-low';
+  [name, quality, price].forEach(value => {
+    value.classList.remove('result-quality-low', 'result-quality-good', 'result-quality-high');
+    if (resultClass) value.classList.add(resultClass);
+  });
 }
 let dragGhost = null;
 function setupHerbTouchAndDrag(card, herb) {
