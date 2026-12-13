@@ -1,6 +1,6 @@
 const TARGET_DEBT = 500000;
 const DAILY_LIVING_COST = 3000;
-const ATTR_NAMES = { fire: '火', water: '水', wind: '風', light: '光' };
+const ATTR_NAMES = { fire: 'M', water: 'C', wind: 'Y', light: 'W' };
 const RECIPES = {
   'fire+light+water+wind': { name: '✦ 特製エリキシル剤', basePrice: 22000, isElixir: true },
   'fire+water':            { name: 'ヒーリング・サルヴ', basePrice: 8000 },

@@ -15,22 +15,22 @@
   --glass-bg-strong: rgba(255, 255, 255, 0.92);
   --glass-border: rgba(255, 255, 255, 0.88);
   --glass-shadow: 0 4px 16px rgba(43, 76, 126, 0.08);
-  --attr-fire: rgba(244, 184, 188, 0.88);
-  --attr-fire-border: rgba(219, 146, 152, 0.92);
-  --attr-fire-bg: rgba(244, 184, 188, 0.28);
-  --attr-fire-text: #A8575E;
-  --attr-water: rgba(180, 212, 240, 0.88);
-  --attr-water-border: rgba(140, 180, 218, 0.92);
-  --attr-water-bg: rgba(180, 212, 240, 0.28);
-  --attr-water-text: #44729E;
-  --attr-wind: rgba(186, 226, 198, 0.88);
-  --attr-wind-border: rgba(146, 194, 160, 0.92);
-  --attr-wind-bg: rgba(186, 226, 198, 0.28);
-  --attr-wind-text: #4B805B;
-  --attr-light: rgba(246, 228, 168, 0.90);
-  --attr-light-border: rgba(216, 192, 124, 0.92);
-  --attr-light-bg: rgba(246, 228, 168, 0.30);
-  --attr-light-text: #94762B;
+  --attr-fire: rgba(217, 133, 168, 0.90);
+  --attr-fire-border: rgba(190, 104, 142, 0.95);
+  --attr-fire-bg: rgba(217, 133, 168, 0.24);
+  --attr-fire-text: #A64F78;
+  --attr-water: rgba(101, 199, 208, 0.90);
+  --attr-water-border: rgba(65, 163, 174, 0.95);
+  --attr-water-bg: rgba(101, 199, 208, 0.24);
+  --attr-water-text: #287F89;
+  --attr-wind: rgba(226, 200, 95, 0.90);
+  --attr-wind-border: rgba(190, 160, 62, 0.95);
+  --attr-wind-bg: rgba(226, 200, 95, 0.24);
+  --attr-wind-text: #8A7020;
+  --attr-light: rgba(243, 233, 210, 0.96);
+  --attr-light-border: rgba(201, 179, 140, 0.98);
+  --attr-light-bg: rgba(243, 233, 210, 0.62);
+  --attr-light-text: #8C7655;
   --grid-size: 3;
   --cell-size: 46px;
 }
@@ -150,8 +150,8 @@ button:active { transform: scale(0.96); }
 .gather-section { display: flex; flex-direction: column; gap: 6px; margin-bottom: 6px; flex-shrink: 0; }
 #btn-gather { width: 100%; padding: 7px; font-size: 12px; }
 .dialogue-box {
-  display: flex; align-items: center; gap: 8px; background: rgba(255, 255, 255, 0.72);
-  border: 1px solid rgba(43, 76, 126, 0.25); border-radius: 8px; padding: 5px 8px; min-height: 40px;
+  display: flex; align-items: center; gap: 8px; background: transparent;
+  border: 1.5px solid var(--accent-ultramarine); border-radius: 8px; padding: 5px 8px; min-height: 40px; margin-bottom: 8px;
 }
 .chara-icon {
   width: 26px; height: 26px; border-radius: 50%; background: linear-gradient(135deg, #3A6098 0%, #2B4C7E 100%);
@@ -674,16 +674,16 @@ button:active { transform: scale(0.96); }
   box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.78), inset 0 0 0 999px rgba(216, 195, 161, 0.48);
 }
 .grid-cell.placement-preview[data-preview-attr="fire"] {
-  background: rgba(226, 139, 145, 0.58) !important;
+  background: rgba(217, 133, 168, 0.58) !important;
 }
 .grid-cell.placement-preview[data-preview-attr="water"] {
-  background: rgba(125, 177, 218, 0.58) !important;
+  background: rgba(101, 199, 208, 0.58) !important;
 }
 .grid-cell.placement-preview[data-preview-attr="wind"] {
-  background: rgba(132, 190, 148, 0.58) !important;
+  background: rgba(226, 200, 95, 0.58) !important;
 }
 .grid-cell.placement-preview[data-preview-attr="light"] {
-  background: rgba(226, 196, 111, 0.58) !important;
+  background: rgba(243, 233, 210, 0.90) !important; border: 1px solid #C9B38C;
 }
 .grid-cell.placement-preview-invalid {
   background: rgba(150, 150, 145, 0.62) !important;

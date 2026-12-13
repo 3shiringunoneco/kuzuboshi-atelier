@@ -83,10 +83,10 @@ function getBatchCount() { return state.cauldronSize === 3 ? 1 : state.cauldronS
 function updatePotionColorPreview() {
   if (!el.potionLiquid) return;
   const colorByAttr = {
-    fire: [226, 139, 145],
-    water: [125, 177, 218],
-    wind: [132, 190, 148],
-    light: [226, 196, 111]
+    fire: [217, 133, 168],
+    water: [101, 199, 208],
+    wind: [226, 200, 95],
+    light: [243, 233, 210]
   };
   const totals = { fire: 0, water: 0, wind: 0, light: 0 };
   state.placedHerbs.forEach(item => {
