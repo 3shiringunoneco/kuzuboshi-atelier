@@ -238,7 +238,7 @@ function renderQuest() {
       : '<button class="btn-sub quest-skip" data-quest-id="' + q.id + '">見送る</button>';
     return '<article class="quest-card' + (delivered ? ' is-delivered' : '') + '">'
       + '<div class="quest-header"><span>依頼主</span><strong>' + q.client + '</strong><span class="quest-status">' + status + '</span></div>'
-      + '<div class="quest-fields"><div class="quest-item-row"><span>依頼品</span><strong class="quest-item-name">「' + q.targetName + '」</strong><span class="quest-deadline">【期限 あと' + Math.max(0, q.expiresDay - state.day + 1) + '日】</span></div></div>'
+      + '<div class="quest-fields"><div class="quest-item-row"><span>依頼品</span><strong class="quest-item-name">「' + q.targetName + '」</strong><span class="quest-deadline">✦期限あと ' + Math.max(0, q.expiresDay - state.day + 1) + '日</span></div></div>'
       + '<div class="quest-footer"><span class="quest-reward">報酬 ' + reward.toLocaleString() + ' G</span>' + action + '</div></article>';
   });
   for (let i = quests.length; i < 3; i++) cards.push('<div class="quest-empty" aria-hidden="true"></div>');
