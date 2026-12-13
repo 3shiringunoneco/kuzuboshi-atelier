@@ -708,3 +708,15 @@ button:active { transform: scale(0.96); }
   min-width: 0;
   border-top: 1px dashed var(--accent-beige-dark);
 }
+
+
+/* Quality tint for the three textual crafting results (not the potion liquid). */
+.prediction-item > strong.result-quality-low {
+  color: #9A9690;
+}
+.prediction-item > strong.result-quality-good {
+  color: #B49B76;
+}
+.prediction-item > strong.result-quality-high {
+  color: #C8A66F;
+}
