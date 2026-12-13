@@ -80,7 +80,7 @@ button:active { transform: scale(0.96); }
   flex: 1; display: grid; grid-template-columns: minmax(0, 30fr) minmax(0, 45fr) minmax(0, 25fr);
   gap: 8px; padding: 6px 8px 8px 8px; min-height: 0; overflow: hidden;
 }
-@media (max-width: 780px) {
+@media (max-width: 780px) and (orientation: portrait) {
   body { height: 100dvh; overflow: hidden; padding-bottom: env(safe-area-inset-bottom, 4px); }
   #game-header { margin: 4px 6px 0 6px; padding: 4px 8px; gap: 4px; }
   .debt-container { order: 3; max-width: 100%; width: 100%; flex-basis: 100%; }
@@ -719,4 +719,121 @@ button:active { transform: scale(0.96); }
 }
 .prediction-item > strong.result-quality-high {
   color: #C8A66F;
+}
+
+
+/* 横画面を基本としたスマートフォン表示 */
+.orientation-guide {
+  display: flex;
+  position: fixed;
+  inset: 0;
+  z-index: 5000;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: linear-gradient(135deg, rgba(255,255,255,0.97) 0%, rgba(244,236,225,0.98) 65%, rgba(230,215,195,0.98) 100%);
+}
+.orientation-guide-card {
+  width: min(100%, 340px);
+  padding: 28px 22px 24px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 13px;
+  text-align: center;
+  border: 1px solid rgba(200,178,142,0.62);
+  box-shadow: 0 8px 28px rgba(43,76,126,0.10);
+}
+.orientation-guide-star {
+  color: var(--accent-beige-dark);
+  font-size: 20px;
+  line-height: 1;
+}
+.orientation-guide-title {
+  color: var(--accent-ultramarine);
+  font-weight: bold;
+  font-size: 16px;
+  letter-spacing: 0.08em;
+}
+.orientation-guide-icon {
+  width: 82px;
+  height: 58px;
+  margin: 5px 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  color: var(--accent-ultramarine);
+}
+.orientation-guide-icon span:first-child {
+  width: 49px;
+  height: 31px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid var(--accent-ultramarine);
+  border-radius: 5px;
+  background: rgba(255,255,255,0.72);
+  font-size: 0;
+  box-shadow: inset 0 0 0 3px rgba(230,213,184,0.45);
+}
+.orientation-guide-icon span:last-child {
+  color: var(--accent-beige-dark);
+  font-size: 25px;
+}
+.orientation-guide-message {
+  color: var(--text-main);
+  font-size: 14px;
+  font-weight: bold;
+}
+.orientation-guide-note {
+  color: var(--text-sub);
+  font-size: 11px;
+}
+@media (orientation: landscape) {
+  .orientation-guide { display: none; }
+}
+@media (max-width: 900px) and (orientation: landscape) {
+  body { height: 100dvh; min-height: 0; }
+  #game-header {
+    min-height: 36px;
+    margin: 3px 5px 0;
+    padding: 3px 6px;
+    flex-wrap: nowrap;
+    gap: 5px;
+  }
+  .status-group { flex-wrap: nowrap; gap: 3px; }
+  .status-badge { padding: 2px 5px; font-size: 9px; }
+  .ap-dots { letter-spacing: 0; margin-left: 1px; }
+  .debt-container { order: 0; flex: 1; min-width: 70px; max-width: 180px; }
+  .debt-text { font-size: 9px; }
+  .debt-bar-bg { height: 5px; }
+  #btn-end-day { padding: 4px 6px; font-size: 10px; }
+  #btn-hard-reset { padding: 3px 5px; font-size: 9px; }
+  #main-workspace {
+    grid-template-columns: minmax(0, 30fr) minmax(0, 45fr) minmax(0, 25fr);
+    gap: 5px;
+    padding: 5px;
+  }
+  .column-panel { padding: 5px; }
+  .section-title { font-size: 10px; margin-bottom: 4px; padding-bottom: 3px; }
+  #inventory-list { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; }
+  .herb-item { min-height: 56px; padding: 4px 2px; }
+  .mino-preview { margin-top: 9px; }
+  .dialogue-box { min-height: 32px; padding: 3px 5px; gap: 5px; }
+  .dialogue-text { font-size: 9px; }
+  .chara-icon { width: 21px; height: 21px; font-size: 10px; }
+  #cauldron-panel { align-items: center; justify-content: space-between; }
+  .cauldron-wrapper { padding: 2px 0; }
+  :root { --cell-size: clamp(24px, 6.2vh, 42px); }
+  #cauldron-grid { gap: 3px; padding: 4px; }
+  .cauldron-bottom { gap: 4px; grid-template-columns: 0.7fr 1.6fr 1fr; }
+  .potion-swatch { width: 36px; height: 36px; }
+  .craft-prediction { gap: 4px; }
+  .prediction-item { font-size: 9px; }
+  .prediction-item > strong { font-size: 10px; }
+  .craft-action #btn-craft { min-height: 43px; }
+  .craft-button-title { font-size: 9px; }
+  .craft-button-cost { font-size: 9px; }
+  .right-tabs label { padding: 5px 2px; font-size: 9px; }
 }
