@@ -139,7 +139,7 @@ function chooseExtraEvent() {
 function formatResultSkit(skit) {
  const speakers = skit.chars;
  const lines = skit.lines;
- return lines.map((line,i) => speakers[i % speakers.length] + "「" + line + "」").join("\n");
+ return lines.map((line,i) => (skit.speakers ? skit.speakers[i] : speakers[i % speakers.length]) + "「" + line + "」").join("\n");
 }
 function chooseResultSkit(context) {
  ensureExtraSystems();
