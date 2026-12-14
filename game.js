@@ -61,6 +61,121 @@ document.getElementById('btn-ed-restart').addEventListener('click', () => {
   edOverlay.style.display = 'none';
   document.getElementById('btn-hard-reset').click();
 });
+
+const RESULT_SKITS = [
+ {id:1, chars:["くずぼし","くずのは"], lines:["今日の作業も、ひとまず終わりましたね","うん","明日の準備も済みましたし、今日はゆっくりできそうです！","その前に片付け"]},
+ {id:2, chars:["くずぼし","くずのは"], lines:["今日はアトリエを少し掃除しましょうか","もう半分終わった","早いですね。私も手伝います！","じゃあ、残り半分"]},
+ {id:3, chars:["くずぼし","宮瀬"], condition:"miyaseHome", lines:["ししょー、お昼はまだですか？","まだ","でしたら、一緒に食べませんか？ ちょうど作ったところです！","それなら食べる"]},
+ {id:4, chars:["くずぼし","くずのは"], lines:["少し休憩にしませんか？","疲れた？","少しだけ。お茶を淹れてきますね","自分の分も"]},
+ {id:5, chars:["くずぼし","宮瀬","くずのは"], condition:"miyaseReturned", lines:["ししょー、お帰りなさい！ 今回は長い旅でしたね","まあ、ちょっとね","お疲れでしょうし、お茶を用意します","その前に荷物。玄関を塞いでる"]},
+ {id:6, chars:["くずぼし","くずのは"], lines:["使った道具は、きちんと元の場所に戻しておきましょう","それ、くずぼしの分","……あれ、どうして分かったんですか？","散らかし方に見覚えがある"]},
+ {id:7, chars:["くずぼし","くずのは"], event:"stock", lines:["食材や日用品が、そろそろ少なくなってきましたね","買い足しておいた。400G","ありがとうございます。これでしばらく困りませんね","次は切らす前に気づいて"]},
+ {id:8, chars:["くずぼし","くずのは"], event:"shelfRepair", lines:["この棚、少し傾いていませんか？","直しておいた。部品代は500G","助かりました。これで安心して使えます！","重いものを詰めすぎないで"]},
+ {id:9, chars:["くずぼし","くずのは"], lines:["今日は新しいお客さんがいらっしゃいました！","何を買っていった？","いくつか商品を見て、気に入ったものを選んでくださいました","また来るといいね"]},
+ {id:10, chars:["くずぼし","くずのは"], event:"thanks", lines:["この前のお手伝い、お礼をいただきました！","500G。思ったより多い","喜んでもらえたなら、よかったです","帳簿につけておく"]},
+ {id:11, chars:["くずぼし","くずのは"], lines:["商品の並べ方を少し変えてみました","前より見やすい","手に取ってもらいやすくなるといいですね！","しばらくこれで様子見"]},
+ {id:12, chars:["くずぼし","くずのは"], event:"refund", lines:["以前の精算分について、返金がありました","差額の300G。確認しておいた","きちんと確認しておいてよかったですね","帳簿にも反映済み"]},
+ {id:13, chars:["くずぼし","宮瀬"], lines:["ししょー、次はどんな商品を作るのがよいでしょうか？","売れそうなもの","それが分かれば、悩まないんですけどね","じゃあ、悩んで"]},
+ {id:14, chars:["くずぼし","くずのは"], lines:["今日の売上、確認してもらえますか？","もう終わった","ありがとうございます。私も数字を見ておきますね","間違えないように"]},
+ {id:15, chars:["くずぼし","くずのは"], lines:["明日の分も、今のうちに用意しておきましょう！","作る数は考えて","今日は売れ行きを見ながら調整します","前回もそう言ってた"]},
+ {id:16, chars:["くずのは","宮瀬"], event:"tavern", lines:["おししょー、酒場のツケ","ん。いくら？","700G。忘れないうちに払って","覚えてたんだ"]},
+ {id:17, chars:["くずぼし","くずのは"], lines:["帳簿の確認をしておきましょうか","まとめてある","いつもありがとうございます。私も確認しますね","じゃあ、読み上げて"]},
+ {id:18, chars:["くずぼし","くずのは"], lines:["アトリエを買うときに借りたお金、まだ返していかないといけませんね","50万G。なかなかの額","少しずつでも、きちんと返していきましょう！","まずは今日の収支から"]},
+ {id:19, chars:["くずぼし","宮瀬","くずのは"], lines:["必要なものと、そうでないもの。買う前に考えないといけませんね","そうだな","ししょーも、何か買うときは考えてくださいね","おししょーは買う前に考えない"]},
+ {id:20, chars:["くずぼし","くずのは"], event:"leftover", lines:["余っていた材料を使った品物が売れました！","500G。無駄にならなくてよかった","使い道を考えておいてよかったです","次も頼む"]},
+ {id:21, chars:["くずのは","宮瀬"], event:"toolRepair", lines:["おししょー、調合道具の部品が傷んでる","交換すれば","もう買ってきた。500G","助かる"]},
+ {id:22, chars:["くずぼし","くずのは"], condition:"questReceived", lines:["依頼に必要なものは、これで全部揃いました","忘れ物は？","大丈夫です。何度も確認しましたから！","じゃあ、その手に持ってるのは何？"]},
+ {id:23, chars:["くずぼし","宮瀬"], condition:"crafted", lines:["ししょー、調合が成功しました！","ん。見せて","今回は狙い通りにできました。嬉しいです！","よかったな"]},
+ {id:24, chars:["くずぼし","宮瀬"], event:"masterThanks", lines:["ししょーのお手伝いをしたら、お礼をいただきました！","700G。アトリエに入れといて","いいんですか？ ししょーが受け取ったものなのに","俺は別にいらないし"]},
+ {id:25, chars:["くずぼし","くずのは"], condition:"crafted", lines:["調合が終わりました。あとは片付けですね","道具はこっちに","ありがとうございます。瓶も洗っておきますね","それは空になってから"]},
+ {id:26, chars:["くずぼし","宮瀬"], condition:"questDelivered", lines:["依頼品が完成しました。確認をお願いします","問題ないな","よかったです。これなら安心して渡せます！","じゃあ、行ってきな"]},
+ {id:27, chars:["くずぼし","くずのは"], condition:"strongSales", lines:["今日はずいぶん売れましたね！","棚がほとんど空になった","こんなに気に入ってもらえるなんて嬉しいです！","明日の分も作るんでしょ"]},
+ {id:28, chars:["くずぼし","くずのは"], condition:"unsold", lines:["今日は思ったより残っちゃいましたね……","数を作りすぎた","明日は少し数を減らしてみましょうか","その分、今日は自分が片付ける"]},
+ {id:29, chars:["くずぼし","くずのは"], condition:"questDelivered", lines:["今回の依頼も無事に終わりました！","お疲れ","依頼主さん、喜んでくれるといいですね","次の依頼も来てる"]},
+ {id:30, chars:["くずぼし","宮瀬"], condition:"elixir", lines:["ししょー！ エリキシル剤が完成しました！","……本当にできたのか","はい！ ずっと目標にしていたので、嬉しいです！","大したもんだ。よくやったな"]}
+];
+const RANDOM_RESULT_SKIT_IDS = [1,2,4,6,9,11,13,14,15,17,18,19];
+const EXTRA_EVENT_DEFS = [
+ {id:"stock",amount:-400,skit:7,label:"買い置きの補充"},
+ {id:"shelfRepair",amount:-500,skit:8,label:"棚の修繕"},
+ {id:"thanks",amount:500,skit:10,label:"思いがけないお礼"},
+ {id:"refund",amount:300,skit:12,label:"お釣りの行方"},
+ {id:"tavern",amount:-700,skit:16,label:"酒場のツケ"},
+ {id:"leftover",amount:500,skit:20,label:"余った材料の使い道"},
+ {id:"toolRepair",amount:-500,skit:21,label:"道具の手入れ"},
+ {id:"masterThanks",amount:700,skit:24,label:"師匠のお手伝い"}
+];
+function ensureExtraSystems() {
+ if (!Number.isFinite(state.miyaseAwayDays)) state.miyaseAwayDays = 0;
+ if (typeof state.miyaseHome !== "boolean") state.miyaseHome = true;
+ if (!Number.isFinite(state.extraEventCooldown)) state.extraEventCooldown = 0;
+ if (!Array.isArray(state.recentResultSkits)) state.recentResultSkits = [];
+ if (!Number.isFinite(state.questReceivedDay)) state.questReceivedDay = 0;
+ if (!Number.isFinite(state.craftedToday)) state.craftedToday = 0;
+ if (!Number.isFinite(state.questDeliveredToday)) state.questDeliveredToday = 0;
+}
+function updateMiyaseDailyState() {
+ ensureExtraSystems();
+ state.miyaseReturnedToday = false;
+ state.miyaseLeftToday = false;
+ if (state.miyaseAwayDays > 0) {
+   state.miyaseAwayDays--;
+   if (state.miyaseAwayDays === 0) { state.miyaseHome = true; state.miyaseReturnedToday = true; }
+ } else if (state.miyaseHome && Math.random() < 0.12) {
+   state.miyaseHome = false;
+   state.miyaseAwayDays = 3 + Math.floor(Math.random() * 3);
+   state.miyaseLeftToday = true;
+ }
+}
+function chooseExtraEvent() {
+ ensureExtraSystems();
+ if (state.extraEventCooldown > 0) { state.extraEventCooldown--; return null; }
+ if (Math.random() >= 0.10) return null;
+ state.extraEventCooldown = 3;
+ const miyaseRequired = new Set(['tavern','toolRepair','masterThanks']);
+ const choices = EXTRA_EVENT_DEFS.filter(e => e.id !== state.lastExtraEvent && (state.miyaseHome || !miyaseRequired.has(e.id)));
+ const event = choices[Math.floor(Math.random() * choices.length)];
+ state.lastExtraEvent = event.id;
+ return event;
+}
+function formatResultSkit(skit) {
+ const speakers = skit.chars;
+ const lines = skit.lines;
+ return lines.map((line,i) => (skit.speakers ? skit.speakers[i] : speakers[i % speakers.length]) + "「" + line + "」").join("\n");
+}
+function chooseResultSkit(context) {
+ ensureExtraSystems();
+ let candidates = RESULT_SKITS.filter(s => {
+   if (s.event) return context.event && context.event.id === s.event;
+   if (s.condition === "miyaseHome") return state.miyaseHome;
+   if (s.condition === "miyaseReturned") return state.miyaseReturnedToday;
+   if (s.condition === "questReceived") return state.questReceivedDay === state.day;
+   if (s.condition === "crafted") return state.craftedToday > 0;
+   if (s.condition === "questDelivered") return state.questDeliveredToday > 0;
+   if (s.condition === "strongSales") return context.totalSales >= 3000;
+   if (s.condition === "unsold") return context.unsoldCount > 0;
+   if (s.condition === "elixir") return context.elixirCraftedToday === true;
+   return !s.condition;
+ });
+ if (!state.miyaseHome) candidates = candidates.filter(s => !s.chars.includes("宮瀬"));
+ if (context.event) candidates = candidates.filter(s => s.event === context.event.id);
+ else candidates = candidates.filter(s => !s.event);
+ if (state.miyaseReturnedToday || state.miyaseLeftToday) {
+   const statusLines = state.miyaseReturnedToday
+    ? [{id:1001,chars:["くずぼし"],lines:["ししょーが帰ってきました！ アトリエがまた賑やかになりますね！"]}]
+    : [{id:1002,chars:["くずぼし"],lines:["ししょーは今日から3〜5日ほどお出かけだそうです。"]}];
+   candidates = statusLines;
+ }
+ const fresh = candidates.filter(s => !state.recentResultSkits.includes(s.id));
+ if (fresh.length) candidates = fresh;
+ if (!candidates.length) candidates = RESULT_SKITS.filter(s => RANDOM_RESULT_SKIT_IDS.includes(s.id) && (!s.chars.includes("宮瀬") || state.miyaseHome));
+ if (!candidates.length) return null;
+ const selected = candidates[Math.floor(Math.random() * candidates.length)];
+ state.recentResultSkits.push(selected.id);
+ state.recentResultSkits = state.recentResultSkits.slice(-5);
+ return selected;
+}
+
 function drawAttrFromBag(allowLight = true) {
   if (!allowLight) {
     const basics = ['fire', 'water', 'wind'];
@@ -218,7 +333,8 @@ document.getElementById('btn-craft').addEventListener('click', () => {
     state.shelf.push({ id: 'pot-' + (potionIdCounter++), name: info.recipe.name, qualityLabel: info.qualityLabel, price: info.finalPrice, sellRate: info.sellRate, isUnsold: false, color: getPlacedPotionColor() });
   }
   state.placedHerbs.length = 0;
-  if (info.recipe.isElixir) say('craftElixir');
+  state.craftedToday = (state.craftedToday || 0) + 1;
+  if (info.recipe.isElixir) { state.elixirCraftedToday = true; say('craftElixir'); }
   else if (info.isFullPerfect) say('craftPerfect');
   else say('craftGood');
   saveGame(); renderHeader(); renderCauldron(); renderShelf(); renderQuest();
@@ -259,8 +375,10 @@ document.getElementById('btn-end-day').addEventListener('click', () => {
   });
   const questIncome = (state.questIncomeToday || 0);
   const grossIncome = totalSales + questIncome;
+  const extraEvent = chooseExtraEvent();
+  const extraAmount = extraEvent ? extraEvent.amount : 0;
   const debtPaid = Math.floor(grossIncome * 0.5);
-  const netChange = (grossIncome - debtPaid) - DAILY_LIVING_COST;
+  const netChange = (grossIncome - debtPaid) - DAILY_LIVING_COST + extraAmount;
   state.shelf = unsold; state.debt = Math.max(0, state.debt - debtPaid); state.money += netChange;
   let deficit = 0;
   if (state.money < 0) { deficit = Math.abs(state.money); state.debt += deficit; state.money = 0; }
@@ -277,20 +395,25 @@ document.getElementById('btn-end-day').addEventListener('click', () => {
   if (questIncomeEl) questIncomeEl.textContent = '+ ' + questIncome.toLocaleString() + ' G';
   document.getElementById('result-debt-paid').textContent = '- ' + debtPaid.toLocaleString() + ' G';
   document.getElementById('result-living-cost').textContent = '- ' + DAILY_LIVING_COST.toLocaleString() + ' G';
+  const extraRow = document.getElementById('result-extra-event');
+  if (extraRow) { extraRow.textContent = extraEvent ? extraEvent.label + '：' + (extraAmount > 0 ? '+ ' : '') + extraAmount.toLocaleString() + ' G' : 'なし'; extraRow.parentElement.style.display = extraEvent ? 'flex' : 'none'; }
   const netEl = document.getElementById('result-net-income');
   if (deficit > 0) { netEl.textContent = netChange.toLocaleString() + ' G（不足 ' + deficit.toLocaleString() + ' Gを借金加算）'; netEl.style.color = '#9E4747'; }
   else if (netChange >= 0) { netEl.textContent = '+ ' + netChange.toLocaleString() + ' G'; netEl.style.color = 'var(--accent-ultramarine)'; }
   else { netEl.textContent = netChange.toLocaleString() + ' G'; netEl.style.color = '#9E4747'; }
-  if (deficit > 0) say('livingShortage'); else if (netChange < 0) say('resultDeficit'); else if (unsold.length > 0) say('hasUnsold');
+  const resultSkit = chooseResultSkit({event:extraEvent,totalSales,unsoldCount:unsold.length,elixirCraftedToday:state.elixirCraftedToday === true});
+  if (resultSkit && el.dialogueText) el.dialogueText.textContent = formatResultSkit(resultSkit);
   state.questIncomeToday = 0;
+  state.craftedToday = 0; state.questDeliveredToday = 0; state.elixirCraftedToday = false;
   saveGame(); renderHeader(); renderShelf(); el.resultModal.style.display = 'flex';
 });
 document.getElementById('btn-next-day').addEventListener('click', () => {
   el.resultModal.style.display = 'none'; state.day += 1; state.ap = state.maxAp;
+  updateMiyaseDailyState();
   state.quests = (state.quests || []).filter(q => q.status !== 'delivered' && state.day <= q.expiresDay);
   if (!Number.isFinite(state.nextQuestDay)) state.nextQuestDay = state.day;
   if (state.day >= state.nextQuestDay) {
-    if (state.quests.length < 3) generateNewQuest();
+    if (state.quests.length < 3) { generateNewQuest(); state.questReceivedDay = state.day; }
     state.nextQuestDay = state.day + 1 + Math.floor(Math.random() * 3);
   }
   saveGame(); renderHeader(); renderQuest();
@@ -300,7 +423,7 @@ document.getElementById('btn-hard-reset').addEventListener('click', () => {
   if (!window.confirm('現在の進行データを消去して、1日目からやり直しますか？')) return;
   localStorage.removeItem('kuzuboshi_atelier_v2');
   state = { day: 1, ap: 3, maxAp: 3, apUpgradeCost: 8000, money: 5000, debt: 500000, hasSeenEnding: false, cauldronSize: 3, cauldronUpgradeCost: 15000, shelfCapacity: 4, shelfUpgradeCost: 10000, attrBag: new Array(), inventory: new Array(), placedHerbs: new Array(), shelf: new Array(), quests: [], nextQuestDay: 2, questIncomeToday: 0 };
-  setupInitialData(); saveGame(); renderAll(); startOpening();
+  setupInitialData(); ensureExtraSystems(); saveGame(); renderAll(); startOpening();
 });
 const QUEST_CLIENTS = ['駆け出しの冒険者', '酒場のマスター', '旅の商人', '魔王', '隣町の薬士', '大剣を背負った女性'];
 const QUEST_QUALITIES = [
@@ -354,6 +477,7 @@ function completeQuest(questId) {
   quest.status = 'delivered';
   quest.deliveredReward = bestReward;
   state.questIncomeToday = (state.questIncomeToday || 0) + bestReward;
+  state.questDeliveredToday = (state.questDeliveredToday || 0) + 1;
   say('questComplete');
   saveGame(); renderHeader(); renderShelf(); renderQuest();
 }
@@ -386,6 +510,7 @@ function initGame() {
       }
       if (!Number.isFinite(state.nextQuestDay)) state.nextQuestDay = state.day + 1;
       if (!Number.isFinite(state.questIncomeToday)) state.questIncomeToday = 0;
+      ensureExtraSystems();
       if (state.quests.length === 0) generateNewQuest();
       herbIdCounter = 1000;
       potionIdCounter = 1000;
