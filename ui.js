@@ -196,7 +196,7 @@ function renderInventory() {
     el.inventoryList.appendChild(card);
   });
 }
-function getBatchCount() { return state.cauldronSize === 3 ? 1 : state.cauldronSize === 4 ? 2 : 3; }
+function getBatchDescription() { return state.cauldronSize === 3 ? '1個確定' : state.cauldronSize === 4 ? '1個確定＋20%で2個目' : '1個確定＋35%で2個目'; }
 function getPlacedPotionColor() {
   const colorByAttr = {
     fire: [217, 133, 168],
@@ -223,7 +223,7 @@ function updatePotionColorPreview() {
 
 function renderCauldron() {
   const size = state.cauldronSize;
-  el.cauldronTitle.innerHTML = '<span class="star-deco">✦</span> 錬金釜（1回 ' + getBatchCount() + '個完成）';
+  el.cauldronTitle.innerHTML = '<span class="star-deco">✦</span> 錬金釜（' + getBatchDescription() + '）';
   el.cauldronSizeLabel.textContent = size + ' × ' + size;
   document.documentElement.style.setProperty('--grid-size', size);
   const cellPx = size === 3 ? 46 : size === 4 ? 38 : 31;
