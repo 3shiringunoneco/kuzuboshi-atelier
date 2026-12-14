@@ -439,7 +439,7 @@ function getQuestQualityRank(label) {
   return found ? found.rank : 0;
 }
 function getQuestReward(quest) {
-  const deadlineBonus = quest.deadlineDays <= 2 ? 0.20 : quest.deadlineDays <= 4 ? 0.10 : 0;
+  const deadlineBonus = quest.deadlineDays <= 2 ? 0.20 : 0;
   const perfectShelfPrice = quest.basePrice * 1.80;
   return Math.round((perfectShelfPrice * 1.20 * (1 + deadlineBonus)) / 10) * 10;
 }
