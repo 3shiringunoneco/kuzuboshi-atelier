@@ -325,7 +325,7 @@ function renderShelf() {
     el.shelfList.appendChild(slot);
   }
   el.costUpgradeCauldron.textContent = state.cauldronSize >= 5 ? 'MAX' : state.cauldronUpgradeCost.toLocaleString() + ' G';
-  el.costUpgradeShelf.textContent = state.shelfCapacity >= 10 ? 'MAX' : state.shelfUpgradeCost.toLocaleString() + ' G';
+  el.costUpgradeShelf.textContent = state.shelfCapacity >= 8 ? 'MAX' : state.shelfUpgradeCost.toLocaleString() + ' G';
   el.costUpgradeAp.textContent = state.maxAp >= 5 ? 'MAX' : state.apUpgradeCost.toLocaleString() + ' G';
   const repayAmount = Math.min(10000, state.debt);
   el.costRepayExtra.textContent = state.debt <= 0 ? '完済済' : repayAmount.toLocaleString() + ' G';
