@@ -285,33 +285,30 @@ function evaluateCauldron() {
   }
 
   let qualityLabel = '—', priceMult = 1.0, sellRate = 0.70, qualityClass = '';
-  const emptyCells = totalCells - filledCells;
   if (pieces > 0) {
-    if (isFullPerfect) {
-      qualityLabel = '✦極上・満タン完璧✦'; priceMult = 1.8; sellRate = 0.98; qualityClass = 'quality-high';
-    } else if (emptyCells <= 2) {
-      qualityLabel = '✦最高品質✦'; priceMult = 1.25; sellRate = 0.85; qualityClass = 'quality-high';
-    } else if (filledCells >= Math.ceil(totalCells * 0.5)) {
-      qualityLabel = '良品'; priceMult = 1.0; sellRate = 0.70;
-    } else if (filledCells >= 4) {
-      qualityLabel = '並品'; priceMult = 0.80; sellRate = 0.58;
-    } else {
-      qualityLabel = '試作品（小盛）'; priceMult = 0.55; sellRate = 0.45;
-    }
-  }
-  // 釜のサイズに応じて、作成できる品質の上限を適用する
-  const qualityRank = qualityLabel.includes('極上') ? 5
-    : qualityLabel.includes('最高品質') ? 4
-    : qualityLabel === '良品' ? 3
-    : qualityLabel === '並品' ? 2
-    : qualityLabel.startsWith('試作品') ? 1 : 0;
-  const maxQualityRank = state.cauldronSize === 3 ? 3 : state.cauldronSize === 4 ? 4 : 5;
-  if (qualityRank > maxQualityRank) {
-    if (maxQualityRank === 3) {
-      qualityLabel = '良品'; priceMult = 1.0; sellRate = 0.70; qualityClass = '';
-    } else if (maxQualityRank === 4) {
-      qualityLabel = '✦最高品質✦'; priceMult = 1.25; sellRate = 0.85; qualityClass = 'quality-high';
-    }
+    const usageRate = filledCells / totalCells;
+    let qualityRank = 1;
+    if (usageRate >= 0.90) qualityRank = 5;
+    else if (usageRate >= 0.75) qualityRank = 4;
+    else if (usageRate >= 0.50) qualityRank = 3;
+    else if (usageRate >= 0.30) qualityRank = 2;
+
+    // 釜レベルごとの品質上限：Lv.1=良品、Lv.2=高品質、Lv.3=極上
+    const maxQualityRank = state.cauldronSize === 3 ? 3 : state.cauldronSize === 4 ? 4 : 5;
+    qualityRank = Math.min(qualityRank, maxQualityRank);
+
+    const qualitySettings = {
+      1: { label: '試作品', priceMult: 0.55, sellRate: 0.45, className: '' },
+      2: { label: '並品', priceMult: 0.80, sellRate: 0.58, className: '' },
+      3: { label: '良品', priceMult: 1.0, sellRate: 0.70, className: '' },
+      4: { label: '高品質', priceMult: 1.25, sellRate: 0.85, className: 'quality-high' },
+      5: { label: '極上', priceMult: 1.8, sellRate: 0.98, className: 'quality-high' }
+    };
+    const quality = qualitySettings[qualityRank];
+    qualityLabel = quality.label;
+    priceMult = quality.priceMult;
+    sellRate = quality.sellRate;
+    qualityClass = quality.className;
   }
 
   const finalPrice = recipe ? Math.round((recipe.basePrice * priceMult) / 10) * 10 : 0;
@@ -333,7 +330,9 @@ document.getElementById('btn-craft').addEventListener('click', () => {
   const freeSlots = state.shelfCapacity - state.shelf.length;
   if (freeSlots <= 0) { say('warnShelf'); return; }
   state.ap -= 1;
-  const makeCount = Math.min(getBatchCount(), freeSlots);
+  // 1個目は必ず完成。棚に2枠以上空きがある場合のみ、釜レベルに応じて2個目を抽選する。
+  const extraPotionChance = state.cauldronSize === 3 ? 0 : state.cauldronSize === 4 ? 0.20 : 0.35;
+  const makeCount = 1 + (freeSlots >= 2 && Math.random() < extraPotionChance ? 1 : 0);
   for (let i = 0; i < makeCount; i++) {
     state.shelf.push({ id: 'pot-' + (potionIdCounter++), name: info.recipe.name, qualityLabel: info.qualityLabel, price: info.finalPrice, sellRate: info.sellRate, isUnsold: false, color: getPlacedPotionColor() });
   }
