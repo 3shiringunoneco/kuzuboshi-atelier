@@ -55,7 +55,7 @@ edOverlay.addEventListener('click', (e) => {
 });
 document.getElementById('btn-ed-continue').addEventListener('click', () => {
   edOverlay.style.display = 'none';
-  el.dialogueText.textContent = 'くずぼし「これからも『くずぼしのアトリエ』、みんなで楽しく続けていきましょうねっ！」';
+  el.dialogueText.textContent = 'これからもアトリエ、楽しく続けていきましょうねっ！';
 });
 document.getElementById('btn-ed-restart').addEventListener('click', () => {
   edOverlay.style.display = 'none';
@@ -63,38 +63,38 @@ document.getElementById('btn-ed-restart').addEventListener('click', () => {
 });
 
 const RESULT_SKITS = [
- {id:1, title:"今日も一日お疲れさま", chars:["くずぼし","くずのは"], lines:["今日の作業も、ひとまず終わりましたね","うん","明日の準備も済みましたし、今日はゆっくりできそうです！","その前に片付け"]},
- {id:2, title:"お掃除", chars:["くずぼし","くずのは"], lines:["今日はアトリエを少し掃除しましょうか","もう半分終わった","早いですね。私も手伝います！","じゃあ、残り半分"]},
- {id:3, title:"お昼ごはん", chars:["くずぼし","宮瀬"], condition:"miyaseHome", lines:["ししょー、お昼はまだですか？","まだ","でしたら、一緒に食べませんか？ ちょうど作ったところです！","それなら食べる"]},
- {id:4, title:"ちょっと休憩", chars:["くずぼし","くずのは"], lines:["少し休憩にしませんか？","疲れた？","少しだけ。お茶を淹れてきますね","自分の分も"]},
- {id:5, title:"師匠の帰宅", chars:["くずぼし","宮瀬","くずのは"], condition:"miyaseReturned", lines:["ししょー、お帰りなさい！ 今回は長い旅でしたね","まあ、ちょっとね","お疲れでしょうし、お茶を用意します","その前に荷物。玄関を塞いでる"]},
- {id:6, title:"道具の片付け", chars:["くずぼし","くずのは"], lines:["使った道具は、きちんと元の場所に戻しておきましょう","それ、くずぼしの分","……あれ、どうして分かったんですか？","散らかし方に見覚えがある"]},
- {id:7, title:"買い置きの補充", chars:["くずぼし","くずのは"], event:"stock", lines:["食材や日用品が、そろそろ少なくなってきましたね","買い足しておいた。400G","ありがとうございます。これでしばらく困りませんね","次は切らす前に気づいて"]},
- {id:8, title:"棚の修繕", chars:["くずぼし","くずのは"], event:"shelfRepair", lines:["この棚、少し傾いていませんか？","直しておいた。部品代は500G","助かりました。これで安心して使えます！","重いものを詰めすぎないで"]},
- {id:9, title:"お客さん", chars:["くずぼし","くずのは"], lines:["今日は新しいお客さんがいらっしゃいました！","何を買っていった？","いくつか商品を見て、気に入ったものを選んでくださいました","また来るといいね"]},
- {id:10, title:"思いがけないお礼", chars:["くずぼし","くずのは"], event:"thanks", lines:["この前のお手伝い、お礼をいただきました！","500G。思ったより多い","喜んでもらえたなら、よかったです","帳簿につけておく"]},
- {id:11, title:"商品の並べ方", chars:["くずぼし","くずのは"], lines:["商品の並べ方を少し変えてみました","前より見やすい","手に取ってもらいやすくなるといいですね！","しばらくこれで様子見"]},
- {id:12, title:"お釣りの行方", chars:["くずぼし","くずのは"], event:"refund", lines:["以前の精算分について、返金がありました","差額の300G。確認しておいた","きちんと確認しておいてよかったですね","帳簿にも反映済み"]},
- {id:13, title:"次の商品", chars:["くずぼし","宮瀬"], lines:["ししょー、次はどんな商品を作るのがよいでしょうか？","売れそうなもの","それが分かれば、悩まないんですけどね","じゃあ、悩んで"]},
- {id:14, title:"売上の確認", chars:["くずぼし","くずのは"], lines:["今日の売上、確認してもらえますか？","もう終わった","ありがとうございます。私も数字を見ておきますね","間違えないように"]},
- {id:15, title:"明日の準備", chars:["くずぼし","くずのは"], lines:["明日の分も、今のうちに用意しておきましょう！","作る数は考えて","今日は売れ行きを見ながら調整します","前回もそう言ってた"]},
- {id:16, title:"酒場のツケ", chars:["くずのは","宮瀬"], event:"tavern", lines:["おししょー、酒場のツケ","ん。いくら？","700G。忘れないうちに払って","覚えてたんだ"]},
- {id:17, title:"帳簿の確認", chars:["くずぼし","くずのは"], lines:["帳簿の確認をしておきましょうか","まとめてある","いつもありがとうございます。私も確認しますね","じゃあ、読み上げて"]},
- {id:18, title:"アトリエの借金", chars:["くずぼし","くずのは"], lines:["アトリエを買うときに借りたお金、まだ返していかないといけませんね","50万G。なかなかの額","少しずつでも、きちんと返していきましょう！","まずは今日の収支から"]},
- {id:19, title:"お金の使い道", chars:["くずぼし","宮瀬","くずのは"], lines:["必要なものと、そうでないもの。買う前に考えないといけませんね","そうだな","ししょーも、何か買うときは考えてくださいね","おししょーは買う前に考えない"]},
- {id:20, title:"余った材料の使い道", chars:["くずぼし","くずのは"], event:"leftover", lines:["余っていた材料を使った品物が売れました！","500G。無駄にならなくてよかった","使い道を考えておいてよかったです","次も頼む"]},
- {id:21, title:"道具の手入れ", chars:["くずのは","宮瀬"], event:"toolRepair", lines:["おししょー、調合道具の部品が傷んでる","交換すれば","もう買ってきた。500G","助かる"]},
- {id:22, title:"依頼の準備", chars:["くずぼし","くずのは"], condition:"questReceived", lines:["依頼に必要なものは、これで全部揃いました","忘れ物は？","大丈夫です。何度も確認しましたから！","じゃあ、その手に持ってるのは何？"]},
- {id:23, title:"調合成功！", chars:["くずぼし","宮瀬"], condition:"crafted", lines:["ししょー、調合が成功しました！","ん。見せて","今回は狙い通りにできました。嬉しいです！","よかったな"]},
- {id:24, title:"師匠のお手伝い", chars:["くずぼし","宮瀬"], event:"masterThanks", lines:["ししょーのお手伝いをしたら、お礼をいただきました！","700G。アトリエに入れといて","いいんですか？ ししょーが受け取ったものなのに","俺は別にいらないし"]},
- {id:25, title:"調合の後片付け", chars:["くずぼし","くずのは"], condition:"crafted", lines:["調合が終わりました。あとは片付けですね","道具はこっちに","ありがとうございます。瓶も洗っておきますね","それは空になってから"]},
- {id:26, title:"依頼品の確認", chars:["くずぼし","宮瀬"], condition:"questDelivered", lines:["依頼品が完成しました。確認をお願いします","問題ないな","よかったです。これなら安心して渡せます！","じゃあ、行ってきな"]},
- {id:27, title:"今日は売れ行き好調！", chars:["くずぼし","くずのは"], condition:"strongSales", lines:["今日はずいぶん売れましたね！","棚がほとんど空になった","こんなに気に入ってもらえるなんて嬉しいです！","明日の分も作るんでしょ"]},
- {id:28, title:"残った商品の行き先", chars:["くずぼし","くずのは"], condition:"unsold", lines:["今日は思ったより残っちゃいましたね……","数を作りすぎた","明日は少し数を減らしてみましょうか","その分、今日は自分が片付ける"]},
- {id:29, title:"次の依頼もお願いします！", chars:["くずぼし","くずのは"], condition:"questDelivered", lines:["今回の依頼も無事に終わりました！","お疲れ","依頼主さん、喜んでくれるといいですね","次の依頼も来てる"]},
- {id:30, title:"エリキシル剤の調合", chars:["くずぼし","宮瀬"], condition:"elixir", lines:["ししょー！ エリキシル剤が完成しました！","……本当にできたのか","はい！ ずっと目標にしていたので、嬉しいです！","大したもんだ。よくやったな"]}
+ {id:1,title:"今日も一日",chars:["くずぼし","くずのは"],speakers:["くずぼし","くずのは","くずぼし","くずのは"],lines:["閉店作業ひとまず終わりましたね","あとはご飯と寝るだけ","今日の夜はなにしようかなー","マフィン焼いてほしい"]},
+ {id:2,title:"お掃除",chars:["くずぼし","くずのは"],speakers:["くずぼし","くずのは","くずぼし"],lines:["今日はアトリエを少し掃除しましょうか","もう半分終わった","早いですね……！私も手伝います！"]},
+ {id:3,title:"お昼ごはん",chars:["くずぼし","宮瀬"],speakers:["くずぼし","宮瀬","くずぼし","宮瀬"],lines:["ししょー、お昼はまだですか？","腹は減ってない","今日はくずぼし特製シチューですよ","食べる"]},
+ {id:4,title:"ちょっと休憩",chars:["くずぼし","くずのは"],speakers:["くずぼし","くずのは","くずぼし","くずのは"],lines:["少し休憩にしませんか？","疲れた？","おいしーいお茶を淹れてきますね","自分も休む"]},
+ {id:5,title:"師匠の帰宅01",chars:["くずぼし","宮瀬","くずのは"],speakers:["くずぼし","宮瀬","くずのは"],lines:["ししょー、お帰りなさい！ 今回は長い旅でしたね","まあ、1回死んだからな","……1回で済んだならマシか"]},
+ {id:6,title:"あれ",chars:["くずぼし","くずのは"],speakers:["くずぼし","くずのは","くずぼし"],lines:["あれ？　あれはどこに……","あれ？","……あれ、あれって何でしたっけ"]},
+ {id:7,title:"買い置きの補充",chars:["くずぼし","くずのは"],event:"stock",speakers:["くずぼし","くずのは","くずぼし"],lines:["食材や日用品が、そろそろ少なくなってきましたね","買い足しておいた。400G使った","早い！　さすがくずのはちゃん！"]},
+ {id:8,title:"棚の修繕",chars:["くずぼし","くずのは"],event:"shelfRepair",speakers:["くずぼし","くずのは","くずぼし"],lines:["この棚、壊れてたのに直ってますね","直しておいた。部品代は500G","早い！　さすがくずのはちゃん！"]},
+ {id:9,title:"お客さん",chars:["くずぼし","くずのは"],speakers:["くずぼし","くずのは","くずぼし","くずのは"],lines:["今日は新しいお客さんが来ましたよ！","見たことない客だった","えへへ、評判が広まっているんでしょうか","常連になるといい"]},
+ {id:10,title:"思いがけないお礼",chars:["くずぼし","くずのは"],event:"thanks",speakers:["くずぼし","くずのは","くずぼし"],lines:["拾い物のお届けしたら、お礼をいただきました！","500G。お金もらったのか？","喜んでもらえただけでも十分だったんですけどね"]},
+ {id:11,title:"商品の並べ方",chars:["くずぼし","くずのは"],speakers:["くずぼし","くずのは","くずぼし"],lines:["商品の並べ方を少し変えてみました","前より見やすい","手に取ってもらいやすくなるといいですね"]},
+ {id:12,title:"出てきたお金",chars:["くずぼし","くずのは"],event:"refund",speakers:["くずぼし","くずのは","くずぼし"],lines:["レジの下にコインが……！","300G。3枚も落ちてた","覚えがないです……"]},
+ {id:13,title:"次の商品",chars:["くずぼし","宮瀬"],speakers:["くずぼし","宮瀬","くずぼし"],lines:["ししょー、次はどんなお薬を作るのがよいでしょうか？","飲むと休日が増えるもの","それは無理ですね"]},
+ {id:14,title:"売上の確認",chars:["くずぼし","くずのは"],speakers:["くずぼし","くずのは","くずぼし"],lines:["今日の売上、確認してもらえますか？","もう終わった","はやい……！"]},
+ {id:15,title:"調合の準備の準備",chars:["くずのは","くずぼし"],speakers:["くずのは","くずぼし","くずのは"],lines:["明日の瓶の在庫がもうない","瓶の調合しますか","瓶の材料の在庫もない"]},
+ {id:16,title:"酒場のツケ",chars:["くずのは","宮瀬"],event:"tavern",speakers:["くずのは","宮瀬","くずのは","宮瀬"],lines:["おししょー、酒場のツケがきた","いくら？","700G","……売上から払うか"]},
+ {id:17,title:"師匠の帰宅02",chars:["宮瀬","くずぼし","くずのは"],speakers:["宮瀬","くずぼし","くずのは"],lines:["……散々だった","運んでくれたのが常連さんでよかったです","次は自力で戻れ"]},
+ {id:18,title:"アトリエの借金",chars:["くずぼし","くずのは"],speakers:["くずぼし","くずのは","くずぼし"],lines:["50万G、遠いですね","天井を見ていても終わらない","あの天井の節目、顔に見えますね"]},
+ {id:19,title:"お金の使い道",chars:["くずぼし","宮瀬","くずのは"],speakers:["くずぼし","宮瀬","くずのは"],lines:["ししょー、何か買うときは考えてくださいね","そうだな、努力する","まず考える努力して"]},
+ {id:20,title:"余った材料の使い道",chars:["くずぼし","くずのは"],event:"leftover",speakers:["くずぼし","くずのは","くずぼし"],lines:["レジ横の余った材料詰め合わせが売れました！","500G。無駄にならなくてよかった","またつめつめしましょう！"]},
+ {id:21,title:"道具の手入れ",chars:["宮瀬","くずのは"],event:"toolRepair",speakers:["宮瀬","くずのは","宮瀬"],lines:["ん、調合道具の部品が飛んでるな","代わりのやつ買ってきた。500G","早"]},
+ {id:22,title:"依頼の準備",chars:["くずぼし","くずのは"],condition:"questReceived",speakers:["くずぼし","くずのは","くずぼし","くずのは"],lines:["依頼に必要なもの全部揃いました！","忘れ物は？","大丈夫です、何度も確認しましたから","じゃあ、その手に持ってるのは何？"]},
+ {id:23,title:"調合成功！",chars:["くずぼし","宮瀬"],condition:"crafted",speakers:["くずぼし","宮瀬","くずぼし","宮瀬"],lines:["ししょー、調合が成功しました！","ちょっと見せて","今回は狙い通りにできました。嬉しいです……！","今回は"]},
+ {id:24,title:"師匠のお手伝い",chars:["くずぼし","宮瀬"],event:"masterThanks",speakers:["くずぼし","宮瀬","くずぼし"],lines:["ししょーのお手伝いをしたら、お小遣い700Gいただきました！","アトリエで拾った金だけどな","……ん？"]},
+ {id:25,title:"調合の後片付け",chars:["くずぼし","くずのは"],condition:"crafted",speakers:["くずぼし","くずのは","くずぼし"],lines:["調合完了！　あとは片付けですね","道具はこっちに","今日のご飯は何にしようかなー"]},
+ {id:26,title:"依頼品の確認",chars:["くずぼし","宮瀬"],condition:"questDelivered",speakers:["くずぼし","宮瀬","くずぼし","宮瀬"],lines:["依頼品が完成しました。ししょー、どうですか？","及第点、問題ないな","褒めてもらえた！","及第点って言ってるだろ"]},
+ {id:27,title:"今日は売れ行き好調！",chars:["くずぼし","くずのは"],condition:"strongSales",speakers:["くずぼし","くずのは","くずぼし","くずのは"],lines:["今日は飛ぶように売れましたね","棚がほとんど空になった","明日はのんびりやりたいです","馬車馬のように働くって言ってたのに"]},
+ {id:28,title:"残った商品の行き先",chars:["くずぼし","くずのは"],condition:"unsold",speakers:["くずぼし","くずのは","くずぼし"],lines:["今日は思ったより残っちゃいましたね……","客足が伸びなかった","明日は少し数を減らしてみましょうか"]},
+ {id:29,title:"次の依頼もお願いします！",chars:["くずぼし","くずのは"],condition:"questDelivered",speakers:["くずぼし","くずのは","くずぼし"],lines:["今回の依頼も無事完了です！","次の依頼も来てる","同じ依頼主さん……？"]},
+ {id:30,title:"エリキシル剤の調合",chars:["くずぼし","宮瀬"],condition:"elixir",speakers:["くずぼし","宮瀬","くずぼし","宮瀬"],lines:["ししょー！ エリキシル剤が完成しました！","成長したな","わーい！　ちゃんとレシピも覚えましたよ！","よかったな、次は休日を作ってくれ"]}
 ];
-const RANDOM_RESULT_SKIT_IDS = [1,2,4,6,9,11,13,14,15,17,18,19];
+const RANDOM_RESULT_SKIT_IDS = [1,2,3,4,5,6,9,11,13,14,15,17,18,19];
 const EXTRA_EVENT_DEFS = [
  {id:"stock",amount:-400,skit:7,label:"買い置きの補充"},
  {id:"shelfRepair",amount:-500,skit:8,label:"棚の修繕"},
@@ -106,34 +106,18 @@ const EXTRA_EVENT_DEFS = [
  {id:"masterThanks",amount:700,skit:24,label:"師匠のお手伝い"}
 ];
 function ensureExtraSystems() {
- if (!Number.isFinite(state.miyaseAwayDays)) state.miyaseAwayDays = 0;
- if (typeof state.miyaseHome !== "boolean") state.miyaseHome = true;
  if (!Number.isFinite(state.extraEventCooldown)) state.extraEventCooldown = 0;
  if (!Array.isArray(state.recentResultSkits)) state.recentResultSkits = [];
  if (!Number.isFinite(state.questReceivedDay)) state.questReceivedDay = 0;
  if (!Number.isFinite(state.craftedToday)) state.craftedToday = 0;
  if (!Number.isFinite(state.questDeliveredToday)) state.questDeliveredToday = 0;
 }
-function updateMiyaseDailyState() {
- ensureExtraSystems();
- state.miyaseReturnedToday = false;
- state.miyaseLeftToday = false;
- if (state.miyaseAwayDays > 0) {
-   state.miyaseAwayDays--;
-   if (state.miyaseAwayDays === 0) { state.miyaseHome = true; state.miyaseReturnedToday = true; }
- } else if (state.miyaseHome && Math.random() < 0.12) {
-   state.miyaseHome = false;
-   state.miyaseAwayDays = 3 + Math.floor(Math.random() * 3);
-   state.miyaseLeftToday = true;
- }
-}
 function chooseExtraEvent() {
  ensureExtraSystems();
  if (state.extraEventCooldown > 0) { state.extraEventCooldown--; return null; }
  if (Math.random() >= 0.10) return null;
  state.extraEventCooldown = 3;
- const miyaseRequired = new Set(['tavern','toolRepair','masterThanks']);
- const choices = EXTRA_EVENT_DEFS.filter(e => e.id !== state.lastExtraEvent && (state.miyaseHome || !miyaseRequired.has(e.id)));
+ const choices = EXTRA_EVENT_DEFS.filter(e => e.id !== state.lastExtraEvent);
  const event = choices[Math.floor(Math.random() * choices.length)];
  state.lastExtraEvent = event.id;
  return event;
@@ -162,8 +146,6 @@ function chooseResultSkit(context) {
  ensureExtraSystems();
  let candidates = RESULT_SKITS.filter(s => {
    if (s.event) return context.event && context.event.id === s.event;
-   if (s.condition === "miyaseHome") return state.miyaseHome;
-   if (s.condition === "miyaseReturned") return state.miyaseReturnedToday;
    if (s.condition === "questReceived") return state.questReceivedDay === state.day;
    if (s.condition === "crafted") return state.craftedToday > 0;
    if (s.condition === "questDelivered") return state.questDeliveredToday > 0;
@@ -172,18 +154,11 @@ function chooseResultSkit(context) {
    if (s.condition === "elixir") return context.elixirCraftedToday === true;
    return !s.condition;
  });
- if (!state.miyaseHome) candidates = candidates.filter(s => !s.chars.includes("宮瀬"));
  if (context.event) candidates = candidates.filter(s => s.event === context.event.id);
  else candidates = candidates.filter(s => !s.event);
- if (state.miyaseReturnedToday || state.miyaseLeftToday) {
-   const statusLines = state.miyaseReturnedToday
-    ? [{id:1001,chars:["くずぼし"],lines:["ししょーが帰ってきました！ アトリエがまた賑やかになりますね！"]}]
-    : [{id:1002,chars:["くずぼし"],lines:["ししょーは今日から3〜5日ほどお出かけだそうです。"]}];
-   candidates = statusLines;
- }
  const fresh = candidates.filter(s => !state.recentResultSkits.includes(s.id));
  if (fresh.length) candidates = fresh;
- if (!candidates.length) candidates = RESULT_SKITS.filter(s => RANDOM_RESULT_SKIT_IDS.includes(s.id) && (!s.chars.includes("宮瀬") || state.miyaseHome));
+ if (!candidates.length) candidates = RESULT_SKITS.filter(s => RANDOM_RESULT_SKIT_IDS.includes(s.id));
  if (!candidates.length) return null;
  const selected = candidates[Math.floor(Math.random() * candidates.length)];
  state.recentResultSkits.push(selected.id);
@@ -431,7 +406,7 @@ document.getElementById('btn-end-day').addEventListener('click', () => {
 });
 document.getElementById('btn-next-day').addEventListener('click', () => {
   el.resultModal.style.display = 'none'; state.day += 1; state.ap = state.maxAp;
-  updateMiyaseDailyState();
+
   state.quests = (state.quests || []).filter(q => q.status !== 'delivered' && state.day <= q.expiresDay);
   if (!Number.isFinite(state.nextQuestDay)) state.nextQuestDay = state.day;
   if (state.day >= state.nextQuestDay) {
@@ -506,7 +481,7 @@ function completeQuest(questId) {
 function skipQuest(questId) {
   if (!state.quests) return;
   state.quests = state.quests.filter(q => q.id !== questId);
-  el.dialogueText.textContent = 'くずのは「今回の依頼は見送り。次の依頼を待とう」';
+  el.dialogueText.textContent = 'この依頼は見送りますか。';
   saveGame(); renderQuest();
 }
 function setupInitialData() {
