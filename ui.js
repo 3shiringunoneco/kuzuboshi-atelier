@@ -7,6 +7,7 @@ const el = {
   debtRemaining: document.getElementById('debt-remaining'),
   debtBar: document.getElementById('debt-progress-bar'),
   dialogueText: document.getElementById('dialogue-text'),
+  kuzuboshiPortrait: document.getElementById('kuzuboshi-portrait'),
   inventoryCount: document.getElementById('inventory-count'),
   inventoryList: document.getElementById('inventory-list'),
   cauldronTitle: document.querySelector('#cauldron-panel .section-title span:first-child'),
@@ -24,10 +25,49 @@ const el = {
   resultModal: document.getElementById('result-modal')
 };
 let selectedHerbId = null;
+renderKuzuboshiPortrait();
+scheduleKuzuboshiBlink();
+let kuzuboshiMoodTimer = null;
+let kuzuboshiIsBlinking = false;
+let kuzuboshiIsTalking = false;
+
+function renderKuzuboshiPortrait() {
+  if (!el.kuzuboshiPortrait) return;
+  const file = kuzuboshiIsTalking
+    ? (kuzuboshiIsBlinking ? 'talk_blink' : 'talk')
+    : (kuzuboshiIsBlinking ? 'blink01' : 'idle');
+  el.kuzuboshiPortrait.src = 'kuzuboshi/kuzuboshi_' + file + '.png';
+}
+
+function setKuzuboshiMood(talking = false) {
+  kuzuboshiIsTalking = talking;
+  if (kuzuboshiMoodTimer) clearTimeout(kuzuboshiMoodTimer);
+  renderKuzuboshiPortrait();
+  if (talking) {
+    kuzuboshiMoodTimer = setTimeout(() => {
+      kuzuboshiIsTalking = false;
+      renderKuzuboshiPortrait();
+    }, 1800);
+  }
+}
+
+function scheduleKuzuboshiBlink() {
+  setTimeout(() => {
+    kuzuboshiIsBlinking = true;
+    renderKuzuboshiPortrait();
+    setTimeout(() => {
+      kuzuboshiIsBlinking = false;
+      renderKuzuboshiPortrait();
+      scheduleKuzuboshiBlink();
+    }, 150);
+  }, 2600 + Math.random() * 2600);
+}
+
 function say(category) {
   const list = DIALOGUES[category];
   if (!list || list.length === 0 || !el.dialogueText) return;
   el.dialogueText.textContent = list[Math.floor(Math.random() * list.length)];
+  setKuzuboshiMood(true);
 }
 function renderHeader() {
   el.dayCount.textContent = state.day;
