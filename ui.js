@@ -405,8 +405,9 @@ function setupHerbTouchAndDrag(card, herb) {
   };
   const moveGhost = (x, y) => {
     if (!dragGhost) return;
-    dragGhost.style.left = (x + 12) + 'px';
-    dragGhost.style.top = (y + 12) + 'px';
+    const ghostRect = dragGhost.getBoundingClientRect();
+    dragGhost.style.left = (x - ghostRect.width / 2) + 'px';
+    dragGhost.style.top = (y - ghostRect.height - 12) + 'px';
   };
   const beginDrag = (x, y) => {
     isDragging = true;
