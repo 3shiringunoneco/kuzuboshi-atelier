@@ -7,6 +7,7 @@ const el = {
   debtRemaining: document.getElementById('debt-remaining'),
   debtBar: document.getElementById('debt-progress-bar'),
   dialogueText: document.getElementById('dialogue-text'),
+  kuzuboshiPortrait: document.getElementById('kuzuboshi-portrait'),
   inventoryCount: document.getElementById('inventory-count'),
   inventoryList: document.getElementById('inventory-list'),
   cauldronTitle: document.querySelector('#cauldron-panel .section-title span:first-child'),
@@ -24,11 +25,65 @@ const el = {
   resultModal: document.getElementById('result-modal')
 };
 let selectedHerbId = null;
+let kuzuboshiMoodTimer = null;
+let kuzuboshiIsBlinking = false;
+let kuzuboshiIsTalking = false;
+
+function renderKuzuboshiPortrait() {
+  if (!el.kuzuboshiPortrait) return;
+  const file = kuzuboshiIsTalking
+    ? (kuzuboshiIsBlinking ? 'talk_blink' : 'talk')
+    : (kuzuboshiBlinkFrame === 2 ? 'blink01'
+      : kuzuboshiBlinkFrame === 1 ? 'blink02' : 'idle');
+  el.kuzuboshiPortrait.src = 'kuzuboshi/kuzuboshi_' + file + '.png';
+}
+
+function setKuzuboshiMood(talking = false) {
+  kuzuboshiIsTalking = talking;
+  if (kuzuboshiMoodTimer) clearTimeout(kuzuboshiMoodTimer);
+  renderKuzuboshiPortrait();
+  if (talking) {
+    kuzuboshiMoodTimer = setTimeout(() => {
+      kuzuboshiIsTalking = false;
+      renderKuzuboshiPortrait();
+    }, 1800);
+  }
+}
+
+let kuzuboshiBlinkFrame = 0;
+
+function scheduleKuzuboshiBlink() {
+  setTimeout(() => {
+    // 目を「通常 → 半開き → 閉じる → 半開き → 通常」の順に動かす。
+    kuzuboshiBlinkFrame = 1;
+    kuzuboshiIsBlinking = true;
+    renderKuzuboshiPortrait();
+    setTimeout(() => {
+      kuzuboshiBlinkFrame = 2;
+      renderKuzuboshiPortrait();
+      setTimeout(() => {
+        kuzuboshiBlinkFrame = 1;
+        renderKuzuboshiPortrait();
+        setTimeout(() => {
+          kuzuboshiBlinkFrame = 0;
+          kuzuboshiIsBlinking = false;
+          renderKuzuboshiPortrait();
+          scheduleKuzuboshiBlink();
+        }, 70);
+      }, 70);
+    }, 70);
+  }, 2600 + Math.random() * 2600);
+}
+
 function say(category) {
   const list = DIALOGUES[category];
   if (!list || list.length === 0 || !el.dialogueText) return;
   el.dialogueText.textContent = list[Math.floor(Math.random() * list.length)];
+  setKuzuboshiMood(true);
 }
+
+renderKuzuboshiPortrait();
+scheduleKuzuboshiBlink();
 function renderHeader() {
   el.dayCount.textContent = state.day;
   el.apCurrent.textContent = state.ap;
