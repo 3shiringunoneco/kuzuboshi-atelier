@@ -32,11 +32,25 @@ let kuzuboshiBlinkFrame = 0;
 let dialogueTypingTimer = null;
 let dialogueFullText = '';
 let dialogueIsTyping = false;
+let kuzuboshiBlinkTimer = null;
+
+// 表情画像を先に読み込んで、切り替え時の読み込み遅延を防ぐ。
+const kuzuboshiPortraitFiles = [
+  'idle', 'blink01', 'blink02',
+  'talk', 'talk_blink01', 'talk_blink02'
+];
+const kuzuboshiPortraitImages = {};
+kuzuboshiPortraitFiles.forEach(name => {
+  const image = new Image();
+  image.src = new URL('kuzuboshi/kuzuboshi_' + name + '.png', document.baseURI).href;
+  kuzuboshiPortraitImages[name] = image;
+});
 
 function renderKuzuboshiPortrait() {
-  if (!el.kuzuboshiPortrait) return;
+  const portrait = el.kuzuboshiPortrait;
+  if (!portrait) return;
 
-  let file;
+  let file = 'idle';
   if (kuzuboshiIsTalking) {
     if (kuzuboshiBlinkFrame === 2) file = 'talk_blink01';
     else if (kuzuboshiBlinkFrame === 1) file = 'talk_blink02';
@@ -46,7 +60,8 @@ function renderKuzuboshiPortrait() {
       : kuzuboshiBlinkFrame === 1 ? 'blink02' : 'idle';
   }
 
-  el.kuzuboshiPortrait.src = 'kuzuboshi/kuzuboshi_' + file + '.png';
+  const nextSrc = kuzuboshiPortraitImages[file].src;
+  if (portrait.src !== nextSrc) portrait.src = nextSrc;
 }
 
 function setKuzuboshiMood(talking = false) {
@@ -83,12 +98,11 @@ function startDialogueTyping(text) {
     el.dialogueText.textContent += character;
     index += 1;
 
-    // 文字送りに合わせて口を開閉。句読点や空白では口を閉じて間を作る。
-    kuzuboshiMouthOpen = !/[、。，．！？!?…‥」』）)】「『（(\s]/.test(character)
-      && !kuzuboshiMouthOpen;
+    const isPause = /[、。，．！？!?…‥」』）)】「『（(\\s]/.test(character);
+    kuzuboshiMouthOpen = !isPause && !kuzuboshiMouthOpen;
     renderKuzuboshiPortrait();
 
-    const delay = punctuation.test(character) ? 230 : 42;
+    const delay = punctuation.test(character) ? 230 : 85;
     dialogueTypingTimer = setTimeout(typeNextCharacter, delay);
   };
 
@@ -96,26 +110,29 @@ function startDialogueTyping(text) {
 }
 
 function scheduleKuzuboshiBlink() {
-  setTimeout(() => {
-    // 目を「通常 → 半開き → 閉じる → 半開き → 通常」の順に動かす。
+  if (kuzuboshiBlinkTimer) clearTimeout(kuzuboshiBlinkTimer);
+  kuzuboshiBlinkTimer = setTimeout(() => {
     kuzuboshiBlinkFrame = 1;
     kuzuboshiIsBlinking = true;
     renderKuzuboshiPortrait();
+
     setTimeout(() => {
       kuzuboshiBlinkFrame = 2;
       renderKuzuboshiPortrait();
+
       setTimeout(() => {
         kuzuboshiBlinkFrame = 1;
         renderKuzuboshiPortrait();
+
         setTimeout(() => {
           kuzuboshiBlinkFrame = 0;
           kuzuboshiIsBlinking = false;
           renderKuzuboshiPortrait();
           scheduleKuzuboshiBlink();
-        }, 70);
-      }, 70);
-    }, 70);
-  }, 2600 + Math.random() * 2600);
+        }, 100);
+      }, 100);
+    }, 100);
+  }, 1800 + Math.random() * 1400);
 }
 
 function say(category) {
@@ -132,8 +149,11 @@ if (dialogueBox) {
   });
 }
 
-renderKuzuboshiPortrait();
-scheduleKuzuboshiBlink();
+// 画像とDOMの準備後に表情アニメーションを開始する。
+window.addEventListener('load', () => {
+  renderKuzuboshiPortrait();
+  scheduleKuzuboshiBlink();
+}, { once: true });
 function renderHeader() {
   el.dayCount.textContent = state.day;
   el.apCurrent.textContent = state.ap;
