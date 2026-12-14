@@ -441,10 +441,13 @@ document.getElementById('btn-hard-reset').addEventListener('click', () => {
 });
 const QUEST_CLIENTS = ['駆け出しの冒険者', '酒場のマスター', '旅の商人', '魔王', '隣町の薬士', '大剣を背負った女性'];
 const QUEST_QUALITIES = [
+  { label: '試作品', rank: 0 },
   { label: '試作品（小盛）', rank: 0 },
   { label: '並品', rank: 1 },
   { label: '良品', rank: 2 },
+  { label: '高品質', rank: 3 },
   { label: '最高品質', rank: 3 },
+  { label: '極上', rank: 4 },
   { label: '極上・満タン完璧', rank: 4 }
 ];
 function getQuestQualityRank(label) {
