@@ -352,7 +352,7 @@ function renderQuest() {
     const baseReward = Math.round((q.basePrice * 1.80 * 1.20) / 10) * 10;
     const urgentBonus = Math.max(0, reward - baseReward);
     const rewardMarkup = '報酬 ' + baseReward.toLocaleString() + ' G'
-      + (urgentBonus > 0 ? ' <span class="quest-urgent-bonus">＋' + urgentBonus.toLocaleString() + ' G</span>' : '');
+      + (urgentBonus > 0 ? ' <span class="quest-urgent-bonus">＋特急代 ' + urgentBonus.toLocaleString() + ' G</span>' : '');
     const status = delivered ? '納品済み' : bestPotion ? '納品可能！' : '調合待ち';
     const action = delivered ? '<span class="quest-delivered">✦ 納品済み</span>' : bestPotion
       ? '<button class="btn-primary quest-deliver" data-quest-id="' + q.id + '">✦ 納品する</button>'
