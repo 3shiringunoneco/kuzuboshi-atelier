@@ -868,3 +868,65 @@ button:active { transform: scale(0.96); }
 @media (prefers-reduced-motion: reduce) {
   #shelf-list .potion-swatch-liquid::before { animation: none; }
 }
+
+
+/* Result report layout: memo-like sales total and skit beside the next-day action. */
+.result-total-sales-row {
+  padding: 5px 2px 7px;
+  margin-bottom: 2px;
+  border-bottom: 1px dashed var(--accent-beige-dark);
+  font-weight: bold;
+}
+.summary-row:not(.highlight) {
+  padding: 3px 2px 4px;
+  border-bottom: 1px dashed var(--accent-beige);
+}
+.summary-row.highlight {
+  border-top: 1px solid var(--accent-beige-dark);
+  border-bottom: 0;
+  padding: 7px 2px 2px;
+  margin-top: 4px;
+}
+.modal-footer {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: stretch;
+  gap: 10px;
+  text-align: left;
+}
+.result-skit-box {
+  min-width: 0;
+  padding: 8px 10px;
+  border: 1px dashed var(--accent-beige-dark);
+  border-radius: 8px;
+  background: #FAF8F5;
+}
+.result-skit-title {
+  margin-bottom: 4px;
+  color: var(--accent-ultramarine);
+  font-size: 10.5px;
+  font-weight: bold;
+}
+.result-skit-text {
+  color: var(--text-main);
+  font-size: 11px;
+  line-height: 1.55;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+#btn-next-day {
+  width: auto;
+  min-width: 116px;
+  align-self: center;
+  padding: 9px 12px;
+  white-space: nowrap;
+}
+@media (max-width: 480px) {
+  .modal-footer {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 6px;
+  }
+  .result-skit-box { padding: 7px; }
+  .result-skit-text { font-size: 10px; }
+  #btn-next-day { min-width: 100px; padding: 8px 7px; font-size: 11px; }
+}
