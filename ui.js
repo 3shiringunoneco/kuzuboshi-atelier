@@ -33,7 +33,8 @@ function renderKuzuboshiPortrait() {
   if (!el.kuzuboshiPortrait) return;
   const file = kuzuboshiIsTalking
     ? (kuzuboshiIsBlinking ? 'talk_blink' : 'talk')
-    : (kuzuboshiIsBlinking ? (Math.random() < 0.5 ? 'blink01' : 'blink02') : 'idle');
+    : (kuzuboshiBlinkFrame === 2 ? 'blink01'
+      : kuzuboshiBlinkFrame === 1 ? 'blink02' : 'idle');
   el.kuzuboshiPortrait.src = 'kuzuboshi/kuzuboshi_' + file + '.png';
 }
 
@@ -49,15 +50,28 @@ function setKuzuboshiMood(talking = false) {
   }
 }
 
+let kuzuboshiBlinkFrame = 0;
+
 function scheduleKuzuboshiBlink() {
   setTimeout(() => {
+    // 目を「通常 → 半開き → 閉じる → 半開き → 通常」の順に動かす。
+    kuzuboshiBlinkFrame = 1;
     kuzuboshiIsBlinking = true;
     renderKuzuboshiPortrait();
     setTimeout(() => {
-      kuzuboshiIsBlinking = false;
+      kuzuboshiBlinkFrame = 2;
       renderKuzuboshiPortrait();
-      scheduleKuzuboshiBlink();
-    }, 150);
+      setTimeout(() => {
+        kuzuboshiBlinkFrame = 1;
+        renderKuzuboshiPortrait();
+        setTimeout(() => {
+          kuzuboshiBlinkFrame = 0;
+          kuzuboshiIsBlinking = false;
+          renderKuzuboshiPortrait();
+          scheduleKuzuboshiBlink();
+        }, 70);
+      }, 70);
+    }, 70);
   }, 2600 + Math.random() * 2600);
 }
 
