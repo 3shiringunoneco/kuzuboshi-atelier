@@ -25,8 +25,6 @@ const el = {
   resultModal: document.getElementById('result-modal')
 };
 let selectedHerbId = null;
-renderKuzuboshiPortrait();
-scheduleKuzuboshiBlink();
 let kuzuboshiMoodTimer = null;
 let kuzuboshiIsBlinking = false;
 let kuzuboshiIsTalking = false;
@@ -35,7 +33,7 @@ function renderKuzuboshiPortrait() {
   if (!el.kuzuboshiPortrait) return;
   const file = kuzuboshiIsTalking
     ? (kuzuboshiIsBlinking ? 'talk_blink' : 'talk')
-    : (kuzuboshiIsBlinking ? 'blink01' : 'idle');
+    : (kuzuboshiIsBlinking ? (Math.random() < 0.5 ? 'blink01' : 'blink02') : 'idle');
   el.kuzuboshiPortrait.src = 'kuzuboshi/kuzuboshi_' + file + '.png';
 }
 
@@ -69,6 +67,9 @@ function say(category) {
   el.dialogueText.textContent = list[Math.floor(Math.random() * list.length)];
   setKuzuboshiMood(true);
 }
+
+renderKuzuboshiPortrait();
+scheduleKuzuboshiBlink();
 function renderHeader() {
   el.dayCount.textContent = state.day;
   el.apCurrent.textContent = state.ap;
