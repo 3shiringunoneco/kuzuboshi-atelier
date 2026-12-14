@@ -406,8 +406,14 @@ function setupHerbTouchAndDrag(card, herb) {
   const moveGhost = (x, y) => {
     if (!dragGhost) return;
     const ghostRect = dragGhost.getBoundingClientRect();
-    dragGhost.style.left = (x - ghostRect.width / 2) + 'px';
-    dragGhost.style.top = (y - ghostRect.height - 12) + 'px';
+    // 指で隠れにくいよう、ゴーストを指先から左上へ大きく離す。
+    const margin = 8;
+    const preferredLeft = x - ghostRect.width - 24;
+    const preferredTop = y - ghostRect.height - 80;
+    const maxLeft = Math.max(margin, window.innerWidth - ghostRect.width - margin);
+    const maxTop = Math.max(margin, window.innerHeight - ghostRect.height - margin);
+    dragGhost.style.left = Math.min(Math.max(margin, preferredLeft), maxLeft) + 'px';
+    dragGhost.style.top = Math.min(Math.max(margin, preferredTop), maxTop) + 'px';
   };
   const beginDrag = (x, y) => {
     isDragging = true;
