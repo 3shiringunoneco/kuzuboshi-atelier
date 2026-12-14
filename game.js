@@ -365,6 +365,16 @@ document.getElementById('btn-upgrade-ap').addEventListener('click', () => {
   state.apUpgradeCost = state.maxAp >= 5 ? 0 : 24000;
   say('upgradeAp'); saveGame(); renderHeader(); renderShelf();
 });
+document.getElementById('btn-distribute-flyers').addEventListener('click', () => {
+  const flyerCost = 1000;
+  const unsoldPotions = state.shelf.filter(potion => potion.isUnsold);
+  if (state.flyerBoostToday || unsoldPotions.length === 0) return;
+  if (state.money < flyerCost) { say('warnMoney'); return; }
+  state.money -= flyerCost;
+  state.flyerBoostToday = true;
+  el.dialogueText.textContent = 'チラシを撒きました！ 売れ残りの商品が売れやすくなります。';
+  saveGame(); renderHeader(); renderShelf();
+});
 document.getElementById('btn-repay-extra').addEventListener('click', () => {
   if (state.debt <= 0) return;
   const repayAmount = Math.min(10000, state.debt);
@@ -377,7 +387,9 @@ document.getElementById('btn-end-day').addEventListener('click', () => {
   const sold = new Array(), unsold = new Array();
   let totalSales = 0;
   state.shelf.forEach(potion => {
-    if (Math.random() < potion.sellRate) { sold.push(potion); totalSales += potion.price; }
+    const flyerBonus = potion.isUnsold && state.flyerBoostToday ? 0.40 : 0;
+    const effectiveSellRate = Math.min(1, potion.sellRate + flyerBonus);
+    if (Math.random() < effectiveSellRate) { sold.push(potion); totalSales += potion.price; }
     else { potion.isUnsold = true; unsold.push(potion); }
   });
   const questIncome = (state.questIncomeToday || 0);
@@ -419,6 +431,7 @@ document.getElementById('btn-end-day').addEventListener('click', () => {
   }
   state.questIncomeToday = 0;
   state.craftedToday = 0; state.questDeliveredToday = 0; state.elixirCraftedToday = false;
+  state.flyerBoostToday = false;
   saveGame(); renderHeader(); renderShelf(); el.resultModal.style.display = 'flex';
 });
 document.getElementById('btn-next-day').addEventListener('click', () => {
@@ -506,6 +519,7 @@ function setupInitialData() {
   state.shelf = new Array();
   state.placedHerbs = new Array();
   state.quests = [];
+  state.flyerBoostToday = false;
   state.questIncomeToday = 0;
   generateNewQuest();
   state.nextQuestDay = state.day + 1 + Math.floor(Math.random() * 3);
@@ -534,6 +548,7 @@ function initGame() {
       if (!Number.isFinite(state.nextQuestDay)) state.nextQuestDay = state.day + 1;
       if (!Number.isFinite(state.questIncomeToday)) state.questIncomeToday = 0;
       ensureExtraSystems();
+      if (typeof state.flyerBoostToday !== 'boolean') state.flyerBoostToday = false;
       // 進行中の旧依頼も、新しい納品条件と発行時固定報酬へ移行する。
       state.quests.forEach(quest => {
         if (quest.status !== 'active') return;
