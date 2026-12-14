@@ -380,8 +380,8 @@ let dragGhost = null;
 function createHerbDragGhost(herb) {
   const ghost = document.createElement('div');
   ghost.className = 'herb-drag-ghost';
-  ghost.style.gridTemplateColumns = 'repeat(' + herb.shape[0].length + ', 18px)';
-  ghost.style.gridTemplateRows = 'repeat(' + herb.shape.length + ', 18px)';
+  ghost.style.gridTemplateColumns = 'repeat(' + herb.shape[0].length + ', 10px)';
+  ghost.style.gridTemplateRows = 'repeat(' + herb.shape.length + ', 10px)';
   herb.shape.forEach(row => row.forEach(value => {
     const cell = document.createElement('span');
     cell.className = value === 1 ? 'herb-drag-ghost-cell filled' : 'herb-drag-ghost-cell';
@@ -405,8 +405,8 @@ function setupHerbTouchAndDrag(card, herb) {
   };
   const moveGhost = (x, y) => {
     if (!dragGhost) return;
-    dragGhost.style.left = (x + 18) + 'px';
-    dragGhost.style.top = (y + 18) + 'px';
+    dragGhost.style.left = (x + 12) + 'px';
+    dragGhost.style.top = (y + 12) + 'px';
   };
   const beginDrag = (x, y) => {
     isDragging = true;
