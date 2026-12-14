@@ -182,7 +182,7 @@ button:active { transform: scale(0.96); }
 .dialogue-decoration.top b { display: none; }
 .dialogue-decoration span {
   display: block; flex: 1; min-width: 12px;
-  height: 1.5px; background: var(--accent-beige-dark);
+  height: 0; border-top: 1px dashed var(--accent-beige-dark);
 }
 .dialogue-decoration b {
   color: var(--accent-ultramarine); font-size: 10px; font-weight: normal;
