@@ -382,13 +382,19 @@ function updateCraftPreview() {
 }
 let dragGhost = null;
 function createHerbDragGhost(herb) {
+  const boardCell = el.cauldronGrid.querySelector('.grid-cell');
+  const cellSize = boardCell ? boardCell.getBoundingClientRect().width : 32;
   const ghost = document.createElement('div');
   ghost.className = 'herb-drag-ghost';
-  ghost.style.gridTemplateColumns = 'repeat(' + herb.shape[0].length + ', 10px)';
-  ghost.style.gridTemplateRows = 'repeat(' + herb.shape.length + ', 10px)';
+  ghost.style.gridTemplateColumns = 'repeat(' + herb.shape[0].length + ', ' + cellSize + 'px)';
+  ghost.style.gridTemplateRows = 'repeat(' + herb.shape.length + ', ' + cellSize + 'px)';
+  ghost.style.gap = '0px';
+  ghost.style.padding = '0px';
   herb.shape.forEach(row => row.forEach(value => {
     const cell = document.createElement('span');
     cell.className = value === 1 ? 'herb-drag-ghost-cell filled' : 'herb-drag-ghost-cell';
+    cell.style.width = cellSize + 'px';
+    cell.style.height = cellSize + 'px';
     if (value === 1) cell.dataset.attr = herb.attr;
     ghost.appendChild(cell);
   }));
@@ -397,6 +403,7 @@ function createHerbDragGhost(herb) {
 }
 function setupHerbTouchAndDrag(card, herb) {
   let startX = 0, startY = 0, isDragging = false, moved = false, holdTimer = null;
+  let previewStartLeft = 0, previewStartTop = 0, ghostLeft = 0, ghostTop = 0;
   const cleanup = () => {
     clearTimeout(holdTimer);
     card.style.opacity = '1';
@@ -409,24 +416,40 @@ function setupHerbTouchAndDrag(card, herb) {
   };
   const moveGhost = (x, y) => {
     if (!dragGhost) return;
-    const ghostRect = dragGhost.getBoundingClientRect();
-    // 指で隠れにくいよう、ゴーストを指先から左上へ大きく離す。
-    const margin = 8;
-    const preferredLeft = x - ghostRect.width - 24;
-    const preferredTop = y - ghostRect.height - 80;
-    const maxLeft = Math.max(margin, window.innerWidth - ghostRect.width - margin);
-    const maxTop = Math.max(margin, window.innerHeight - ghostRect.height - margin);
-    dragGhost.style.left = Math.min(Math.max(margin, preferredLeft), maxLeft) + 'px';
-    dragGhost.style.top = Math.min(Math.max(margin, preferredTop), maxTop) + 'px';
+    // 小さいテトリミノプレビューの左上を起点に、指の移動量だけゴーストを動かす。
+    ghostLeft = previewStartLeft + (x - startX);
+    ghostTop = previewStartTop + (y - startY);
+    dragGhost.style.left = ghostLeft + 'px';
+    dragGhost.style.top = ghostTop + 'px';
+  };
+  const getGhostTarget = () => {
+    if (!dragGhost) return null;
+    const gridRect = el.cauldronGrid.getBoundingClientRect();
+    const cell = el.cauldronGrid.querySelector('.grid-cell');
+    if (!cell) return null;
+    const cellSize = cell.getBoundingClientRect().width;
+    const col = Math.round((ghostLeft - gridRect.left) / cellSize);
+    const row = Math.round((ghostTop - gridRect.top) / cellSize);
+    if (row < 0 || col < 0 || row >= state.cauldronSize || col >= state.cauldronSize) return null;
+    return { row, col };
+  };
+  const updatePlacementPreview = () => {
+    const target = getGhostTarget();
+    if (target) highlightTargetCellsAt(target.row, target.col, herb);
+    else clearHighlights();
   };
   const beginDrag = (x, y) => {
     isDragging = true;
     selectedHerbId = herb.id;
     if (navigator.vibrate) navigator.vibrate(20);
     card.style.opacity = '0.35';
+    const preview = card.querySelector('.mino-preview');
+    const previewRect = preview ? preview.getBoundingClientRect() : card.getBoundingClientRect();
+    previewStartLeft = previewRect.left;
+    previewStartTop = previewRect.top;
     dragGhost = createHerbDragGhost(herb);
     moveGhost(x, y);
-    highlightTargetCells(x, y, herb);
+    updatePlacementPreview();
   };
   const handleMove = (x, y, ev) => {
     if (!isDragging) {
@@ -435,24 +458,21 @@ function setupHerbTouchAndDrag(card, herb) {
     }
     if (ev && ev.cancelable) ev.preventDefault();
     moveGhost(x, y);
-    highlightTargetCells(x, y, herb);
+    updatePlacementPreview();
   };
   const handleEnd = (x, y) => {
     const wasDragging = isDragging;
     const wasMoved = moved;
+    if (wasDragging) moveGhost(x, y);
+    const target = wasDragging ? getGhostTarget() : null;
     cleanup();
     if (wasDragging) {
-      const targetCell = getCellAtPoint(x, y);
-      if (targetCell) {
-        const row = parseInt(targetCell.dataset.row, 10);
-        const col = parseInt(targetCell.dataset.col, 10);
-        if (canPlace(herb, row, col)) {
-          state.inventory = state.inventory.filter(h => h.id !== herb.id);
-          state.placedHerbs.push({ herb, row, col });
-          selectedHerbId = null;
-          saveGame(); renderInventory(); renderCauldron();
-          return;
-        }
+      if (target && canPlace(herb, target.row, target.col)) {
+        state.inventory = state.inventory.filter(h => h.id !== herb.id);
+        state.placedHerbs.push({ herb, row: target.row, col: target.col });
+        selectedHerbId = null;
+        saveGame(); renderInventory(); renderCauldron();
+        return;
       }
       renderInventory();
     } else if (!wasMoved) {
@@ -489,11 +509,8 @@ function clearHighlights() {
     delete cell.dataset.previewAttr;
   });
 }
-function highlightTargetCells(x, y, herb) {
+function highlightTargetCellsAt(startRow, startCol, herb) {
   clearHighlights();
-  const cell = getCellAtPoint(x, y);
-  if (!cell) return;
-  const startRow = parseInt(cell.dataset.row, 10), startCol = parseInt(cell.dataset.col, 10);
   const valid = canPlace(herb, startRow, startCol);
   for (let r = 0; r < herb.shape.length; r++) {
     for (let c = 0; c < herb.shape[r].length; c++) {
