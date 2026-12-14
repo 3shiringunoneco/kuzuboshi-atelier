@@ -377,6 +377,20 @@ function updateCraftPreview() {
   });
 }
 let dragGhost = null;
+function createHerbDragGhost(herb) {
+  const ghost = document.createElement('div');
+  ghost.className = 'herb-drag-ghost';
+  ghost.style.gridTemplateColumns = 'repeat(' + herb.shape[0].length + ', 18px)';
+  ghost.style.gridTemplateRows = 'repeat(' + herb.shape.length + ', 18px)';
+  herb.shape.forEach(row => row.forEach(value => {
+    const cell = document.createElement('span');
+    cell.className = value === 1 ? 'herb-drag-ghost-cell filled' : 'herb-drag-ghost-cell';
+    if (value === 1) cell.dataset.attr = herb.attr;
+    ghost.appendChild(cell);
+  }));
+  document.body.appendChild(ghost);
+  return ghost;
+}
 function setupHerbTouchAndDrag(card, herb) {
   let startX = 0, startY = 0, isDragging = false, moved = false, holdTimer = null;
   const cleanup = () => {
@@ -389,22 +403,19 @@ function setupHerbTouchAndDrag(card, herb) {
     if (dragGhost) { dragGhost.remove(); dragGhost = null; }
     clearHighlights();
   };
+  const moveGhost = (x, y) => {
+    if (!dragGhost) return;
+    dragGhost.style.left = (x + 18) + 'px';
+    dragGhost.style.top = (y + 18) + 'px';
+  };
   const beginDrag = (x, y) => {
     isDragging = true;
     selectedHerbId = herb.id;
     if (navigator.vibrate) navigator.vibrate(20);
     card.style.opacity = '0.35';
-    dragGhost = card.cloneNode(true);
-    dragGhost.style.position = 'fixed';
-    dragGhost.style.pointerEvents = 'none';
-    dragGhost.style.zIndex = '9999';
-    dragGhost.style.opacity = '0.92';
-    dragGhost.style.width = card.offsetWidth + 'px';
-    dragGhost.style.transform = 'scale(1.15)';
-    document.body.appendChild(dragGhost);
-    dragGhost.style.left = (x - card.offsetWidth / 2) + 'px';
-    dragGhost.style.top = (y - 60) + 'px';
-    highlightTargetCells(x, y - 30, herb);
+    dragGhost = createHerbDragGhost(herb);
+    moveGhost(x, y);
+    highlightTargetCells(x, y, herb);
   };
   const handleMove = (x, y, ev) => {
     if (!isDragging) {
@@ -412,16 +423,15 @@ function setupHerbTouchAndDrag(card, herb) {
       return;
     }
     if (ev && ev.cancelable) ev.preventDefault();
-    dragGhost.style.left = (x - card.offsetWidth / 2) + 'px';
-    dragGhost.style.top = (y - 60) + 'px';
-    highlightTargetCells(x, y - 30, herb);
+    moveGhost(x, y);
+    highlightTargetCells(x, y, herb);
   };
   const handleEnd = (x, y) => {
     const wasDragging = isDragging;
     const wasMoved = moved;
     cleanup();
     if (wasDragging) {
-      const targetCell = getCellAtPoint(x, y - 30);
+      const targetCell = getCellAtPoint(x, y);
       if (targetCell) {
         const row = parseInt(targetCell.dataset.row, 10);
         const col = parseInt(targetCell.dataset.col, 10);
