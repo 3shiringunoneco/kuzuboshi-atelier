@@ -339,8 +339,16 @@ document.getElementById('btn-craft').addEventListener('click', () => {
   state.placedHerbs.length = 0;
   state.craftedToday = (state.craftedToday || 0) + 1;
   if (info.recipe.isElixir) { state.elixirCraftedToday = true; say('craftElixir'); }
-  else if (info.isFullPerfect) say('craftPerfect');
-  else say('craftGood');
+  else {
+    const craftDialogueByQuality = {
+      '試作品': 'craftPrototype',
+      '並品': 'craftStandard',
+      '良品': 'craftGood',
+      '高品質': 'craftHigh',
+      '極上': 'craftPerfect'
+    };
+    say(craftDialogueByQuality[info.qualityLabel] || 'craftGood');
+  }
   saveGame(); renderHeader(); renderCauldron(); renderShelf(); renderQuest();
 });
 document.getElementById('btn-upgrade-cauldron').addEventListener('click', () => {
@@ -372,7 +380,7 @@ document.getElementById('btn-distribute-flyers').addEventListener('click', () =>
   if (state.money < flyerCost) { say('warnMoney'); return; }
   state.money -= flyerCost;
   state.flyerBoostToday = true;
-  el.dialogueText.textContent = 'チラシを撒きました！ 売れ残りの商品が売れやすくなります。';
+  say('flyer');
   saveGame(); renderHeader(); renderShelf();
 });
 document.getElementById('btn-repay-extra').addEventListener('click', () => {
