@@ -1016,3 +1016,7 @@ button:active { transform: scale(0.96); }
 .herb-drag-ghost-cell.filled[data-attr="water"] { background: var(--attr-water, #A8C9D8); }
 .herb-drag-ghost-cell.filled[data-attr="wind"] { background: var(--attr-wind, #D7C99B); }
 .herb-drag-ghost-cell.filled[data-attr="light"] { background: var(--attr-light, #E6D9B8); }
+
+
+/* 特急依頼の追加報酬だけをネイビーで表示。 */
+.quest-urgent-bonus { color: #2B4C7E; white-space: nowrap; }
