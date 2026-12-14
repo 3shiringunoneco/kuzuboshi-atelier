@@ -141,14 +141,6 @@ function say(category) {
   startDialogueTyping(list[Math.floor(Math.random() * list.length)]);
 }
 
-const dialogueBox = document.getElementById('character-dialogue');
-if (dialogueBox) {
-  dialogueBox.addEventListener('click', () => {
-    // 文字送り中にタップすると、そのセリフを最後まで表示する。
-    if (dialogueIsTyping) finishDialogueTyping();
-  });
-}
-
 // 画像とDOMの準備後に表情アニメーションを開始する。
 window.addEventListener('load', () => {
   renderKuzuboshiPortrait();
