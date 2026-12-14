@@ -153,6 +153,11 @@ button:active { transform: scale(0.96); }
   display: flex; align-items: center; gap: 8px; background: transparent;
   border: 1.5px solid var(--accent-ultramarine); border-radius: 8px; padding: 5px 8px; min-height: 40px; margin-bottom: 8px;
 }
+.chara-portrait {
+  width: 72px; height: 72px; flex: 0 0 72px; display: flex; align-items: center; justify-content: center;
+  overflow: hidden;
+}
+.chara-portrait img { width: 100%; height: 100%; object-fit: contain; display: block; }
 .chara-icon {
   width: 26px; height: 26px; border-radius: 50%; background: linear-gradient(135deg, #3A6098 0%, #2B4C7E 100%);
   border: 1.5px solid var(--accent-beige); display: flex; align-items: center; justify-content: center;
