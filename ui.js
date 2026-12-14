@@ -523,3 +523,48 @@ function highlightTargetCellsAt(startRow, startCol, herb) {
     }
   }
 }
+
+
+/* BGM：最初のユーザー操作をきっかけに再生し、ループする。 */
+(() => {
+  const button = document.getElementById('btn-bgm-toggle');
+  if (!button) return;
+
+  const bgm = new Audio('atelierBGM_2.mp3');
+  bgm.loop = true;
+  bgm.volume = 0.25;
+  let enabled = true;
+  try {
+    enabled = localStorage.getItem('atelier-bgm-enabled') !== 'false';
+  } catch (_) {}
+
+  const renderButton = () => {
+    button.innerHTML = enabled
+      ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4V5Z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>'
+      : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4V5Z"/><path d="m16 9 5 6m0-6-5 6"/></svg>';
+    button.setAttribute('aria-label', enabled ? 'BGMをOFFにする' : 'BGMをONにする');
+    button.title = enabled ? 'BGMをOFFにする' : 'BGMをONにする';
+    button.setAttribute('aria-pressed', String(enabled));
+  };
+
+  const startBgm = () => {
+    if (!enabled || !bgm.paused) return;
+    const playPromise = bgm.play();
+    if (playPromise && typeof playPromise.catch === 'function') {
+      playPromise.catch(() => {});
+    }
+  };
+
+  button.addEventListener('click', () => {
+    enabled = !enabled;
+    try { localStorage.setItem('atelier-bgm-enabled', String(enabled)); } catch (_) {}
+    if (enabled) startBgm();
+    else bgm.pause();
+    renderButton();
+  });
+
+  // ブラウザの自動再生制限に対応し、最初のタップ／クリック後に再生する。
+  document.addEventListener('pointerdown', startBgm, { once: true });
+  document.addEventListener('keydown', startBgm, { once: true });
+  renderButton();
+})();
