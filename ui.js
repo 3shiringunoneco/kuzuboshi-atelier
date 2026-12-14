@@ -525,7 +525,7 @@ function highlightTargetCellsAt(startRow, startCol, herb) {
 }
 
 
-/* BGM：最初のユーザー操作をきっかけに再生し、ループする。 */
+/* BGM：初期状態はOFF。ボタンを押したときだけ再生する。 */
 (() => {
   const button = document.getElementById('btn-bgm-toggle');
   if (!button) return;
@@ -533,10 +533,7 @@ function highlightTargetCellsAt(startRow, startCol, herb) {
   const bgm = new Audio('atelierBGM_2.mp3');
   bgm.loop = true;
   bgm.volume = 0.25;
-  let enabled = true;
-  try {
-    enabled = localStorage.getItem('atelier-bgm-enabled') !== 'false';
-  } catch (_) {}
+  let enabled = false;
 
   const renderButton = () => {
     button.innerHTML = enabled
@@ -547,24 +544,22 @@ function highlightTargetCellsAt(startRow, startCol, herb) {
     button.setAttribute('aria-pressed', String(enabled));
   };
 
-  const startBgm = () => {
-    if (!enabled || !bgm.paused) return;
-    const playPromise = bgm.play();
-    if (playPromise && typeof playPromise.catch === 'function') {
-      playPromise.catch(() => {});
-    }
-  };
-
   button.addEventListener('click', () => {
     enabled = !enabled;
-    try { localStorage.setItem('atelier-bgm-enabled', String(enabled)); } catch (_) {}
-    if (enabled) startBgm();
-    else bgm.pause();
+    if (enabled) {
+      const playPromise = bgm.play();
+      if (playPromise && typeof playPromise.catch === 'function') {
+        playPromise.catch(() => {
+          enabled = false;
+          renderButton();
+        });
+      }
+    } else {
+      bgm.pause();
+      bgm.currentTime = 0;
+    }
     renderButton();
   });
 
-  // ブラウザの自動再生制限に対応し、最初のタップ／クリック後に再生する。
-  document.addEventListener('pointerdown', startBgm, { once: true });
-  document.addEventListener('keydown', startBgm, { once: true });
   renderButton();
 })();
