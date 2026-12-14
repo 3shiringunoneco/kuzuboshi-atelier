@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#2B4C7E">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>✦ くずぼしのアトリエ ✦</title>
-<link rel="stylesheet" href="style.css?v=30">
+<link rel="stylesheet" href="style.css?v=31">
 <script>
 (() => {
   const svgNs = 'http://' + 'www.w3.org/2000/svg';
@@ -43,7 +43,7 @@
     </div>
   </div>
   <header id="game-header" class="glass-panel">
-    <div class="status-group">
+    <div class="status-group"><button id="btn-bgm-toggle" class="btn-sub bgm-toggle" type="button" aria-label="BGMをONにする" aria-pressed="false" title="BGMをONにする"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4V5Z"/><path d="m16 9 5 6m0-6-5 6"/></svg></button>
       <div class="status-badge" id="day-display"><span class="star-deco">✦</span> <span id="day-count">1</span>日目</div>
       <div class="status-badge" id="ap-display">AP <span id="ap-current">3</span> / <span id="ap-max">3</span><span class="ap-dots" id="ap-dots">✦✦✦</span></div>
       <div class="status-badge" id="gold-display">所持金: <span id="current-gold">5,000</span> G</div>
@@ -53,7 +53,6 @@
       <div class="debt-bar-bg"><div class="debt-bar-fill" id="debt-progress-bar"></div></div>
     </div>
     <div style="display: flex; align-items: center; gap: 6px;">
-      <button id="btn-bgm-toggle" class="btn-sub bgm-toggle" type="button" aria-label="BGMをOFFにする" aria-pressed="true" title="BGMをOFFにする"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4V5Z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg></button>
       <button id="btn-end-day" class="btn-primary"><span class="star-deco">✦</span> 1日を終える <span class="star-deco">✦</span></button>
       <button id="btn-hard-reset" class="btn-sub" title="1日目からやり直す">最初から</button>
     </div>
@@ -182,7 +181,7 @@
   </div>
 
   <script src="data.js?v=9"></script>
-  <script src="ui.js?v=27"></script>
+  <script src="ui.js?v=28"></script>
   <script src="game.js?v=11"></script>
 </body>
 </html>
