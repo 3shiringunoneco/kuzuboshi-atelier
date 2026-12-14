@@ -25,32 +25,75 @@ const el = {
   resultModal: document.getElementById('result-modal')
 };
 let selectedHerbId = null;
-let kuzuboshiMoodTimer = null;
 let kuzuboshiIsBlinking = false;
 let kuzuboshiIsTalking = false;
+let kuzuboshiMouthOpen = false;
+let kuzuboshiBlinkFrame = 0;
+let dialogueTypingTimer = null;
+let dialogueFullText = '';
+let dialogueIsTyping = false;
 
 function renderKuzuboshiPortrait() {
   if (!el.kuzuboshiPortrait) return;
-  const file = kuzuboshiIsTalking
-    ? (kuzuboshiIsBlinking ? 'talk_blink' : 'talk')
-    : (kuzuboshiBlinkFrame === 2 ? 'blink01'
-      : kuzuboshiBlinkFrame === 1 ? 'blink02' : 'idle');
+
+  let file;
+  if (kuzuboshiIsTalking) {
+    if (kuzuboshiBlinkFrame === 2) file = 'talk_blink01';
+    else if (kuzuboshiBlinkFrame === 1) file = 'talk_blink02';
+    else file = kuzuboshiMouthOpen ? 'talk' : 'idle';
+  } else {
+    file = kuzuboshiBlinkFrame === 2 ? 'blink01'
+      : kuzuboshiBlinkFrame === 1 ? 'blink02' : 'idle';
+  }
+
   el.kuzuboshiPortrait.src = 'kuzuboshi/kuzuboshi_' + file + '.png';
 }
 
 function setKuzuboshiMood(talking = false) {
   kuzuboshiIsTalking = talking;
-  if (kuzuboshiMoodTimer) clearTimeout(kuzuboshiMoodTimer);
+  if (!talking) kuzuboshiMouthOpen = false;
   renderKuzuboshiPortrait();
-  if (talking) {
-    kuzuboshiMoodTimer = setTimeout(() => {
-      kuzuboshiIsTalking = false;
-      renderKuzuboshiPortrait();
-    }, 1800);
-  }
 }
 
-let kuzuboshiBlinkFrame = 0;
+function finishDialogueTyping() {
+  if (dialogueTypingTimer) clearTimeout(dialogueTypingTimer);
+  dialogueTypingTimer = null;
+  if (el.dialogueText) el.dialogueText.textContent = dialogueFullText;
+  dialogueIsTyping = false;
+  setKuzuboshiMood(false);
+}
+
+function startDialogueTyping(text) {
+  if (dialogueTypingTimer) clearTimeout(dialogueTypingTimer);
+
+  dialogueFullText = String(text);
+  dialogueIsTyping = true;
+  let index = 0;
+  el.dialogueText.textContent = '';
+  setKuzuboshiMood(true);
+
+  const punctuation = /^[、。，．！？!?…‥」』）)】]$/;
+  const typeNextCharacter = () => {
+    if (index >= dialogueFullText.length) {
+      finishDialogueTyping();
+      return;
+    }
+
+    const character = dialogueFullText.charAt(index);
+    el.dialogueText.textContent += character;
+    index += 1;
+
+    // 文字送りに合わせて口を開閉。句読点や空白では口を閉じて間を作る。
+    kuzuboshiMouthOpen = !/[、。，．！？!?…‥」』）)】「『（(\s]/.test(character)
+      && !kuzuboshiMouthOpen;
+    renderKuzuboshiPortrait();
+
+    const delay = punctuation.test(character) ? 230 : 42;
+    dialogueTypingTimer = setTimeout(typeNextCharacter, delay);
+  };
+
+  typeNextCharacter();
+}
 
 function scheduleKuzuboshiBlink() {
   setTimeout(() => {
@@ -78,8 +121,15 @@ function scheduleKuzuboshiBlink() {
 function say(category) {
   const list = DIALOGUES[category];
   if (!list || list.length === 0 || !el.dialogueText) return;
-  el.dialogueText.textContent = list[Math.floor(Math.random() * list.length)];
-  setKuzuboshiMood(true);
+  startDialogueTyping(list[Math.floor(Math.random() * list.length)]);
+}
+
+const dialogueBox = document.getElementById('character-dialogue');
+if (dialogueBox) {
+  dialogueBox.addEventListener('click', () => {
+    // 文字送り中にタップすると、そのセリフを最後まで表示する。
+    if (dialogueIsTyping) finishDialogueTyping();
+  });
 }
 
 renderKuzuboshiPortrait();
