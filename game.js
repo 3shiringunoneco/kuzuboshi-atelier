@@ -402,7 +402,12 @@ document.getElementById('btn-end-day').addEventListener('click', () => {
   else if (netChange >= 0) { netEl.textContent = '+ ' + netChange.toLocaleString() + ' G'; netEl.style.color = 'var(--accent-ultramarine)'; }
   else { netEl.textContent = netChange.toLocaleString() + ' G'; netEl.style.color = '#9E4747'; }
   const resultSkit = chooseResultSkit({event:extraEvent,totalSales,unsoldCount:unsold.length,elixirCraftedToday:state.elixirCraftedToday === true});
-  if (resultSkit && el.dialogueText) el.dialogueText.textContent = formatResultSkit(resultSkit);
+  const resultSkitBox = document.getElementById("result-skit-box");
+  const resultSkitText = document.getElementById("result-skit-text");
+  if (resultSkitBox && resultSkitText) {
+    resultSkitBox.style.display = resultSkit ? "block" : "none";
+    resultSkitText.textContent = resultSkit ? formatResultSkit(resultSkit) : "";
+  }
   state.questIncomeToday = 0;
   state.craftedToday = 0; state.questDeliveredToday = 0; state.elixirCraftedToday = false;
   saveGame(); renderHeader(); renderShelf(); el.resultModal.style.display = 'flex';

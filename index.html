@@ -127,12 +127,12 @@
 
   <div id="result-modal" role="dialog" aria-modal="true">
     <div class="modal-card">
-      <div class="modal-header"><span class="star-deco">✦</span> <span id="result-day">1</span>日目の営業リザルト <span class="star-deco">✦</span></div>
+      <div class="modal-header"><span class="star-deco">✦</span> <span id="result-day">1</span>日目　営業報告書 <span class="star-deco">✦</span></div>
       <div class="modal-body">
         <div class="result-list-box"><div class="result-list-title"><span class="star-deco">✦</span> 売れたポーション</div><ul class="result-list" id="sold-potion-list"></ul></div>
         <div class="result-list-box"><div class="result-list-title"><span class="star-deco">✦</span> 売れ残り（翌日へ持ち越し）</div><ul class="result-list" id="unsold-potion-list"></ul></div>
         <div class="summary-box">
-          <div class="summary-row"><span>本日の売上合計</span><span id="result-total-sales">0 G</span></div>
+          <div class="summary-row result-total-sales-row"><span>本日の売上合計</span><span id="result-total-sales">0 G</span></div>
           <div class="summary-row"><span>依頼報酬</span><span id="result-quest-income">+ 0 G</span></div>
           <div class="summary-row"><span>借金への自動返済額（売上の50%）</span><span id="result-debt-paid">- 0 G</span></div>
           <div class="summary-row"><span>本日の生活費</span><span id="result-living-cost" style="color: #9E4747;">- 3,000 G</span></div>
@@ -140,7 +140,7 @@
           <div class="summary-row highlight"><span>最終的な手元収支</span><span id="result-net-income">0 G</span></div>
         </div>
       </div>
-      <div class="modal-footer"><button id="btn-next-day" class="btn-primary"><span class="star-deco">✦</span> 次の日へ <span class="star-deco">✦</span></button></div>
+      <div class="modal-footer"><div id="result-skit-box" class="result-skit-box" style="display:none;"><div class="result-skit-title"><span class="star-deco">✦</span> 今日のひととき</div><div id="result-skit-text" class="result-skit-text"></div></div><button id="btn-next-day" class="btn-primary"><span class="star-deco">✦</span> 次の日へ <span class="star-deco">✦</span></button></div>
     </div>
   </div>
 
