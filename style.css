@@ -294,6 +294,7 @@ button:active { transform: scale(0.96); }
 #quest-panel .quest-card, #quest-panel .quest-empty { min-height: 0; }
 .quest-card { position: relative; min-width: 0; padding: 8px 9px; display: flex; flex-direction: column; gap: 6px; border: 1px solid #D9CDBA; border-radius: 7px; background: #F7F1E6; box-shadow: inset 0 0 0 2px #F1E8D9; }
 .quest-card::before { content: ""; position: absolute; left: 0; top: 8px; bottom: 8px; width: 3px; border-radius: 0 2px 2px 0; background: #BDA985; }
+.quest-card.is-urgent::before { background: #2B4C7E; }
 .quest-card.is-delivered { opacity: .72; }
 .quest-header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 3px 5px; padding-bottom: 5px; border-bottom: 1px solid #DED2C0; color: #725F43; font-size: 10px; }
 .quest-header > span:first-child { color: #8B7B63; }
