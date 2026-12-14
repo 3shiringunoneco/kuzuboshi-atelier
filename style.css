@@ -844,6 +844,18 @@ button:active { transform: scale(0.96); }
   .orientation-guide { display: none; }
 }
 @media (max-width: 900px) and (orientation: landscape) {
+  /* 文字送り中に会話欄の高さが変わり、素材一覧のスクロール領域が再計算されるのを防ぐ。 */
+  .dialogue-box {
+    height: 58px;
+    min-height: 58px;
+    flex: 0 0 58px;
+    overflow: hidden;
+  }
+  .dialogue-text {
+    height: 27px;
+    max-height: 27px;
+    overflow-y: auto;
+  }
   body { height: 100dvh; min-height: 0; }
   #game-header {
     min-height: 36px;
