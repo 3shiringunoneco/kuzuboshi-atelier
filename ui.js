@@ -26,38 +26,71 @@ const el = {
 };
 let selectedHerbId = null;
 let kuzuboshiMoodTimer = null;
+let kuzuboshiBlinkTimer = null;
+let kuzuboshiBlinkFrame = 0;
 let kuzuboshiIsBlinking = false;
 let kuzuboshiIsTalking = false;
+let kuzuboshiIsSmiling = false;
+let kuzuboshiTalkFrame = false;
+let kuzuboshiTalkTimer = null;
 
 function renderKuzuboshiPortrait() {
   if (!el.kuzuboshiPortrait) return;
-  const file = kuzuboshiIsTalking
-    ? (kuzuboshiIsBlinking ? 'talk_blink' : 'talk')
-    : (kuzuboshiBlinkFrame === 2 ? 'blink01'
-      : kuzuboshiBlinkFrame === 1 ? 'blink02' : 'idle');
+  let file;
+  if (kuzuboshiIsTalking) {
+    if (kuzuboshiIsBlinking) {
+      file = kuzuboshiBlinkFrame === 2 ? 'talk_blink01' : 'talk_blink02';
+    } else {
+      file = kuzuboshiTalkFrame ? 'talk' : 'idle';
+    }
+  } else {
+    file = kuzuboshiBlinkFrame === 2 ? 'blink01'
+      : kuzuboshiBlinkFrame === 1 ? 'blink02' : 'idle';
+  }
   el.kuzuboshiPortrait.src = 'kuzuboshi/kuzuboshi_' + file + '.png';
 }
 
-function setKuzuboshiMood(talking = false) {
+function stopKuzuboshiTalkAnimation() {
+  if (kuzuboshiTalkTimer) clearInterval(kuzuboshiTalkTimer);
+  kuzuboshiTalkTimer = null;
+  kuzuboshiTalkFrame = false;
+}
+
+function setKuzuboshiMood(talking = false, smiling = false) {
   kuzuboshiIsTalking = talking;
+  kuzuboshiIsSmiling = smiling;
   if (kuzuboshiMoodTimer) clearTimeout(kuzuboshiMoodTimer);
-  renderKuzuboshiPortrait();
+  stopKuzuboshiTalkAnimation();
+
   if (talking) {
+    kuzuboshiTalkFrame = true;
+    renderKuzuboshiPortrait();
+    // talk（口を開く）とidle（口を閉じる）を交互にして発話を表現。
+    kuzuboshiTalkTimer = setInterval(() => {
+      if (!kuzuboshiIsBlinking) {
+        kuzuboshiTalkFrame = !kuzuboshiTalkFrame;
+        renderKuzuboshiPortrait();
+      }
+    }, 180);
     kuzuboshiMoodTimer = setTimeout(() => {
       kuzuboshiIsTalking = false;
+      kuzuboshiIsSmiling = false;
+      stopKuzuboshiTalkAnimation();
       renderKuzuboshiPortrait();
     }, 1800);
+  } else {
+    renderKuzuboshiPortrait();
   }
 }
 
-let kuzuboshiBlinkFrame = 0;
-
 function scheduleKuzuboshiBlink() {
-  setTimeout(() => {
-    // 目を「通常 → 半開き → 閉じる → 半開き → 通常」の順に動かす。
+  if (kuzuboshiBlinkTimer) clearTimeout(kuzuboshiBlinkTimer);
+  kuzuboshiBlinkTimer = setTimeout(() => {
     kuzuboshiBlinkFrame = 1;
     kuzuboshiIsBlinking = true;
     renderKuzuboshiPortrait();
+
+    const halfOpenDuration = kuzuboshiIsSmiling ? 200 : 70;
     setTimeout(() => {
       kuzuboshiBlinkFrame = 2;
       renderKuzuboshiPortrait();
@@ -69,9 +102,9 @@ function scheduleKuzuboshiBlink() {
           kuzuboshiIsBlinking = false;
           renderKuzuboshiPortrait();
           scheduleKuzuboshiBlink();
-        }, 70);
+        }, halfOpenDuration);
       }, 70);
-    }, 70);
+    }, halfOpenDuration);
   }, 2600 + Math.random() * 2600);
 }
 
