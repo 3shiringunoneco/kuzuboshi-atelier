@@ -68,10 +68,10 @@ const DIALOGUES = {
   questComplete: ['依頼達成ですっ！　依頼主さんもとっても喜んでましたよ！']
 };
 let state = {
-  day: 1, ap: 3, maxAp: 3, apUpgradeCost: 8000,
+  day: 1, ap: 3, maxAp: 3, apUpgradeCost: 12000,
   money: 5000, debt: 500000, hasSeenEnding: false,
-  cauldronSize: 3, cauldronUpgradeCost: 15000,
-  shelfCapacity: 4, shelfUpgradeCost: 10000,
+  cauldronSize: 3, cauldronUpgradeCost: 20000,
+  shelfCapacity: 4, shelfUpgradeCost: 8000,
   attrBag: new Array(), inventory: new Array(), placedHerbs: new Array(), shelf: new Array(),
   currentQuest: null
 };
