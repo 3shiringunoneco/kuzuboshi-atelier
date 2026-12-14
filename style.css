@@ -156,11 +156,13 @@ button:active { transform: scale(0.96); }
 .chara-portrait {
   position: relative; width: 72px; height: 72px; flex: 0 0 72px;
   display: flex; align-items: center; justify-content: center;
-  overflow: visible; border: 0; border-radius: 0; background: transparent;
+  overflow: hidden; border: 1.5px solid var(--accent-beige-dark);
+  border-radius: 50%; background: #F4ECE1;
 }
 .chara-portrait img {
   display: block; width: 100%; height: 100%;
-  object-fit: contain; object-position: center; border: 0; border-radius: 0;
+  object-fit: cover; object-position: center 28%;
+  border: 0; border-radius: 50%;
 }
 .portrait-frame-star { display: none; }
 .chara-icon {
