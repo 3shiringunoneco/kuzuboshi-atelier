@@ -1020,3 +1020,9 @@ button:active { transform: scale(0.96); }
 
 /* 特急依頼の追加報酬だけをネイビーで表示。 */
 .quest-urgent-bonus { color: #2B4C7E; white-space: nowrap; }
+
+
+/* 会話量にかかわらず、名前と破線の行を会話欄の上端に固定する。 */
+.dialogue-content {
+  align-self: flex-start;
+}
