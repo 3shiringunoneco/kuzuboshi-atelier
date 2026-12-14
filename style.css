@@ -1026,3 +1026,23 @@ button:active { transform: scale(0.96); }
 .dialogue-content {
   align-self: flex-start;
 }
+
+
+/* BGM toggle */
+.bgm-toggle {
+  width: 34px;
+  height: 32px;
+  min-width: 34px;
+  padding: 5px;
+  color: var(--accent-ultramarine);
+}
+.bgm-toggle svg {
+  width: 19px;
+  height: 19px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.bgm-toggle[aria-pressed="false"] { color: var(--text-sub); opacity: 0.78; }
