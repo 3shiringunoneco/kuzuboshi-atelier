@@ -336,15 +336,15 @@ function renderQuest() {
   if (!box) return;
   const quests = Array.isArray(state.quests) ? state.quests : [];
   const cards = quests.map(q => {
-    const matches = state.shelf.filter(p => p.name.trim() === q.targetName.trim() && getQuestQualityRank(p.qualityLabel) >= q.qualityRank);
+    const matches = state.shelf.filter(p => p.name.trim() === q.targetName.trim() && getQuestQualityRank(p.qualityLabel) >= 2);
     const bestPotion = matches.sort((a, b) => getQuestQualityRank(b.qualityLabel) - getQuestQualityRank(a.qualityLabel))[0];
     const delivered = q.status === 'delivered';
-    const reward = delivered ? q.deliveredReward : bestPotion ? getQuestReward(q, bestPotion.qualityLabel) : q.reward;
+    const reward = delivered ? q.deliveredReward : q.reward;
     const status = delivered ? '納品済み' : bestPotion ? '納品可能！' : '調合待ち';
     const action = delivered ? '<span class="quest-delivered">✦ 納品済み</span>' : bestPotion
       ? '<button class="btn-primary quest-deliver" data-quest-id="' + q.id + '">✦ 納品する</button>'
       : '<button class="btn-sub quest-skip" data-quest-id="' + q.id + '">見送る</button>';
-    return '<article class="quest-card' + (delivered ? ' is-delivered' : '') + '">'
+    return '<article class="quest-card' + (delivered ? ' is-delivered' : '') + (q.deadlineDays <= 2 ? ' is-urgent' : '') + '">'
       + '<div class="quest-header"><span>依頼主</span><strong>' + q.client + '</strong><span class="quest-status">' + status + '</span></div>'
       + '<div class="quest-fields"><div class="quest-item-row"><span>依頼品</span><strong class="quest-item-name">「' + q.targetName + '」</strong><span class="quest-deadline">✦期限あと ' + Math.max(0, q.expiresDay - state.day + 1) + '日</span></div></div>'
       + '<div class="quest-footer"><span class="quest-reward">報酬 ' + reward.toLocaleString() + ' G</span>' + action + '</div></article>';
