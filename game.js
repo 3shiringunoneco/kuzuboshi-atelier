@@ -299,6 +299,21 @@ function evaluateCauldron() {
       qualityLabel = '試作品（小盛）'; priceMult = 0.55; sellRate = 0.45;
     }
   }
+  // 釜のサイズに応じて、作成できる品質の上限を適用する
+  const qualityRank = qualityLabel.includes('極上') ? 5
+    : qualityLabel.includes('最高品質') ? 4
+    : qualityLabel === '良品' ? 3
+    : qualityLabel === '並品' ? 2
+    : qualityLabel.startsWith('試作品') ? 1 : 0;
+  const maxQualityRank = state.cauldronSize === 3 ? 3 : state.cauldronSize === 4 ? 4 : 5;
+  if (qualityRank > maxQualityRank) {
+    if (maxQualityRank === 3) {
+      qualityLabel = '良品'; priceMult = 1.0; sellRate = 0.70; qualityClass = '';
+    } else if (maxQualityRank === 4) {
+      qualityLabel = '✦最高品質✦'; priceMult = 1.25; sellRate = 0.85; qualityClass = 'quality-high';
+    }
+  }
+
   const finalPrice = recipe ? Math.round((recipe.basePrice * priceMult) / 10) * 10 : 0;
   return { pieces, filledCells, totalCells, isFullPerfect, sortedAttrs, recipe, qualityLabel, sellRate, qualityClass, finalPrice };
 }
