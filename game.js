@@ -435,10 +435,10 @@ function getQuestQualityRank(label) {
   const found = QUEST_QUALITIES.find(q => q.label === normalized);
   return found ? found.rank : 0;
 }
-function getQuestReward(quest, potionQualityLabel) {
+function getQuestReward(quest) {
   const deadlineBonus = quest.deadlineDays <= 2 ? 0.20 : quest.deadlineDays <= 4 ? 0.10 : 0;
-  const qualityBonus = Math.min(0.20, Math.max(0, getQuestQualityRank(potionQualityLabel) - quest.qualityRank) * 0.05);
-  return Math.round((quest.basePrice * 1.10 * (1 + deadlineBonus + qualityBonus)) / 10) * 10;
+  const perfectShelfPrice = quest.basePrice * 1.80;
+  return Math.round((perfectShelfPrice * 1.20 * (1 + deadlineBonus)) / 10) * 10;
 }
 function generateNewQuest() {
   if (!state.quests) state.quests = [];
@@ -447,33 +447,29 @@ function generateNewQuest() {
   const recipe = RECIPES[keys[Math.floor(Math.random() * keys.length)]];
   const client = QUEST_CLIENTS[Math.floor(Math.random() * QUEST_CLIENTS.length)];
   const deadlineDays = [1, 2, 3, 4, 5, 5, 6, 7][Math.floor(Math.random() * 8)];
-  const quality = QUEST_QUALITIES[Math.floor(Math.random() * QUEST_QUALITIES.length)];
   const quest = {
     id: 'quest-' + Date.now() + '-' + Math.floor(Math.random() * 100000),
     client, targetName: recipe.name, basePrice: recipe.basePrice,
-    qualityLabel: quality.label, qualityRank: quality.rank,
+    qualityLabel: '良品', qualityRank: 2,
     deadlineDays, expiresDay: state.day + deadlineDays - 1,
     status: 'active', reward: 0
   };
-  // 依頼の初期報酬は要求品質ちょうどで算出し、納品時に上位品質ボーナスを加算する。
-  quest.reward = getQuestReward(quest, quality.label);
+  // 報酬は依頼書の発行時に確定。極上品質の棚売り価格を基準にする。
+  quest.reward = getQuestReward(quest);
   state.quests.push(quest);
   return quest;
 }
 function completeQuest(questId) {
   const quest = (state.quests || []).find(q => q.id === questId && q.status === 'active');
   if (!quest) return;
-  let bestIdx = -1, bestReward = -1;
-  state.shelf.forEach((p, i) => {
-    if (p.name.trim() !== quest.targetName.trim() || getQuestQualityRank(p.qualityLabel) < quest.qualityRank) return;
-    const reward = getQuestReward(quest, p.qualityLabel);
-    if (reward > bestReward) { bestReward = reward; bestIdx = i; }
-  });
+  const bestIdx = state.shelf.findIndex(p =>
+    p.name.trim() === quest.targetName.trim() && getQuestQualityRank(p.qualityLabel) >= 2
+  );
   if (bestIdx === -1) return;
   state.shelf.splice(bestIdx, 1);
   quest.status = 'delivered';
-  quest.deliveredReward = bestReward;
-  state.questIncomeToday = (state.questIncomeToday || 0) + bestReward;
+  quest.deliveredReward = quest.reward;
+  state.questIncomeToday = (state.questIncomeToday || 0) + quest.reward;
   state.questDeliveredToday = (state.questDeliveredToday || 0) + 1;
   say('questComplete');
   saveGame(); renderHeader(); renderShelf(); renderQuest();
@@ -513,6 +509,15 @@ function initGame() {
       if (!Number.isFinite(state.nextQuestDay)) state.nextQuestDay = state.day + 1;
       if (!Number.isFinite(state.questIncomeToday)) state.questIncomeToday = 0;
       ensureExtraSystems();
+      // 進行中の旧依頼も、新しい納品条件と発行時固定報酬へ移行する。
+      state.quests.forEach(quest => {
+        if (quest.status !== 'active') return;
+        const recipe = Object.values(RECIPES).find(r => r.name === quest.targetName);
+        if (recipe) quest.basePrice = recipe.basePrice;
+        quest.qualityLabel = '良品';
+        quest.qualityRank = 2;
+        quest.reward = getQuestReward(quest);
+      });
       if (state.quests.length === 0) generateNewQuest();
       herbIdCounter = 1000;
       potionIdCounter = 1000;
