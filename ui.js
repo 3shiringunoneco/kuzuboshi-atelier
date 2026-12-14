@@ -196,15 +196,6 @@ function renderShelf() {
 
       const priceDiv = document.createElement('div');
       priceDiv.className = 'potion-price';
-      const oldPrice = document.createElement('span');
-      oldPrice.className = 'potion-original-price';
-      if (potion.isUnsold && potion.originalPrice && potion.originalPrice > potion.price) {
-        oldPrice.textContent = potion.originalPrice.toLocaleString() + ' G';
-      } else {
-        oldPrice.classList.add('is-hidden');
-        oldPrice.textContent = '\u00a0';
-      }
-      priceDiv.appendChild(oldPrice);
       const currentPrice = document.createElement('span');
       currentPrice.className = 'potion-current-price';
       currentPrice.textContent = potion.price.toLocaleString() + ' G';

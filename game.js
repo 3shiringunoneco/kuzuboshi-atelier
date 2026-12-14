@@ -182,7 +182,7 @@ function drawAttrFromBag(allowLight = true) {
     return basics[Math.floor(Math.random() * basics.length)];
   }
   if (!state.attrBag || state.attrBag.length === 0) {
-    const freshBag = ['fire', 'fire', 'water', 'water', 'wind', 'wind', 'light'];
+    const freshBag = ['fire', 'fire', 'fire', 'water', 'water', 'water', 'wind', 'wind', 'wind', 'light'];
     for (let i = freshBag.length - 1; i > 0; i--) {
       const j = Math.floor(Math.random() * (i + 1));
       [freshBag[i], freshBag[j]] = [freshBag[j], freshBag[i]];
@@ -196,7 +196,7 @@ function generateRandomShape(maxBlocks, forceSmall = false) {
   const upperBlocks = forceSmall ? 2 : maxBlocks;
   const blockCount = Math.floor(Math.random() * (upperBlocks - minBlocks + 1)) + minBlocks;
   const cells = [{ r: 0, c: 0 }];
-  const dirs = [{ dr: -1, dc: 0 }, { dr: 1, dc: 0 }, { dr: 0, dc: -1 }, { dr: 0, dc: 1 }];
+  const dirs = [{ dr: -1, dc: 0 }, { dr: 1, dc: 0 }, { dr: 0, dc: -1 }, { dr: 0, dc: 1 }, { dr: -1, dc: -1 }, { dr: -1, dc: 1 }, { dr: 1, dc: -1 }, { dr: 1, dc: 1 }];
   let guard = 0;
   while (cells.length < blockCount && guard < 100) {
     guard++;
@@ -371,7 +371,7 @@ document.getElementById('btn-end-day').addEventListener('click', () => {
   let totalSales = 0;
   state.shelf.forEach(potion => {
     if (Math.random() < potion.sellRate) { sold.push(potion); totalSales += potion.price; }
-    else { if (!potion.originalPrice) potion.originalPrice = potion.price; potion.isUnsold = true; potion.price = Math.max(100, Math.round((potion.price * 0.8) / 10) * 10); unsold.push(potion); }
+    else { potion.isUnsold = true; unsold.push(potion); }
   });
   const questIncome = (state.questIncomeToday || 0);
   const grossIncome = totalSales + questIncome;
@@ -388,7 +388,7 @@ document.getElementById('btn-end-day').addEventListener('click', () => {
   if (sold.length) sold.forEach(p => { const li = document.createElement('li'); li.textContent = p.name + ' ： ' + p.price.toLocaleString() + ' G'; soldListEl.appendChild(li); });
   else { const li = document.createElement('li'); li.style.color = 'var(--text-sub)'; li.textContent = '売れたものはありませんでした（0 G）'; soldListEl.appendChild(li); }
   unsoldListEl.innerHTML = '';
-  if (unsold.length) unsold.forEach(p => { const li = document.createElement('li'); li.textContent = p.name + ' ： ' + p.price.toLocaleString() + ' G（値下）'; unsoldListEl.appendChild(li); });
+  if (unsold.length) unsold.forEach(p => { const li = document.createElement('li'); li.textContent = p.name + ' ： ' + p.price.toLocaleString() + ' G'; unsoldListEl.appendChild(li); });
   else { const li = document.createElement('li'); li.style.color = 'var(--text-sub)'; li.textContent = 'すべて完売しました！'; unsoldListEl.appendChild(li); }
   document.getElementById('result-total-sales').textContent = totalSales.toLocaleString() + ' G';
   const questIncomeEl = document.getElementById('result-quest-income');
@@ -504,6 +504,11 @@ function initGame() {
     try {
       state = JSON.parse(saved);
       if (!state.attrBag) state.attrBag = new Array();
+      if (!state.balanceUpdateV1) {
+        if (Array.isArray(state.shelf)) state.shelf.forEach(potion => { if (potion.originalPrice && potion.originalPrice > potion.price) potion.price = potion.originalPrice; delete potion.originalPrice; });
+        state.attrBag = [];
+        state.balanceUpdateV1 = true;
+      }
       if (!Array.isArray(state.quests)) {
         state.quests = state.currentQuest ? [{ ...state.currentQuest, id: 'legacy-' + state.day, basePrice: (Object.values(RECIPES).find(r => r.name === state.currentQuest.targetName) || {}).basePrice || 1000, qualityLabel: '試作品（小盛）', qualityRank: 0, deadlineDays: 5, expiresDay: state.day + 4, status: 'active' }] : [];
         delete state.currentQuest;
