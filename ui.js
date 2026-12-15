@@ -480,6 +480,7 @@ function setupHerbTouchAndDrag(card, herb) {
       if (target && canPlace(herb, target.row, target.col)) {
         state.inventory = state.inventory.filter(h => h.id !== herb.id);
         state.placedHerbs.push({ herb, row: target.row, col: target.col });
+        if (typeof playSE === "function") playSE("renkinon");
         selectedHerbId = null;
         saveGame(); renderInventory(); renderCauldron();
         return;
