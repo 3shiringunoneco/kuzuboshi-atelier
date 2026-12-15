@@ -7,30 +7,11 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>✦ くずぼしのアトリエ ✦</title>
 <link rel="stylesheet" href="style.css?v=37">
-<script>
-(() => {
-  const svgNs = 'http://' + 'www.w3.org/2000/svg';
-  const iconSvg = '<svg xmlns="' + svgNs + '" viewBox="0 0 512 512"><rect width="512" height="512" rx="110" fill="#2B4C7E"/><circle cx="256" cy="256" r="190" fill="none" stroke="#E6D5B8" stroke-width="14"/><text x="256" y="315" font-size="200" text-anchor="middle" fill="#FAFAFA" font-family="sans-serif">✦</text></svg>';
-  const iconUrl = 'data:image/svg+xml;base64,' + btoa(unescape(encodeURIComponent(iconSvg)));
-  const manifest = {
-    name: 'くずぼしのアトリエ',
-    short_name: 'くずぼし',
-    start_url: location.href,
-    display: 'standalone',
-    background_color: '#F4ECE1',
-    theme_color: '#2B4C7E',
-    icons: [
-      { src: iconUrl, sizes: '192x192', type: 'image/svg+xml' },
-      { src: iconUrl, sizes: '512x512', type: 'image/svg+xml' }
-    ]
-  };
-  const blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
-  const link = document.createElement('link');
-  link.rel = 'manifest';
-  link.href = URL.createObjectURL(blob);
-  document.head.appendChild(link);
-})();
-</script>
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
+<link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="くずぼし">
+<meta name="mobile-web-app-capable" content="yes">
 </head>
 <body>
   <div id="orientation-guide" class="orientation-guide" role="status" aria-live="polite">
@@ -186,5 +167,7 @@
   <script src="data.js?v=12"></script>
   <script src="ui.js?v=40"></script>
   <script src="game.js?v=21"></script>
+  <button id="pwa-install-button" class="pwa-install-button" type="button" hidden>アプリをインストール</button>
+  <script src="pwa.js?v=1"></script>
 </body>
 </html>
