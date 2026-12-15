@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#2B4C7E">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>✦ くずぼしのアトリエ ✦</title>
-<link rel="stylesheet" href="style.css?v=33">
+<link rel="stylesheet" href="style.css?v=34">
 <script>
 (() => {
   const svgNs = 'http://' + 'www.w3.org/2000/svg';
@@ -76,7 +76,7 @@
       </div>
       <div class="section-title"><span><span class="star-deco">✦</span> 採取・手持ち薬草</span><span id="inventory-count" style="font-size:11px; color:var(--text-sub);">4個</span></div>
       <div class="gather-section">
-        <button id="btn-gather" class="btn-primary"><span class="star-deco">✦</span> 採取する（AP -1） <span class="star-deco">✦</span></button>
+        <button id="btn-gather" class="btn-primary"><span class="star-deco">✦</span> 採取する（AP −1） <span class="star-deco">✦</span></button>
       </div>
       <div id="inventory-list"></div>
     </section>
@@ -127,7 +127,7 @@
           <div class="upgrade-actions">
             <button id="btn-upgrade-cauldron" class="btn-sub"><span><span class="star-deco">✦</span> 釜を拡張 <span class="star-deco">✦</span></span><span class="upgrade-cost" id="cauldron-upgrade-cost">20,000 G</span></button>
             <button id="btn-upgrade-shelf" class="btn-sub"><span><span class="star-deco">✦</span> 棚を拡張 <span class="star-deco">✦</span></span><span class="upgrade-cost" id="shelf-upgrade-cost">8,000 G</span></button>
-            <button id="btn-upgrade-ap" class="btn-sub"><span><span class="star-deco">✦</span> 最大AP+1 <span class="star-deco">✦</span></span><span class="upgrade-cost" id="ap-upgrade-cost">12,000 G</span></button>
+            <button id="btn-upgrade-ap" class="btn-sub"><span><span class="star-deco">✦</span> 最大AP ＋1 <span class="star-deco">✦</span></span><span class="upgrade-cost" id="ap-upgrade-cost">12,000 G</span></button>
             <button id="btn-repay-extra" class="btn-sub"><span><span class="star-deco">✦</span> 繰り上げ返済 <span class="star-deco">✦</span></span><span class="upgrade-cost" id="repay-extra-cost">10,000 G</span></button>
             <button id="btn-distribute-flyers" class="btn-sub"><span><span class="star-deco">✦</span> チラシを撒く <span class="star-deco">✦</span></span><span class="upgrade-cost" id="flyer-cost">1,000 G</span></button>
           </div>
@@ -145,9 +145,9 @@
         <div class="summary-box">
           <div class="summary-scroll">
           <div class="summary-row result-total-sales-row"><span>本日の売上合計</span><span id="result-total-sales">0 G</span></div>
-          <div class="summary-row"><span>依頼報酬</span><span id="result-quest-income">+ 0 G</span></div>
-          <div class="summary-row"><span>借金への自動返済額（売上の50%）</span><span id="result-debt-paid">- 0 G</span></div>
-          <div class="summary-row"><span>本日の生活費</span><span id="result-living-cost" style="color: #9E4747;">- 3,000 G</span></div>
+          <div class="summary-row"><span>依頼報酬</span><span id="result-quest-income">＋ 0 G</span></div>
+          <div class="summary-row"><span>借金への自動返済額（売上の50%）</span><span id="result-debt-paid">− 0 G</span></div>
+          <div class="summary-row"><span>本日の生活費</span><span id="result-living-cost" style="color: #9E4747;">− 3,000 G</span></div>
           <div class="summary-row" id="result-extra-row" style="display:none;"><span>臨時イベント</span><span id="result-extra-event">なし</span></div>
           <div class="summary-row highlight"><span>最終的な手元収支</span><span id="result-net-income">0 G</span></div>
           </div>
@@ -184,7 +184,7 @@
   </div>
 
   <script src="data.js?v=10"></script>
-  <script src="ui.js?v=33"></script>
-  <script src="game.js?v=17"></script>
+  <script src="ui.js?v=34"></script>
+  <script src="game.js?v=18"></script>
 </body>
 </html>
