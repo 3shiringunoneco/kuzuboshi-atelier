@@ -1,9 +1,20 @@
 {
   "name": "くずぼしのアトリエ",
   "short_name": "くずぼし",
+  "id": "./",
   "start_url": "./index.html",
-  "display": "fullscreen",
+  "scope": "./",
+  "display": "standalone",
   "orientation": "landscape",
-  "background_color": "#000000",
-  "theme_color": "#000000"
+  "background_color": "#F4ECE1",
+  "theme_color": "#2B4C7E",
+  "description": "くずぼしと一緒に楽しむ錬金術アトリエゲーム。",
+  "icons": [
+    {
+      "src": "./icons/icon-512.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
 }

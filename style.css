@@ -1071,3 +1071,24 @@ button:active { transform: scale(0.96); }
 
 /* 効果音ボタンもBGMボタンと同じスピーカーアイコンのサイズ・配色に揃える。 */
 #btn-se-toggle { width:34px; height:32px; min-width:34px; padding:5px; }
+
+
+/* PWAインストールボタン */
+.pwa-install-button {
+  position: fixed;
+  right: max(14px, env(safe-area-inset-right));
+  bottom: max(14px, env(safe-area-inset-bottom));
+  z-index: 5000;
+  border: 1px solid rgba(255,255,255,.72);
+  border-radius: 999px;
+  padding: 10px 16px;
+  color: #fff;
+  background: #2B4C7E;
+  box-shadow: 0 3px 12px rgba(25,45,80,.24);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.pwa-install-button[hidden] { display: none; }
+.pwa-install-button:focus-visible { outline: 3px solid #E6D5B8; outline-offset: 3px; }
