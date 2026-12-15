@@ -1065,3 +1065,7 @@ button:active { transform: scale(0.96); }
   #current-gold { width: 7ch; }
   .status-group > .bgm-toggle { margin-right: 5px; }
 }
+
+
+/* 効果音ボタンもBGMボタンと同じスピーカーアイコンのサイズ・配色に揃える。 */
+#btn-se-toggle { width:34px; height:32px; min-width:34px; padding:5px; }
