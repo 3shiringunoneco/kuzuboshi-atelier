@@ -90,16 +90,46 @@ function finishDialogueTyping() {
   if (el.dialogueText) el.dialogueText.textContent = dialogueFullText;
   dialogueIsTyping = false;
   setKuzuboshiMood(false);
+  clearKuzuboshiExpressionTimers();
+  kuzuboshiExpression = 'auto';
+  renderKuzuboshiPortrait();
 }
 
 const KUZUBOSHI_LINE_EXPRESSIONS = [
+  // 喜び・達成
+  { match: 'ぐるこーん！ ぐるこーん！ できました！', expression: 'wide' },
+  { match: 'できたーっ！', expression: 'wide' },
+  { match: 'でっきたー！', expression: 'wide' },
+  { match: '大成功！', expression: 'wide' },
+  { match: 'やったー！', expression: 'wide' },
+  { match: '依頼達成ですっ！', expression: 'wide' },
+  { match: 'しっかりお役に立てましたね！', expression: 'wide' },
   { match: 'このくらいで十分ですね。', expression: 'soft' },
   { match: 'ふぅ、ばっちり完成です！', expression: 'soft' },
+  { match: 'いい感じです！', expression: 'soft' },
+  { match: 'きれいにまとまりました！', expression: 'soft' },
+  { match: 'とっても上手にできました！', expression: 'soft' },
   { match: 'ちょっと甘い回復薬です。', expression: 'talk' },
+
+  // 焦り・困り・失敗
   { match: 'くずぼしの秘薬', expression: 'sweat' },
+  { match: 'くずのはちゃんに見られたら怒られそー', expression: 'sweat' },
+  { match: '調子に乗って、いろいろな薬草を入れすぎちゃいました', expression: 'sweat' },
+  { match: 'うーん……。相反する薬草', expression: 'sweat' },
+  { match: 'うーん、ちょっと控えめな出来ですね。', expression: 'sweat' },
+  { match: 'はぁ……さすがにちょっと、くたくたです。', expression: 'sweat' },
+  { match: 'おさいふからっぽ……。', expression: 'sweat' },
+  { match: 'お金が足りません……。', expression: 'sweat' },
   { match: '効果はわかりません。', expression: 'idle' },
-  { match: 'ししょーが休肝日に飲んでいる', expression: 'idle' },
-  { match: 'おさいふからっぽ……。', expression: 'sweat' }
+  { match: '効果の保証はないです。', expression: 'idle' },
+  { match: '回復薬なのか、バフやデバフ', expression: 'idle' },
+
+  // 寝起き：最初だけ「お」の口、その後は自動口パク
+  { match: 'んぅ……あ、もう朝ですか？', expression: 'wake' },
+  { match: 'ふぁぁ……おはようございます……。', expression: 'soft' },
+
+  // 既存の指定
+  { match: 'ししょーが休肝日に飲んでいる', expression: 'idle' }
 ];
 
 function clearKuzuboshiExpressionTimers() {
@@ -111,6 +141,15 @@ function setKuzuboshiLineExpression(text) {
   clearKuzuboshiExpressionTimers();
   const matchedExpression = KUZUBOSHI_LINE_EXPRESSIONS.find(item => text.includes(item.match));
   kuzuboshiExpression = matchedExpression ? matchedExpression.expression : 'auto';
+
+  if (kuzuboshiExpression === 'wake') {
+    kuzuboshiExpression = 'o';
+    kuzuboshiExpressionTimers.push(setTimeout(() => {
+      kuzuboshiExpression = 'auto';
+      renderKuzuboshiPortrait();
+    }, 520));
+  }
+
   if (kuzuboshiExpression === 'sweat') {
     kuzuboshiSweatFrame = 'sweat01';
     kuzuboshiExpressionTimers.push(setTimeout(() => {
@@ -123,7 +162,6 @@ function setKuzuboshiLineExpression(text) {
     }, 1300));
   }
 }
-
 function startDialogueTyping(text) {
   if (dialogueTypingTimer) clearTimeout(dialogueTypingTimer);
 
