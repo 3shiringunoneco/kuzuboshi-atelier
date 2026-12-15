@@ -309,8 +309,10 @@ button:active { transform: scale(0.96); }
 .quest-fields strong { color: #514632; text-align: left; overflow-wrap: normal; white-space: nowrap; }
 .quest-fields .quest-item-name { flex: 0 1 auto; min-width: 0; }
 .quest-fields .quest-deadline { margin-left: auto; flex-shrink: 0; font-size: 9px; }
-.quest-footer { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; margin-top: auto; padding-top: 5px; border-top: 1px dashed #D6C8B2; gap: 4px; }
-.quest-reward { font-size: 10px; font-weight: bold; color: #80652F; }
+.quest-footer { display: flex; flex-wrap: nowrap; justify-content: space-between; align-items: center; margin-top: auto; padding-top: 5px; border-top: 1px dashed #D6C8B2; gap: 4px; }
+.quest-reward { flex: 1 1 auto; min-width: 0; font-size: 10px; font-weight: bold; color: #80652F; }
+.quest-footer .quest-deliver, .quest-footer .quest-skip { flex: 0 0 auto; white-space: nowrap; }
+.quest-urgent-bonus { white-space: normal; }
 .quest-delivered { font-size: 10px; color: #725F43; font-weight: bold; }
 .quest-empty { min-height: 0; border: 1px dashed #D9CDBA; border-radius: 7px; background: #F7F1E6; opacity: .55; }
 .quest-deliver, .quest-skip { padding: 3px 6px; font-size: 9.5px; }
