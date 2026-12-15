@@ -338,17 +338,21 @@ document.getElementById('btn-craft').addEventListener('click', () => {
   }
   state.placedHerbs.length = 0;
   state.craftedToday = (state.craftedToday || 0) + 1;
-  if (info.recipe.isElixir) { state.elixirCraftedToday = true; say('craftElixir'); }
-  else {
-    const craftDialogueByQuality = {
-      '試作品': 'craftPrototype',
-      '並品': 'craftStandard',
-      '良品': 'craftGood',
-      '高品質': 'craftHigh',
-      '極上': 'craftPerfect'
-    };
-    say(craftDialogueByQuality[info.qualityLabel] || 'craftGood');
-  }
+  if (info.recipe.isElixir) state.elixirCraftedToday = true;
+  const craftDialogueByQuality = {
+    '試作品': 'craftPrototype',
+    '並品': 'craftStandard',
+    '良品': 'craftGood',
+    '高品質': 'craftHigh',
+    '極上': 'craftPerfect'
+  };
+  const craftLines = [
+    ...(DIALOGUES.potion[info.recipe.name] || []),
+    ...(DIALOGUES[craftDialogueByQuality[info.qualityLabel]] || []),
+    ...(DIALOGUES.craftCommon || [])
+  ];
+  const selectedCraftLine = craftLines[Math.floor(Math.random() * craftLines.length)];
+  if (selectedCraftLine) startDialogueTyping(selectedCraftLine);
   saveGame(); renderHeader(); renderCauldron(); renderShelf(); renderQuest();
 });
 document.getElementById('btn-upgrade-cauldron').addEventListener('click', () => {
