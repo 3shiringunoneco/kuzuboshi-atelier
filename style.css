@@ -64,12 +64,13 @@ button:active { transform: scale(0.96); }
   display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
   gap: 8px; flex-shrink: 0; border-bottom: 1.5px solid rgba(43, 76, 126, 0.25);
 }
-.status-group { display: flex; flex-wrap: nowrap; align-items: center; gap: 0; color: var(--accent-ultramarine); font-weight: bold; font-size: 11.5px; white-space: nowrap; }
-.status-item { display: inline-flex; align-items: center; min-height: 28px; padding: 0 10px; color: var(--accent-ultramarine); }
+.status-group { display: flex; flex-wrap: nowrap; align-items: center; gap: 0; color: var(--text-sub); font-weight: 500; font-size: 10.5px; white-space: nowrap; }
+.status-item { display: inline-flex; align-items: center; min-height: 28px; padding: 0 10px; color: var(--text-sub); }
 .status-item + .status-item { border-left: 1px solid var(--accent-beige); }
 #day-display { min-width: 5.2em; justify-content: center; }
 #ap-display { min-width: 8.5em; justify-content: center; }
 #gold-display { min-width: 12.5em; justify-content: flex-end; gap: 4px; }
+#day-count, #ap-current, #ap-max, #current-gold { color: var(--accent-ultramarine); font-weight: 600; }
 #current-gold { display: inline-block; width: 8ch; text-align: right; font-variant-numeric: tabular-nums; }
 .status-group > .bgm-toggle { height: 28px; align-self: center; margin-right: 8px; }
 .ap-dots { color: var(--accent-ultramarine); letter-spacing: 1px; margin-left: 3px; }
