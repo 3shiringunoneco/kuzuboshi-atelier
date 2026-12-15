@@ -545,7 +545,9 @@ const atelierSE = (() => {
   Object.values(sounds).forEach(audio => { audio.preload = 'auto'; audio.volume = 0.16; });
   return sounds;
 })();
+let seEnabled = false;
 function playSE(name) {
+  if (!seEnabled) return;
   const audio = atelierSE[name];
   if (!audio) return;
   try {
@@ -556,9 +558,29 @@ function playSE(name) {
   } catch (error) {}
 }
 document.addEventListener('click', event => {
-  if (event.target.closest('#cauldron-grid')) return;
+  if (event.target.closest('#cauldron-grid, #btn-se-toggle')) return;
   playSE('click');
 });
+
+
+/* 効果音：初期状態はOFF。ボタン操作でON/OFFを切り替える。 */
+(() => {
+  const button = document.getElementById('btn-se-toggle');
+  if (!button) return;
+  const renderButton = () => {
+    button.innerHTML = seEnabled
+      ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4V5Z"/><path d="M16 9a5 5 0 0 1 0 6"/><path d="M19 6a9 9 0 0 1 0 12"/></svg>'
+      : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4V5Z"/><path d="m4 4 16 16"/></svg>';
+    button.setAttribute('aria-label', seEnabled ? '効果音をOFFにする' : '効果音をONにする');
+    button.title = seEnabled ? '効果音をOFFにする' : '効果音をONにする';
+    button.setAttribute('aria-pressed', String(seEnabled));
+  };
+  button.addEventListener('click', () => {
+    seEnabled = !seEnabled;
+    renderButton();
+  });
+  renderButton();
+})();
 
 /* BGM：初期状態はOFF。ボタンを押したときだけ再生する。 */
 (() => {
