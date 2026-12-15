@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'kuzuboshi-atelier-v7';
+const CACHE_VERSION = 'kuzuboshi-atelier-v8';
 const APP_SHELL = [
   './',
   './index.html',
@@ -8,7 +8,8 @@ const APP_SHELL = [
   './game.js?v=21',
   './pwa.js?v=1',
   './manifest.json',
-  './icons/atelier-app-icon-256.png',
+  './icons/icon-192.png',
+  './icons/icon-512.png',
   './kuzuboshi/kuzuboshi_idle.png',
   './kuzuboshi/kuzuboshi_blink01.png',
   './kuzuboshi/kuzuboshi_blink02.png',
