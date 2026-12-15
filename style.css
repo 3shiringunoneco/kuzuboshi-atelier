@@ -1070,8 +1070,6 @@ button:active { transform: scale(0.96); }
 }
 
 
-/* 効果音ボタンもBGMボタンと同じスピーカーアイコンのサイズ・配色に揃える。 */
-#btn-se-toggle { width:34px; height:32px; min-width:34px; padding:5px; }
 
 
 /* PWAインストールボタン */
