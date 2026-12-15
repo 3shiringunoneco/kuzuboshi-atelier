@@ -306,7 +306,7 @@ function renderShelf() {
 
       const qualityDiv = document.createElement('div');
       qualityDiv.className = 'potion-quality';
-      const qualityScore = potion.qualityLabel.includes('極上') || potion.qualityLabel.includes('最高品質') ? 5
+      const qualityScore = potion.qualityLabel === '極上' ? 5
         : potion.qualityLabel === '高品質' ? 4
         : potion.qualityLabel === '良品' ? 3
         : potion.qualityLabel === '並品' ? 2 : 1;
