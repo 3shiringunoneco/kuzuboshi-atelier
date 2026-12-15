@@ -448,22 +448,27 @@ function renderQuest() {
   if (!box) return;
   const quests = Array.isArray(state.quests) ? state.quests : [];
   const cards = quests.map(q => {
+    if (q.status === 'delivered') {
+      return '<article class="quest-card quest-receipt">'
+        + '<div class="receipt-title">✦ 受領書 ✦</div>'
+        + '<div class="receipt-rule"></div>'
+        + '<div class="receipt-amount"><span>受取料金</span><strong>' + q.deliveredReward.toLocaleString() + ' G</strong></div>'
+        + '</article>';
+    }
     const matches = state.shelf.filter(p => p.name.trim() === q.targetName.trim() && getQuestQualityRank(p.qualityLabel) >= 2);
     const bestPotion = matches.sort((a, b) => getQuestQualityRank(b.qualityLabel) - getQuestQualityRank(a.qualityLabel))[0];
-    const delivered = q.status === 'delivered';
     const bonusRate = q.deadlineDays <= 2 ? 1.25 : 1.20;
-    const rewardMarkup = delivered
-      ? '報酬 ' + q.deliveredReward.toLocaleString() + ' G'
-      : bestPotion
-        ? '報酬 ' + Math.round(bestPotion.price * bonusRate).toLocaleString() + ' G'
-        : '報酬 通常価格の' + Math.round(bonusRate * 100) + '%';
-    const action = delivered ? '<span class="quest-delivered">✦ 納品済み</span>' : bestPotion
+    const rewardMarkup = bestPotion
+      ? '報酬 ' + Math.round(bestPotion.price * bonusRate).toLocaleString() + ' G'
+      : '報酬 通常価格の' + Math.round(bonusRate * 100) + '%';
+    const action = bestPotion
       ? '<button class="btn-primary quest-deliver" data-quest-id="' + q.id + '">納品する</button>'
       : '<button class="btn-sub quest-skip" data-quest-id="' + q.id + '">見送る</button>';
-    return '<article class="quest-card' + (delivered ? ' is-delivered' : '') + (q.deadlineDays <= 2 ? ' is-urgent' : '') + '">'
-      + '<div class="quest-header"><span>依頼主</span><strong>' + q.client + '</strong>' + action + '</div>'
-      + '<div class="quest-fields"><div class="quest-item-row"><span>依頼品</span><strong class="quest-item-name">「' + q.targetName + '」</strong><span class="quest-deadline">✦期限あと ' + Math.max(0, q.expiresDay - state.day + 1) + '日</span></div></div>'
-      + '<div class="quest-footer"><span class="quest-reward">' + rewardMarkup + '</span></div></article>';
+    return '<article class="quest-card' + (q.deadlineDays <= 2 ? ' is-urgent' : '') + '">'
+      + '<div class="quest-header"><strong>' + q.client + '</strong><span class="quest-deadline">✦期限あと ' + Math.max(0, q.expiresDay - state.day + 1) + '日</span></div>'
+      + '<div class="quest-item-name">「' + q.targetName + '」</div>'
+      + '<div class="quest-footer"><span class="quest-reward">' + rewardMarkup + '</span>' + action + '</div>'
+      + '</article>';
   });
   for (let i = quests.length; i < 3; i++) cards.push('<div class="quest-empty" aria-hidden="true"></div>');
   box.innerHTML = cards.join('');
