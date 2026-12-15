@@ -939,7 +939,6 @@ button:active { transform: scale(0.96); }
 }
 .summary-row:not(.highlight) {
   padding: 3px 2px 4px;
-  border-bottom: 1px dashed var(--accent-beige);
 }
 .summary-row.highlight {
   border-top: 1px solid var(--accent-beige-dark);
