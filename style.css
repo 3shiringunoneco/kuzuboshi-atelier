@@ -64,13 +64,14 @@ button:active { transform: scale(0.96); }
   display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
   gap: 8px; flex-shrink: 0; border-bottom: 1.5px solid rgba(43, 76, 126, 0.25);
 }
-.status-group { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
-.status-badge {
-  min-height: 32px; display: inline-flex; align-items: center;
-  background: rgba(255, 255, 255, 0.75); border: 1px solid rgba(43, 76, 126, 0.25);
-  padding: 3px 8px; border-radius: 20px; font-weight: bold; font-size: 11.5px; white-space: nowrap;
-}
-.status-group > .bgm-toggle { height: 32px; align-self: center; }
+.status-group { display: flex; flex-wrap: nowrap; align-items: center; gap: 0; color: var(--accent-ultramarine); font-weight: bold; font-size: 11.5px; white-space: nowrap; }
+.status-item { display: inline-flex; align-items: center; min-height: 28px; padding: 0 10px; color: var(--accent-ultramarine); }
+.status-item + .status-item { border-left: 1px solid var(--accent-beige); }
+#day-display { min-width: 5.2em; justify-content: center; }
+#ap-display { min-width: 8.5em; justify-content: center; }
+#gold-display { min-width: 12.5em; justify-content: flex-end; gap: 4px; }
+#current-gold { display: inline-block; width: 8ch; text-align: right; font-variant-numeric: tabular-nums; }
+.status-group > .bgm-toggle { height: 28px; align-self: center; margin-right: 8px; }
 .ap-dots { color: var(--accent-ultramarine); letter-spacing: 1px; margin-left: 3px; }
 .debt-container { flex: 1; min-width: 140px; max-width: 280px; display: flex; flex-direction: column; gap: 2px; }
 .debt-text { display: flex; justify-content: space-between; font-size: 11px; font-weight: bold; color: var(--accent-ultramarine); }
@@ -1054,3 +1055,12 @@ button:active { transform: scale(0.96); }
   stroke-linejoin: round;
 }
 .bgm-toggle[aria-pressed="false"] { color: var(--text-sub); opacity: 0.78; }
+@media (max-width: 780px) and (orientation: landscape) {
+  .status-group { font-size: 10px; }
+  .status-item { padding: 0 6px; }
+  #day-display { min-width: 4.5em; }
+  #ap-display { min-width: 7.5em; }
+  #gold-display { min-width: 10.5em; }
+  #current-gold { width: 7ch; }
+  .status-group > .bgm-toggle { margin-right: 5px; }
+}
