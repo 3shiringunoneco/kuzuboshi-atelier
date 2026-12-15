@@ -294,7 +294,7 @@ button:active { transform: scale(0.96); }
 .op-text { font-size: 13.5px; line-height: 1.6; color: var(--text-main); min-height: 44px; }
 .op-footer { display: flex; justify-content: space-between; align-items: center; margin-top: 4px; font-size: 11px; color: var(--text-sub); }
 #btn-skip-op { padding: 4px 10px; font-size: 11px; }
-.quest-box { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: repeat(3, minmax(0, 1fr)); align-content: stretch; gap: 7px; margin-bottom: 6px; flex: 1; min-height: 0; overflow-y: auto; }
+.quest-box { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: repeat(3, minmax(88px, auto)); align-content: start; gap: 7px; margin-bottom: 6px; flex: 1; min-height: 0; overflow-y: auto; }
 #quest-panel .quest-card, #quest-panel .quest-empty { min-height: 0; }
 .quest-card { position: relative; min-width: 0; padding: 8px 9px; display: flex; flex-direction: column; gap: 6px; border: 1px solid #D9CDBA; border-radius: 7px; background: #F7F1E6; box-shadow: inset 0 0 0 2px #F1E8D9; }
 .quest-card::before { content: ""; position: absolute; left: 0; top: 8px; bottom: 8px; width: 3px; border-radius: 0 2px 2px 0; background: #BDA985; }
@@ -350,7 +350,7 @@ button:active { transform: scale(0.96); }
 #right-tab-shelf:checked ~ .right-tab-content #shelf-panel,
 #right-tab-upgrades:checked ~ .right-tab-content #upgrade-panel { display: flex; }
 #quest-panel #quest-box { margin-bottom: 0; }
-#shelf-panel .section-title, #upgrade-panel .section-title { margin-top: 1px; }
+.right-tab-pane > .section-title { margin-top: 1px; }
 #shelf-panel #shelf-list { min-height: 0; }
 #upgrade-panel .upgrade-actions { align-content: start; }
 .alchemy-note {
