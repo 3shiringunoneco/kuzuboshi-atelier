@@ -546,8 +546,8 @@ function highlightTargetCellsAt(startRow, startCol, herb) {
 
   const renderButton = () => {
     button.innerHTML = enabled
-      ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4V5Z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>'
-      : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4V5Z"/><path d="m16 9 5 6m0-6-5 6"/></svg>';
+      ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg>'
+      : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/><path d="m4 4 16 16"/></svg>';
     button.setAttribute('aria-label', enabled ? 'BGMをOFFにする' : 'BGMをONにする');
     button.title = enabled ? 'BGMをOFFにする' : 'BGMをONにする';
     button.setAttribute('aria-pressed', String(enabled));
