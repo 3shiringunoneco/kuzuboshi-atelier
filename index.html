@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#2B4C7E">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>✦ くずぼしのアトリエ ✦</title>
-<link rel="stylesheet" href="style.css?v=32">
+<link rel="stylesheet" href="style.css?v=33">
 <script>
 (() => {
   const svgNs = 'http://' + 'www.w3.org/2000/svg';
@@ -44,9 +44,9 @@
   </div>
   <header id="game-header" class="glass-panel">
     <div class="status-group"><button id="btn-bgm-toggle" class="btn-sub bgm-toggle" type="button" aria-label="BGMをONにする" aria-pressed="false" title="BGMをONにする"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg></button>
-      <div class="status-badge" id="day-display"><span class="star-deco">✦</span> <span id="day-count">1</span>日目</div>
-      <div class="status-badge" id="ap-display">AP <span id="ap-current">3</span> / <span id="ap-max">3</span><span class="ap-dots" id="ap-dots">✦✦✦</span></div>
-      <div class="status-badge" id="gold-display">所持金: <span id="current-gold">5,000</span> G</div>
+      <div class="status-item" id="day-display"><span id="day-count">1</span>日目</div>
+      <div class="status-item" id="ap-display">AP <span id="ap-current">3</span> / <span id="ap-max">3</span><span class="ap-dots" id="ap-dots">✦✦✦</span></div>
+      <div class="status-item" id="gold-display">所持金 <span id="current-gold">5,000</span> G</div>
     </div>
     <div class="debt-container">
       <div class="debt-text"><span><span class="star-deco">✦</span>借金残高</span><span><span id="debt-remaining">500,000</span> / 500,000 G</span></div>
@@ -184,7 +184,7 @@
   </div>
 
   <script src="data.js?v=10"></script>
-  <script src="ui.js?v=32"></script>
+  <script src="ui.js?v=33"></script>
   <script src="game.js?v=17"></script>
 </body>
 </html>
