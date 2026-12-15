@@ -463,16 +463,22 @@ document.getElementById('btn-hard-reset').addEventListener('click', () => {
 const QUEST_CLIENTS = ['駆け出しの冒険者', '酒場のマスター', '旅の商人', '魔王', '隣町の薬士', '大剣を背負った女性'];
 const QUEST_QUALITIES = [
   { label: '試作品', rank: 0 },
-  { label: '試作品（小盛）', rank: 0 },
   { label: '並品', rank: 1 },
   { label: '良品', rank: 2 },
   { label: '高品質', rank: 3 },
-  { label: '最高品質', rank: 3 },
-  { label: '極上', rank: 4 },
-  { label: '極上・満タン完璧', rank: 4 }
+  { label: '極上', rank: 4 }
 ];
-function getQuestQualityRank(label) {
+const LEGACY_QUALITY_LABELS = {
+  '試作品（小盛）': '試作品',
+  '最高品質': '高品質',
+  '極上・満タン完璧': '極上'
+};
+function normalizeQualityLabel(label) {
   const normalized = String(label || '').replace(/[✦]/g, '').trim();
+  return LEGACY_QUALITY_LABELS[normalized] || normalized;
+}
+function getQuestQualityRank(label) {
+  const normalized = normalizeQualityLabel(label);
   const found = QUEST_QUALITIES.find(q => q.label === normalized);
   return found ? found.rank : 0;
 }
@@ -550,13 +556,16 @@ function initGame() {
         state.balanceUpdateV1 = true;
       }
       if (!Array.isArray(state.quests)) {
-        state.quests = state.currentQuest ? [{ ...state.currentQuest, id: 'legacy-' + state.day, basePrice: (Object.values(RECIPES).find(r => r.name === state.currentQuest.targetName) || {}).basePrice || 1000, qualityLabel: '試作品（小盛）', qualityRank: 0, deadlineDays: 5, expiresDay: state.day + 4, status: 'active' }] : [];
+        state.quests = state.currentQuest ? [{ ...state.currentQuest, id: 'legacy-' + state.day, basePrice: (Object.values(RECIPES).find(r => r.name === state.currentQuest.targetName) || {}).basePrice || 1000, qualityLabel: '試作品', qualityRank: 0, deadlineDays: 5, expiresDay: state.day + 4, status: 'active' }] : [];
         delete state.currentQuest;
       }
       if (!Number.isFinite(state.nextQuestDay)) state.nextQuestDay = state.day + 1;
       if (!Number.isFinite(state.questIncomeToday)) state.questIncomeToday = 0;
       ensureExtraSystems();
       if (typeof state.flyerBoostToday !== 'boolean') state.flyerBoostToday = false;
+      // 旧セーブ内の品質名を現在の5段階へ移行する。
+      if (Array.isArray(state.shelf)) state.shelf.forEach(potion => { potion.qualityLabel = normalizeQualityLabel(potion.qualityLabel); });
+      state.quests.forEach(quest => { quest.qualityLabel = normalizeQualityLabel(quest.qualityLabel); });
       // 進行中の旧依頼も、新しい納品条件と発行時固定報酬へ移行する。
       state.quests.forEach(quest => {
         if (quest.status !== 'active') return;
@@ -571,6 +580,7 @@ function initGame() {
       potionIdCounter = 1000;
     } catch (e) { setupInitialData(); startOpening(); }
   } else { setupInitialData(); startOpening(); }
+  saveGame();
   renderAll();
 }
 initGame();
