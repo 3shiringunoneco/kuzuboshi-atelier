@@ -274,6 +274,7 @@ function placeSelectedHerbAt(row, col) {
   if (canPlace(herb, row, col)) {
     state.inventory = state.inventory.filter(h => h.id !== herb.id);
     state.placedHerbs.push({ herb, row, col });
+    if (typeof playSE === "function") playSE("renkinon");
     selectedHerbId = null;
     saveGame(); renderInventory(); renderCauldron();
   }
@@ -533,6 +534,31 @@ function highlightTargetCellsAt(startRow, startCol, herb) {
   }
 }
 
+
+/* 効果音：BGMを引き立てる控えめな音量で再生する。 */
+const atelierSE = (() => {
+  const sounds = {
+    click: new Audio('SE/click.mp3'),
+    renkinon: new Audio('SE/renkinon.mp3'),
+    result: new Audio('SE/result.mp3')
+  };
+  Object.values(sounds).forEach(audio => { audio.preload = 'auto'; audio.volume = 0.16; });
+  return sounds;
+})();
+function playSE(name) {
+  const audio = atelierSE[name];
+  if (!audio) return;
+  try {
+    audio.pause();
+    audio.currentTime = 0;
+    const promise = audio.play();
+    if (promise && typeof promise.catch === 'function') promise.catch(() => {});
+  } catch (error) {}
+}
+document.addEventListener('click', event => {
+  if (event.target.closest('#cauldron-grid')) return;
+  playSE('click');
+});
 
 /* BGM：初期状態はOFF。ボタンを押したときだけ再生する。 */
 (() => {
