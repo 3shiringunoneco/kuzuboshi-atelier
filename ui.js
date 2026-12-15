@@ -99,37 +99,58 @@ function finishDialogueTyping() {
 function getKuzuboshiLineExpression(text) {
   const line = String(text);
 
-  // 既存の個別指定・強い感情を先に判定
+  // 個別指定：セリフの意味に合わせて既存画像を選ぶ
   if (line.includes('んぅ……あ、もう朝ですか？')) return 'wake';
+  if (line.includes('ふぁぁ……おはようございます……。')) return 'wakeSoft';
   if (line.includes('くずぼしの秘薬')) return 'sweat';
   if (line.includes('くずのはちゃんに見られたら')) return 'sweat';
   if (line.includes('調子に乗って、いろいろな薬草を入れすぎ')) return 'sweat';
   if (line.includes('相反する薬草を入れすぎ')) return 'sweat';
   if (line.includes('控えめな出来ですね')) return 'sweat';
   if (line.includes('くたくたです')) return 'sweat';
+  if (line.includes('つかれちゃったなあ')) return 'sweat';
+  if (line.includes('もううごけません')) return 'sweat';
+  if (line.includes('もう動けません')) return 'sweat';
   if (line.includes('おさいふからっぽ')) return 'sweat';
   if (line.includes('お金が足りません')) return 'sweat';
-  if (line.includes('ちょっと甘い回復薬です')) return 'wide';
+  if (line.includes('塗り薬なので食べないようにしてくださいね！')) return 'sweat';
+
+  // 明るい発見・はしゃいだ喜び
+  if (line.includes('きれいな薬草を見つけました！')) return 'wide';
+  if (line.includes('ぐるこーん！')) return 'wide';
+  if (line.includes('お守り代わりに携帯される聖水')) return 'wide';
+  if (line.includes('今までの調合とは、まるで違う感覚でした！')) return 'wide';
+  if (line.includes('エリキシル剤！ ししょーが帰ってきたら報告しましょう！')) return 'wide';
+  if (/できたーっ|でっきたー|大成功！|やったー！|依頼達成ですっ|しっかりお役に立てましたね|伝説のエリキシル剤|幻のエリキシル剤/.test(line)) return 'wide';
+
+  // うっとり・想像を楽しむ表情（既存の半開き目画像）
+  if (line.includes('不思議な色になりました！')) return 'soft';
+  if (line.includes('きらきらした雫みたいですね。')) return 'soft';
+  if (line.includes('お花見に行きたくなりますね。')) return 'soft';
+  if (line.includes('身も心も回復するお茶会')) return 'soft';
+  if (line.includes('匂いは草っぽい、見た目はマシュマロ')) return 'soft';
+  if (line.includes('液体のもやもやが天使さんっぽくないですか？')) return 'soft';
+  if (line.includes('じゅるり')) return 'soft';
+  if (/ちゃんとお薬ですね|いい感じにまとまり|このくらいで十分|ばっちり完成|きれいにまとまり|とっても上手|えへへ|成長を見せつけるチャンス/.test(line)) return 'soft';
+
+  // 通常顔にする個別指定
+  if (line.includes('今日はお天気がいいので、森の奥まで採取に行きましょう！')) return 'idle';
+  if (line.includes('なんだか甘酸っぱそうな見た目ですね。')) return 'idle';
+  if (line.includes('……おいしそー。え？ 飲み物みたいですけど、ちゃんとポーションですよ……！')) return 'idle';
+  if (line.includes('しゅわしゅわとした泡と、ライムっぽい苦み')) return 'idle';
+  if (line.includes('効能は普通の回復薬なんですが')) return 'idle';
+  if (line.includes('よーし、準備万端です！')) return 'idle';
   if (line.includes('効果はわかりません')) return 'idle';
   if (line.includes('効果の保証はない')) return 'idle';
   if (line.includes('回復薬なのか、バフやデバフ')) return 'idle';
   if (line.includes('ししょーが休肝日に飲んでいる')) return 'idle';
+  if (line.includes('今日はもうここまでにしましょう。')) return 'idle';
 
-  // 喜び・達成
-  if (/ぐるこーん|できたーっ|でっきたー|大成功！|やったー！|依頼達成ですっ|しっかりお役に立てましたね|伝説のエリキシル剤|幻のエリキシル剤/.test(line)) return 'wide';
-  if (/ちゃんとお薬ですね|いい感じにまとまり|このくらいで十分|ばっちり完成|きれいにまとまり|とっても上手|えへへ|成長を見せつけるチャンス/.test(line)) return 'soft';
-
-  // 焦り・照れ・困惑
-  if (/じゅるり|おいしそー|飲み物みたいですけど|間違えないように注意|ポーションですよ！/.test(line)) return 'sweat';
+  // その他の焦り・金銭不足
   if (/えっ、よく考えたら高い|生活できるんでしょうか|馬車馬のように働かなきゃ|おさいふ|借金|返済/.test(line)) return 'sweat';
 
-  // 寝起き・眠気
-  if (/ふぁぁ|おはようございます……/.test(line)) return 'soft';
-
-  // 通常の説明・発見・提案は自然な口パクとまばたきを維持
   return 'auto';
 }
-
 function clearKuzuboshiExpressionTimers() {
   kuzuboshiExpressionTimers.forEach(timer => clearTimeout(timer));
   kuzuboshiExpressionTimers = [];
@@ -139,10 +160,11 @@ function setKuzuboshiLineExpression(text) {
   clearKuzuboshiExpressionTimers();
   kuzuboshiExpression = getKuzuboshiLineExpression(text);
 
-  if (kuzuboshiExpression === 'wake') {
+  if (kuzuboshiExpression === 'wake' || kuzuboshiExpression === 'wakeSoft') {
+    const wakeSoft = kuzuboshiExpression === 'wakeSoft';
     kuzuboshiExpression = 'o';
     kuzuboshiExpressionTimers.push(setTimeout(() => {
-      kuzuboshiExpression = 'auto';
+      kuzuboshiExpression = wakeSoft ? 'soft' : 'auto';
       renderKuzuboshiPortrait();
     }, 520));
   }
