@@ -257,28 +257,37 @@ function evaluateCauldron() {
   const pieces = state.placedHerbs.length;
   const totalCells = state.cauldronSize * state.cauldronSize;
   let filledCells = 0;
-  const attrCounts = { fire: 0, water: 0, wind: 0, light: 0 };
+  // 保存データ・レシピとの互換性を保ちつつ、集計と価格計算はCMYW表記に統一する。
+  const legacyAttrToColor = { water: 'C', fire: 'M', wind: 'Y', light: 'W' };
+  const colorToLegacyAttr = { C: 'water', M: 'fire', Y: 'wind', W: 'light' };
+  const colorCounts = { C: 0, M: 0, Y: 0, W: 0 };
   state.placedHerbs.forEach(item => {
     item.herb.shape.forEach(row => row.forEach(v => {
       if (v === 1) {
         filledCells++;
-        if (attrCounts[item.herb.attr] !== undefined) attrCounts[item.herb.attr]++;
+        const color = legacyAttrToColor[item.herb.attr];
+        if (color && colorCounts[color] !== undefined) colorCounts[color]++;
       }
     }));
   });
-  const sortedAttrs = Object.keys(attrCounts).filter(attr => attrCounts[attr] > 0).sort();
+  // レシピキーは既存の内部属性名を維持する。
+  const sortedAttrs = Object.keys(colorCounts)
+    .filter(color => colorCounts[color] > 0)
+    .map(color => colorToLegacyAttr[color])
+    .sort();
   const comboKey = sortedAttrs.join('+');
   const isFullPerfect = filledCells === totalCells;
   let recipe = null;
 
   if (sortedAttrs.length === 2) {
     const [a, b] = sortedAttrs;
-    const dominant = attrCounts[a] === attrCounts[b] ? 'equal' : (attrCounts[a] > attrCounts[b] ? a : b);
+    const colorA = legacyAttrToColor[a], colorB = legacyAttrToColor[b];
+    const dominant = colorCounts[colorA] === colorCounts[colorB] ? 'equal' : (colorCounts[colorA] > colorCounts[colorB] ? a : b);
     recipe = RECIPES[comboKey + ':' + dominant] || null;
   } else if (sortedAttrs.length === 3) {
     recipe = RECIPES[comboKey] || RECIPES.failure;
   } else if (sortedAttrs.length === 4) {
-    const counts = Object.values(attrCounts).sort((a, b) => a - b);
+    const counts = Object.values(colorCounts).sort((a, b) => a - b);
     const balanced25 = state.cauldronSize === 5 && isFullPerfect &&
       counts[0] === 6 && counts[1] === 6 && counts[2] === 6 && counts[3] === 7;
     recipe = balanced25 ? RECIPES[comboKey] : RECIPES.failure;
@@ -312,7 +321,7 @@ function evaluateCauldron() {
   }
 
   // 素材価値：C/M/Yは1マス100G、Wは1マス150G。品質倍率を適用する。
-  const materialValue = attrCounts.fire * 100 + attrCounts.water * 100 + attrCounts.wind * 100 + attrCounts.light * 150;
+  const materialValue = (colorCounts.C + colorCounts.M + colorCounts.Y) * 100 + colorCounts.W * 150;
   // 物体X・特製エリキシルは従来の固定価格を維持し、通常の素材価値計算から除外する。
   const finalPrice = recipe ? (recipe.isFailure || recipe.isElixir ? recipe.basePrice : Math.round((materialValue * priceMult) / 10) * 10) : 0;
   return { pieces, filledCells, totalCells, isFullPerfect, sortedAttrs, recipe, qualityLabel, sellRate, qualityClass, materialValue, finalPrice };
