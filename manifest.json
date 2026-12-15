@@ -11,8 +11,8 @@
   "description": "くずぼしと一緒に楽しむ錬金術アトリエゲーム。",
   "icons": [
     {
-      "src": "./kuzuboshi/kuzuboshi_idle.png",
-      "sizes": "1024x1024",
+      "src": "./icons/atelier-app-icon-256.png",
+      "sizes": "256x256",
       "type": "image/png",
       "purpose": "any"
     }
