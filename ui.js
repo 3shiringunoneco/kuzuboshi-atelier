@@ -95,42 +95,40 @@ function finishDialogueTyping() {
   renderKuzuboshiPortrait();
 }
 
-const KUZUBOSHI_LINE_EXPRESSIONS = [
+// セリフの内容から既存画像の表情を選ぶ。該当しない説明文は通常表情(auto)にする。
+function getKuzuboshiLineExpression(text) {
+  const line = String(text);
+
+  // 既存の個別指定・強い感情を先に判定
+  if (line.includes('んぅ……あ、もう朝ですか？')) return 'wake';
+  if (line.includes('くずぼしの秘薬')) return 'sweat';
+  if (line.includes('くずのはちゃんに見られたら')) return 'sweat';
+  if (line.includes('調子に乗って、いろいろな薬草を入れすぎ')) return 'sweat';
+  if (line.includes('相反する薬草を入れすぎ')) return 'sweat';
+  if (line.includes('控えめな出来ですね')) return 'sweat';
+  if (line.includes('くたくたです')) return 'sweat';
+  if (line.includes('おさいふからっぽ')) return 'sweat';
+  if (line.includes('お金が足りません')) return 'sweat';
+  if (line.includes('ちょっと甘い回復薬です')) return 'wide';
+  if (line.includes('効果はわかりません')) return 'idle';
+  if (line.includes('効果の保証はない')) return 'idle';
+  if (line.includes('回復薬なのか、バフやデバフ')) return 'idle';
+  if (line.includes('ししょーが休肝日に飲んでいる')) return 'idle';
+
   // 喜び・達成
-  { match: 'ぐるこーん！ ぐるこーん！ できました！', expression: 'wide' },
-  { match: 'できたーっ！', expression: 'wide' },
-  { match: 'でっきたー！', expression: 'wide' },
-  { match: '大成功！', expression: 'wide' },
-  { match: 'やったー！', expression: 'wide' },
-  { match: '依頼達成ですっ！', expression: 'wide' },
-  { match: 'しっかりお役に立てましたね！', expression: 'wide' },
-  { match: 'このくらいで十分ですね。', expression: 'soft' },
-  { match: 'ふぅ、ばっちり完成です！', expression: 'soft' },
-  { match: 'いい感じです！', expression: 'soft' },
-  { match: 'きれいにまとまりました！', expression: 'soft' },
-  { match: 'とっても上手にできました！', expression: 'soft' },
-  { match: 'ちょっと甘い回復薬です。', expression: 'talk' },
+  if (/ぐるこーん|できたーっ|でっきたー|大成功！|やったー！|依頼達成ですっ|しっかりお役に立てましたね|伝説のエリキシル剤|幻のエリキシル剤/.test(line)) return 'wide';
+  if (/ちゃんとお薬ですね|いい感じにまとまり|このくらいで十分|ばっちり完成|きれいにまとまり|とっても上手|えへへ|成長を見せつけるチャンス/.test(line)) return 'soft';
 
-  // 焦り・困り・失敗
-  { match: 'くずぼしの秘薬', expression: 'sweat' },
-  { match: 'くずのはちゃんに見られたら怒られそー', expression: 'sweat' },
-  { match: '調子に乗って、いろいろな薬草を入れすぎちゃいました', expression: 'sweat' },
-  { match: 'うーん……。相反する薬草', expression: 'sweat' },
-  { match: 'うーん、ちょっと控えめな出来ですね。', expression: 'sweat' },
-  { match: 'はぁ……さすがにちょっと、くたくたです。', expression: 'sweat' },
-  { match: 'おさいふからっぽ……。', expression: 'sweat' },
-  { match: 'お金が足りません……。', expression: 'sweat' },
-  { match: '効果はわかりません。', expression: 'idle' },
-  { match: '効果の保証はないです。', expression: 'idle' },
-  { match: '回復薬なのか、バフやデバフ', expression: 'idle' },
+  // 焦り・照れ・困惑
+  if (/じゅるり|おいしそー|飲み物みたいですけど|間違えないように注意|ポーションですよ！/.test(line)) return 'sweat';
+  if (/えっ、よく考えたら高い|生活できるんでしょうか|馬車馬のように働かなきゃ|おさいふ|借金|返済/.test(line)) return 'sweat';
 
-  // 寝起き：最初だけ「お」の口、その後は自動口パク
-  { match: 'んぅ……あ、もう朝ですか？', expression: 'wake' },
-  { match: 'ふぁぁ……おはようございます……。', expression: 'soft' },
+  // 寝起き・眠気
+  if (/ふぁぁ|おはようございます……/.test(line)) return 'soft';
 
-  // 既存の指定
-  { match: 'ししょーが休肝日に飲んでいる', expression: 'idle' }
-];
+  // 通常の説明・発見・提案は自然な口パクとまばたきを維持
+  return 'auto';
+}
 
 function clearKuzuboshiExpressionTimers() {
   kuzuboshiExpressionTimers.forEach(timer => clearTimeout(timer));
@@ -139,8 +137,7 @@ function clearKuzuboshiExpressionTimers() {
 
 function setKuzuboshiLineExpression(text) {
   clearKuzuboshiExpressionTimers();
-  const matchedExpression = KUZUBOSHI_LINE_EXPRESSIONS.find(item => text.includes(item.match));
-  kuzuboshiExpression = matchedExpression ? matchedExpression.expression : 'auto';
+  kuzuboshiExpression = getKuzuboshiLineExpression(text);
 
   if (kuzuboshiExpression === 'wake') {
     kuzuboshiExpression = 'o';
