@@ -35,11 +35,15 @@ let dialogueTypingTimer = null;
 let dialogueFullText = '';
 let dialogueIsTyping = false;
 let kuzuboshiBlinkTimer = null;
+let kuzuboshiExpression = 'auto';
+let kuzuboshiSweatFrame = 'sweat01';
+let kuzuboshiExpressionTimers = [];
 
 // 表情画像を先に読み込んで、切り替え時の読み込み遅延を防ぐ。
 const kuzuboshiPortraitFiles = [
   'idle', 'blink01', 'blink02',
-  'talk', 'talk_blink01', 'talk_blink02'
+  'talk', 'talk_blink01', 'talk_blink02',
+  'o', 'wide', 'sweat01', 'sweat02', 'sweat03'
 ];
 const kuzuboshiPortraitImages = {};
 kuzuboshiPortraitFiles.forEach(name => {
@@ -53,7 +57,15 @@ function renderKuzuboshiPortrait() {
   if (!portrait) return;
 
   let file = 'idle';
-  if (kuzuboshiIsTalking) {
+  if (kuzuboshiExpression === 'o' || kuzuboshiExpression === 'wide') {
+    file = kuzuboshiExpression;
+  } else if (kuzuboshiExpression === 'sweat') {
+    file = kuzuboshiSweatFrame;
+  } else if (kuzuboshiExpression === 'soft') {
+    file = kuzuboshiIsTalking ? 'talk_blink02' : 'blink02';
+  } else if (kuzuboshiExpression === 'idle') {
+    file = 'idle';
+  } else if (kuzuboshiIsTalking) {
     if (kuzuboshiBlinkFrame === 2) file = 'talk_blink01';
     else if (kuzuboshiBlinkFrame === 1) file = 'talk_blink02';
     else file = kuzuboshiMouthOpen ? 'talk' : 'idle';
@@ -80,9 +92,41 @@ function finishDialogueTyping() {
   setKuzuboshiMood(false);
 }
 
+const KUZUBOSHI_LINE_EXPRESSIONS = {
+  'このくらいで十分ですね。': 'soft',
+  'ふぅ、ばっちり完成です！': 'soft',
+  'ちょっと甘い回復薬です。甘いからって、ごくごくしすぎちゃダメですよ！': 'talk',
+  'くずぼしの秘薬……、じゃなかった、ほしくずの秘薬！ ですね！': 'sweat',
+  'パステルミストの効果はわかりません。': 'idle',
+  'ししょーが休肝日に飲んでいるポーションですね。『ノンアルっぽい味』とのことです。': 'idle',
+  'おさいふからっぽ……。': 'sweat'
+};
+
+function clearKuzuboshiExpressionTimers() {
+  kuzuboshiExpressionTimers.forEach(timer => clearTimeout(timer));
+  kuzuboshiExpressionTimers = [];
+}
+
+function setKuzuboshiLineExpression(text) {
+  clearKuzuboshiExpressionTimers();
+  kuzuboshiExpression = KUZUBOSHI_LINE_EXPRESSIONS[text] || 'auto';
+  if (kuzuboshiExpression === 'sweat') {
+    kuzuboshiSweatFrame = 'sweat01';
+    kuzuboshiExpressionTimers.push(setTimeout(() => {
+      kuzuboshiSweatFrame = 'sweat02';
+      renderKuzuboshiPortrait();
+    }, 650));
+    kuzuboshiExpressionTimers.push(setTimeout(() => {
+      kuzuboshiSweatFrame = 'sweat03';
+      renderKuzuboshiPortrait();
+    }, 1300));
+  }
+}
+
 function startDialogueTyping(text) {
   if (dialogueTypingTimer) clearTimeout(dialogueTypingTimer);
 
+  setKuzuboshiLineExpression(String(text));
   dialogueFullText = String(text);
   dialogueIsTyping = true;
   let index = 0;
