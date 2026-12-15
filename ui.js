@@ -92,15 +92,15 @@ function finishDialogueTyping() {
   setKuzuboshiMood(false);
 }
 
-const KUZUBOSHI_LINE_EXPRESSIONS = {
-  'このくらいで十分ですね。': 'soft',
-  'ふぅ、ばっちり完成です！': 'soft',
-  'ちょっと甘い回復薬です。甘いからって、ごくごくしすぎちゃダメですよ！': 'talk',
-  'くずぼしの秘薬……、じゃなかった、ほしくずの秘薬！ ですね！': 'sweat',
-  'パステルミストの効果はわかりません。': 'idle',
-  'ししょーが休肝日に飲んでいるポーションですね。『ノンアルっぽい味』とのことです。': 'idle',
-  'おさいふからっぽ……。': 'sweat'
-};
+const KUZUBOSHI_LINE_EXPRESSIONS = [
+  { match: 'このくらいで十分ですね。', expression: 'soft' },
+  { match: 'ふぅ、ばっちり完成です！', expression: 'soft' },
+  { match: 'ちょっと甘い回復薬です。', expression: 'talk' },
+  { match: 'くずぼしの秘薬', expression: 'sweat' },
+  { match: '効果はわかりません。', expression: 'idle' },
+  { match: 'ししょーが休肝日に飲んでいる', expression: 'idle' },
+  { match: 'おさいふからっぽ……。', expression: 'sweat' }
+];
 
 function clearKuzuboshiExpressionTimers() {
   kuzuboshiExpressionTimers.forEach(timer => clearTimeout(timer));
@@ -109,7 +109,8 @@ function clearKuzuboshiExpressionTimers() {
 
 function setKuzuboshiLineExpression(text) {
   clearKuzuboshiExpressionTimers();
-  kuzuboshiExpression = KUZUBOSHI_LINE_EXPRESSIONS[text] || 'auto';
+  const matchedExpression = KUZUBOSHI_LINE_EXPRESSIONS.find(item => text.includes(item.match));
+  kuzuboshiExpression = matchedExpression ? matchedExpression.expression : 'auto';
   if (kuzuboshiExpression === 'sweat') {
     kuzuboshiSweatFrame = 'sweat01';
     kuzuboshiExpressionTimers.push(setTimeout(() => {
