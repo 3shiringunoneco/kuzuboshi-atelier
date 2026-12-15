@@ -311,7 +311,9 @@ function evaluateCauldron() {
     qualityClass = quality.className;
   }
 
-  const finalPrice = recipe ? Math.round((recipe.basePrice * priceMult) / 10) * 10 : 0;
+  // 店売り価格：品質倍率を適用した基本価格に、2マス目以降の使用マス数×10Gを加算する。
+  const cellBonus = Math.max(0, filledCells - 1) * 10;
+  const finalPrice = recipe ? Math.round((recipe.basePrice * priceMult) / 10) * 10 + cellBonus : 0;
   return { pieces, filledCells, totalCells, isFullPerfect, sortedAttrs, recipe, qualityLabel, sellRate, qualityClass, finalPrice };
 }
 document.getElementById('btn-gather').addEventListener('click', () => {
