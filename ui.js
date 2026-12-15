@@ -451,11 +451,12 @@ function renderQuest() {
     const matches = state.shelf.filter(p => p.name.trim() === q.targetName.trim() && getQuestQualityRank(p.qualityLabel) >= 2);
     const bestPotion = matches.sort((a, b) => getQuestQualityRank(b.qualityLabel) - getQuestQualityRank(a.qualityLabel))[0];
     const delivered = q.status === 'delivered';
-    const reward = delivered ? q.deliveredReward : q.reward;
-    const baseReward = Math.round((q.basePrice * 1.80 * 1.20) / 10) * 10;
-    const urgentBonus = Math.max(0, reward - baseReward);
-    const rewardMarkup = '報酬 ' + baseReward.toLocaleString() + ' G'
-      + (urgentBonus > 0 ? ' <span class="quest-urgent-bonus">＋特急代 ' + urgentBonus.toLocaleString() + ' G</span>' : '');
+    const bonusRate = q.deadlineDays <= 2 ? 1.25 : 1.20;
+    const rewardMarkup = delivered
+      ? '報酬 ' + q.deliveredReward.toLocaleString() + ' G'
+      : bestPotion
+        ? '報酬 ' + Math.round(bestPotion.price * bonusRate).toLocaleString() + ' G'
+        : '報酬 通常価格の' + Math.round(bonusRate * 100) + '%';
     const action = delivered ? '<span class="quest-delivered">✦ 納品済み</span>' : bestPotion
       ? '<button class="btn-primary quest-deliver" data-quest-id="' + q.id + '">納品する</button>'
       : '<button class="btn-sub quest-skip" data-quest-id="' + q.id + '">見送る</button>';
