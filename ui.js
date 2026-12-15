@@ -457,7 +457,7 @@ function renderQuest() {
     const rewardMarkup = '報酬 ' + baseReward.toLocaleString() + ' G'
       + (urgentBonus > 0 ? ' <span class="quest-urgent-bonus">＋特急代 ' + urgentBonus.toLocaleString() + ' G</span>' : '');
     const action = delivered ? '<span class="quest-delivered">✦ 納品済み</span>' : bestPotion
-      ? '<button class="btn-primary quest-deliver" data-quest-id="' + q.id + '">✦ 納品する</button>'
+      ? '<button class="btn-primary quest-deliver" data-quest-id="' + q.id + '">納品する</button>'
       : '<button class="btn-sub quest-skip" data-quest-id="' + q.id + '">見送る</button>';
     return '<article class="quest-card' + (delivered ? ' is-delivered' : '') + (q.deadlineDays <= 2 ? ' is-urgent' : '') + '">'
       + '<div class="quest-header"><span>依頼主</span><strong>' + q.client + '</strong>' + action + '</div>'
