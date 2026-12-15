@@ -440,7 +440,7 @@ document.getElementById('btn-end-day').addEventListener('click', () => {
   state.questIncomeToday = 0;
   state.craftedToday = 0; state.questDeliveredToday = 0; state.elixirCraftedToday = false;
   state.flyerBoostToday = false;
-  saveGame(); renderHeader(); renderShelf(); el.resultModal.style.display = 'flex';
+  saveGame(); renderHeader(); renderShelf(); playSE('result'); el.resultModal.style.display = 'flex';
 });
 document.getElementById('btn-next-day').addEventListener('click', () => {
   el.resultModal.style.display = 'none'; state.day += 1; state.ap = state.maxAp;
