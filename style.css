@@ -325,6 +325,9 @@ button:disabled {
 .quest-deadline { margin-left: auto; flex-shrink: 0; color: #8B7B63; font-size: 9px; white-space: nowrap; }
 .quest-card.is-urgent .quest-deadline { color: #2B4C7E; }
 .quest-item-name { min-width: 0; color: #514632; font-size: 10px; overflow-wrap: anywhere; }
+.quest-special-request { min-width: 0; color: #51432C; font-size: 9.5px; line-height: 1.35; overflow-wrap: anywhere; }
+.quest-special-request strong { font-weight: 700; }
+.receipt-dialogue { max-width: 100%; color: #725F43; font-size: 9.5px; line-height: 1.35; text-align: center; overflow-wrap: anywhere; }
 .quest-footer { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; margin-top: auto; padding-top: 3px; border-top: 1px dashed #D6C8B2; gap: 4px; }
 .quest-reward { flex: 1 1 auto; min-width: 0; font-size: 10px; font-weight: bold; color: #80652F; }
 .quest-deliver, .quest-skip { flex: 0 0 auto; padding: 3px 6px; font-size: 9.5px; white-space: nowrap; }
