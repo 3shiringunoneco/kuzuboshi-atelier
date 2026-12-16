@@ -330,7 +330,7 @@ button:disabled {
 .quest-header strong { min-width: 0; overflow-wrap: anywhere; }
 .quest-deadline { margin-left: auto; flex-shrink: 0; color: #8B7B63; font-size: 9px; white-space: nowrap; }
 .quest-card.is-urgent .quest-deadline { color: #2B4C7E; }
-.quest-item-name { min-width: 0; color: #514632; font-size: 10px; overflow-wrap: anywhere; }
+.quest-item-name { min-width: 0; color: #514632; font-size: 10px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .quest-quality-note { font-size: 9px; font-weight: normal; }
 .quest-special-request { min-width: 0; color: #51432C; font-size: 9.5px; line-height: 1.35; overflow-wrap: anywhere; }
 .quest-special-request strong { font-weight: 700; }
