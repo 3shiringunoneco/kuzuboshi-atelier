@@ -644,7 +644,7 @@ function initGame() {
       }
       if (!Number.isFinite(state.nextQuestDay)) state.nextQuestDay = state.day + 1;
       if (!Number.isFinite(state.specialQuestPending)) state.specialQuestPending = 0;
-      if (!Number.isFinite(state.nextSpecialQuestDay)) state.nextSpecialQuestDay = 12 + (Math.floor((state.day - 12) / 5) + 1) * 5;
+      if (!Number.isFinite(state.nextSpecialQuestDay)) state.nextSpecialQuestDay = state.day < 12 ? 12 : 12 + (Math.floor((state.day - 12) / 5) + 1) * 5;
       if (!Number.isFinite(state.questIncomeToday)) state.questIncomeToday = 0;
       ensureExtraSystems();
       if (typeof state.flyerBoostToday !== 'boolean') state.flyerBoostToday = false;
