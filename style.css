@@ -334,6 +334,7 @@ button:disabled {
 .quest-empty { min-height: 0; border: 1px dashed #D9CDBA; border-radius: 7px; background: #F7F1E6; opacity: .55; }
 .quest-receipt { justify-content: center; align-items: center; gap: 8px; padding: 8px; opacity: .78; }
 .receipt-title { color: #725F43; font-size: 11px; font-weight: bold; letter-spacing: .12em; }
+.receipt-client { max-width: 100%; font-size: 10px; line-height: 1.2; font-weight: bold; text-align: center; overflow-wrap: anywhere; }
 .receipt-rule { width: 72%; border-top: 1px solid #BDA985; }
 .receipt-amount { display: flex; align-items: baseline; gap: 8px; color: #80652F; font-size: 10px; }
 .receipt-amount strong { font-size: 13px; }
