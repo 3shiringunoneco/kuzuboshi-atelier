@@ -441,11 +441,11 @@ document.getElementById('btn-end-day').addEventListener('click', () => {
   document.getElementById('result-debt-paid').textContent = '− ' + debtPaid.toLocaleString() + ' G';
   document.getElementById('result-living-cost').textContent = '− ' + DAILY_LIVING_COST.toLocaleString() + ' G';
   const extraRow = document.getElementById('result-extra-event');
-  if (extraRow) { extraRow.textContent = extraEvent ? extraEvent.label + '：' + (extraAmount > 0 ? '＋ ' : extraAmount < 0 ? '− ' : '') + extraAmount.toLocaleString() + ' G' : 'なし'; extraRow.parentElement.style.display = extraEvent ? 'flex' : 'none'; }
+  if (extraRow) { extraRow.textContent = extraEvent ? extraEvent.label + '：' + (extraAmount > 0 ? '＋ ' : extraAmount < 0 ? '− ' : '') + Math.abs(extraAmount).toLocaleString() + ' G' : 'なし'; extraRow.parentElement.style.display = extraEvent ? 'flex' : 'none'; }
   const netEl = document.getElementById('result-net-income');
-  if (deficit > 0) { netEl.textContent = netChange.toLocaleString() + ' G（不足 ' + deficit.toLocaleString() + ' Gを借金加算）'; netEl.style.color = '#9E4747'; }
+  if (deficit > 0) { netEl.textContent = '− ' + Math.abs(netChange).toLocaleString() + ' G（不足 ' + deficit.toLocaleString() + ' Gを借金加算）'; netEl.style.color = '#9E4747'; }
   else if (netChange >= 0) { netEl.textContent = '＋ ' + netChange.toLocaleString() + ' G'; netEl.style.color = 'var(--accent-ultramarine)'; }
-  else { netEl.textContent = netChange.toLocaleString() + ' G'; netEl.style.color = '#9E4747'; }
+  else { netEl.textContent = '− ' + Math.abs(netChange).toLocaleString() + ' G'; netEl.style.color = '#9E4747'; }
   const resultSkit = chooseResultSkit({event:extraEvent,totalSales,unsoldCount:unsold.length,elixirCraftedToday:state.elixirCraftedToday === true});
   const resultSkitBox = document.getElementById("result-skit-box");
   const resultSkitTitle = document.getElementById("result-skit-title");
