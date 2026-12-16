@@ -497,7 +497,7 @@ function renderQuest() {
       + '「<strong>' + q.targetName + '</strong>」'
       + (q.requestAfter || specialLines.requestAfter || '');
     const requestLine = q.requestLine
-      ? q.requestLine.replace('{name}', '「<strong>' + q.targetName + '</strong>」')
+      ? q.requestLine.replace('{name}', '<strong>' + q.targetName + '</strong>')
       : legacyRequest;
     const itemMarkup = q.isSpecial
       ? '<div class="quest-special-request">' + requestLine + '</div>'
