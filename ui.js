@@ -499,9 +499,15 @@ function renderQuest() {
     const requestLine = q.requestLine
       ? q.requestLine.replace(/「\{name\}」/g, '<strong>' + q.targetName + '</strong>').replace('{name}', '<strong>' + q.targetName + '</strong>')
       : legacyRequest;
-    const itemMarkup = q.isSpecial
-      ? '<div class="quest-special-request">' + requestLine + '</div>'
-      : '<div class="quest-item-name"><span class="quest-quality-note">品質【良品】以上</span><span class="quest-potion-name">「<strong>' + q.targetName + '</strong>」</span></div>';
+    const specialCondition = requestLine
+      .replace(/「<strong>.*?<\/strong>」/g, '指定のポーション')
+      .replace(/<strong>.*?<\/strong>/g, '指定のポーション');
+    const itemMarkup = '<div class="quest-item-name">'
+      + '<span class="quest-potion-name">「<strong>' + q.targetName + '</strong>」</span>'
+      + (q.isSpecial
+        ? '<span class="quest-special-request">' + specialCondition + '</span>'
+        : '<span class="quest-quality-note">品質【良品】以上</span>')
+      + '</div>';
     const action = bestPotion
       ? '<button class="btn-primary quest-deliver" data-quest-id="' + q.id + '">納品する</button>'
       : '<button class="btn-sub quest-skip" data-quest-id="' + q.id + '">見送る</button>';
