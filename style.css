@@ -129,9 +129,8 @@ button:disabled {
   transform: translate(-50%, -50%);
 }
 .cauldron-bottom {
-  width: 100%; flex: 0 0 auto; min-width: 0; display: grid;
-  grid-template-columns: minmax(42px, 0.7fr) minmax(0, 2.2fr) minmax(88px, 1fr);
-  align-items: center; gap: 8px; padding: 6px 2px 2px;
+  width: 100%; flex: 0 0 auto; display: grid; grid-template-columns: 0.8fr 1.5fr 0.9fr;
+  align-items: stretch; gap: 8px; padding: 4px 2px 2px;
 }
 .potion-preview { min-width: 0; display: flex; align-items: center; justify-content: center; }
 .potion-swatch {
@@ -447,23 +446,7 @@ button:disabled {
 
 
 /* Cauldron refresh: star intersections only, responsive sizing, and a calm liquid preview. */
-#cauldron-panel {
-  align-items: center;
-  justify-content: space-between;
-  min-width: 0;
-}
 #cauldron-panel > .section-title { width: 100%; }
-.cauldron-wrapper {
-  flex: 1 1 auto;
-  min-height: 0;
-  min-width: 0;
-  width: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 24px 0;
-  overflow: visible;
-}
 #cauldron-grid {
   position: relative;
   display: grid;
@@ -516,16 +499,10 @@ button:disabled {
   flex: 0 0 auto;
   min-width: 0;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-columns: minmax(42px, 0.7fr) minmax(0, 2.2fr) minmax(88px, 1fr);
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   padding: 6px 2px 2px;
-}
-.potion-preview {
-  min-width: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
 }
 .potion-swatch {
   position: relative;
@@ -1022,10 +999,6 @@ button:disabled {
 .quest-urgent-bonus { color: #2B4C7E; white-space: normal; font-size: 9px; }
 
 
-/* 会話量にかかわらず、名前と破線の行を会話欄の上端に固定する。 */
-.dialogue-content {
-  align-self: flex-start;
-}
 
 
 /* BGM toggle */
