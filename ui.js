@@ -302,39 +302,40 @@ function renderInventory() {
 }
 function getBatchDescription() { return state.cauldronSize === 3 ? '1個確定' : state.cauldronSize === 4 ? '1個確定＋20%で2個目' : '1個確定＋35%で2個目'; }
 function getPlacedPotionColor() {
+  const info = evaluateCauldron();
+  if (!state.placedHerbs.length) return '#FFFFFF';
+
+  // 特別な完成色はポーション名で判定する。
+  if (info.recipe && info.recipe.name === '物体X') return '#606060';
+  if (info.recipe && info.recipe.name === '特製エリキシル') return 'var(--navy-gradient)';
+
+  // 薬草のCMY＋Wの構成比で通常ポーションの色を混ぜる。
   const colorByAttr = {
-    fire: [217, 133, 168],
-    water: [101, 199, 208],
-    wind: [226, 200, 95],
-    light: [243, 233, 210]
+    C: [101, 199, 208],
+    M: [217, 133, 168],
+    Y: [226, 200, 95],
+    W: [243, 233, 210]
   };
-  const totals = { fire: 0, water: 0, wind: 0, light: 0 };
-  state.placedHerbs.forEach(item => item.herb.shape.forEach(row => row.forEach(cell => {
-    if (cell === 1 && totals[item.herb.attr] !== undefined) totals[item.herb.attr]++;
-  })));
+  const totals = { C: 0, M: 0, Y: 0, W: 0 };
+  state.placedHerbs.forEach(item => {
+    const color = ATTR_NAMES[item.herb.attr];
+    if (totals[color] === undefined) return;
+    item.herb.shape.forEach(row => row.forEach(cell => {
+      if (cell === 1) totals[color]++;
+    }));
+  });
+
   const total = Object.values(totals).reduce((sum, count) => sum + count, 0);
   if (!total) return '#FFFFFF';
 
-  // パステルミスト（C+M+W）は従来どおり、使用色の比率で混色する。
-  const isPastelMist = totals.fire > 0 && totals.water > 0 && totals.light > 0 && totals.wind === 0;
-  if (isPastelMist) {
-    const mixed = [0, 0, 0];
-    Object.keys(totals).forEach(attr => {
-      const weight = totals[attr] / total;
-      colorByAttr[attr].forEach((channel, index) => { mixed[index] += channel * weight; });
+  const mixed = [0, 0, 0];
+  Object.keys(totals).forEach(color => {
+    const weight = totals[color] / total;
+    colorByAttr[color].forEach((channel, index) => {
+      mixed[index] += channel * weight;
     });
-    return 'rgb(' + mixed.map(channel => Math.round(channel)).join(',') + ')';
-  }
-
-  // 特製エリキシルの完成条件を満たす場合だけネイビーにする。
-  const isElixir = state.cauldronSize === 5 &&
-    total === 25 &&
-    totals.fire > 0 && totals.water > 0 && totals.wind > 0 && totals.light > 0 &&
-    [totals.fire, totals.water, totals.wind, totals.light].sort((a, b) => a - b).join(',') === '6,6,6,7';
-  if (isElixir) return 'var(--navy-gradient)';
-
-  // パステルミストと特製エリキシル以外は、すべて物体Xの色にする。
-  return '#606060';
+  });
+  return 'rgb(' + mixed.map(channel => Math.round(channel)).join(',') + ')';
 }
 function updatePotionColorPreview() {
   if (el.potionLiquid) el.potionLiquid.style.background = getPlacedPotionColor();
