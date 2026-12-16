@@ -479,7 +479,7 @@ function renderQuest() {
         + (q.isSpecial && q.client ? '<div class="receipt-client">' + q.client + '</div>' : '')
         + '<div class="receipt-rule"></div>'
         + '<div class="receipt-amount"><span>受取料金</span><strong>' + q.deliveredReward.toLocaleString() + ' G</strong></div>'
-        + (deliveryLine ? '<div class="receipt-dialogue">「' + deliveryLine + '」</div>' : '')
+        + (deliveryLine ? '<div class="receipt-dialogue">' + deliveryLine + '</div>' : '')
         + '</article>';
     }
     const matches = state.shelf.filter(p => p.name.trim() === q.targetName.trim() && getQuestQualityRank(p.qualityLabel) >= 2);
@@ -494,7 +494,7 @@ function renderQuest() {
         : '報酬 ' + rewardDescription;
     const specialLines = q.isSpecial ? (SPECIAL_QUEST_CARD_LINES[q.client] || {}) : {};
     const legacyRequest = (q.requestBefore || specialLines.requestBefore || '')
-      + '<strong>' + q.targetName + '</strong>'
+      + '「<strong>' + q.targetName + '</strong>」'
       + (q.requestAfter || specialLines.requestAfter || '');
     const requestLine = q.requestLine
       ? q.requestLine.replace(/「\{name\}」/g, '<strong>' + q.targetName + '</strong>').replace('{name}', '<strong>' + q.targetName + '</strong>')
