@@ -307,11 +307,11 @@ function evaluateCauldron() {
     qualityRank = Math.min(qualityRank, maxQualityRank);
 
     const qualitySettings = {
-      1: { label: '試作品', priceMult: 0.55, sellRate: 0.45, className: '' },
-      2: { label: '並品', priceMult: 0.80, sellRate: 0.58, className: '' },
-      3: { label: '良品', priceMult: 1.0, sellRate: 0.70, className: '' },
-      4: { label: '高品質', priceMult: 1.25, sellRate: 0.85, className: 'quality-high' },
-      5: { label: '極上', priceMult: 1.8, sellRate: 0.98, className: 'quality-high' }
+      1: { label: '試作品', priceMult: 0.75, sellRate: 0.45, className: '' },
+      2: { label: '並品', priceMult: 1.00, sellRate: 0.58, className: '' },
+      3: { label: '良品', priceMult: 1.25, sellRate: 0.70, className: '' },
+      4: { label: '高品質', priceMult: 1.50, sellRate: 0.85, className: 'quality-high' },
+      5: { label: '極上', priceMult: 2.00, sellRate: 0.98, className: 'quality-high' }
     };
     const quality = qualitySettings[qualityRank];
     qualityLabel = quality.label;
@@ -320,9 +320,9 @@ function evaluateCauldron() {
     qualityClass = quality.className;
   }
 
-  // 素材価値：C/M/Yは1マス100G、Wは1マス150G。品質倍率を適用する。
-  const materialValue = (colorCounts.C + colorCounts.M + colorCounts.Y) * 100 + colorCounts.W * 150;
-  // 物体X・特製エリキシルは従来の固定価格を維持し、通常の素材価値計算から除外する。
+  // 素材価値：C/M/Yは1マス150G、Wは1マス200G。通常ポーションには品質倍率を適用する。
+  const materialValue = (colorCounts.C + colorCounts.M + colorCounts.Y) * 150 + colorCounts.W * 200;
+  // 物体Xは固定価格。特製エリキシルは品質・個数補正のない固定10,000G。
   const finalPrice = recipe ? (recipe.isFailure || recipe.isElixir ? recipe.basePrice : Math.round((materialValue * priceMult) / 10) * 10) : 0;
   return { pieces, filledCells, totalCells, isFullPerfect, sortedAttrs, recipe, qualityLabel, sellRate, qualityClass, materialValue, finalPrice };
 }
@@ -343,7 +343,7 @@ document.getElementById('btn-craft').addEventListener('click', () => {
   if (freeSlots <= 0) { say('warnShelf'); return; }
   state.ap -= 1;
   // 1個目は必ず完成。棚に2枠以上空きがある場合のみ、釜レベルに応じて2個目を抽選する。
-  const extraPotionChance = state.cauldronSize === 3 ? 0 : state.cauldronSize === 4 ? 0.20 : 0.35;
+  const extraPotionChance = info.recipe.isElixir ? 0 : (state.cauldronSize === 3 ? 0 : state.cauldronSize === 4 ? 0.20 : 0.35);
   const makeCount = 1 + (freeSlots >= 2 && Math.random() < extraPotionChance ? 1 : 0);
   for (let i = 0; i < makeCount; i++) {
     state.shelf.push({ id: 'pot-' + (potionIdCounter++), name: info.recipe.name, qualityLabel: info.qualityLabel, price: info.finalPrice, sellRate: info.sellRate, isUnsold: false, color: getPlacedPotionColor() });
