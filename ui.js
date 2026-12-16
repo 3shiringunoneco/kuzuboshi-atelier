@@ -471,10 +471,14 @@ function renderQuest() {
   const quests = Array.isArray(state.quests) ? state.quests : [];
   const cards = quests.map(q => {
     if (q.status === 'delivered') {
+      const deliveryLine = q.isSpecial
+        ? (q.deliveryLine || ((SPECIAL_QUEST_CARD_LINES[q.client] || {}).deliveryLine || ''))
+        : '';
       return '<article class="quest-card quest-receipt">'
         + '<div class="receipt-title">✦ 受領書 ✦</div>'
         + '<div class="receipt-rule"></div>'
         + '<div class="receipt-amount"><span>受取料金</span><strong>' + q.deliveredReward.toLocaleString() + ' G</strong></div>'
+        + (deliveryLine ? '<div class="receipt-dialogue">「' + deliveryLine + '」</div>' : '')
         + '</article>';
     }
     const matches = state.shelf.filter(p => p.name.trim() === q.targetName.trim() && getQuestQualityRank(p.qualityLabel) >= 2);
@@ -482,9 +486,17 @@ function renderQuest() {
     const isUrgentQuest = Number.isFinite(q.deadlineDays) && q.deadlineDays <= 2;
     const bonusRate = isUrgentQuest ? 1.25 : 1.20;
     const rewardDescription = isUrgentQuest ? '急ぎのお礼込み' : 'いつもより少し多め';
-    const rewardMarkup = bestPotion
-      ? '報酬 ' + Math.round(bestPotion.price * bonusRate).toLocaleString() + ' G'
-      : '報酬 ' + rewardDescription;
+    const rewardMarkup = q.isSpecial
+      ? '報酬 いつもの倍'
+      : bestPotion
+        ? '報酬 ' + Math.round(bestPotion.price * bonusRate).toLocaleString() + ' G'
+        : '報酬 ' + rewardDescription;
+    const specialLines = q.isSpecial ? (SPECIAL_QUEST_CARD_LINES[q.client] || {}) : {};
+    const requestBefore = q.requestBefore || specialLines.requestBefore || '';
+    const requestAfter = q.requestAfter || specialLines.requestAfter || '';
+    const itemMarkup = q.isSpecial
+      ? '<div class="quest-special-request">' + requestBefore + '「<strong>' + q.targetName + '</strong>」' + requestAfter + '</div>'
+      : '<div class="quest-item-name">「' + q.targetName + '」</div>';
     const action = bestPotion
       ? '<button class="btn-primary quest-deliver" data-quest-id="' + q.id + '">納品する</button>'
       : '<button class="btn-sub quest-skip" data-quest-id="' + q.id + '">見送る</button>';
@@ -494,7 +506,7 @@ function renderQuest() {
       : '<span class="quest-deadline">✦期限あと ' + Math.max(0, q.expiresDay - state.day + 1) + '日</span>';
     return '<article class="' + questClasses + '">'
       + '<div class="quest-header"><strong>' + q.client + '</strong>' + deadlineMarkup + '</div>'
-      + '<div class="quest-item-name">「' + q.targetName + '」</div>'
+      + itemMarkup
       + '<div class="quest-footer"><span class="quest-reward">' + rewardMarkup + '</span>' + action + '</div>'
       + '</article>';
   });
