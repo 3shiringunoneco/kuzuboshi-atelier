@@ -501,7 +501,7 @@ function renderQuest() {
       : legacyRequest;
     const itemMarkup = q.isSpecial
       ? '<div class="quest-special-request">' + requestLine + '</div>'
-      : '<div class="quest-item-name">「' + q.targetName + '」</div>';
+      : '<div class="quest-item-name"><span class="quest-quality-note">品質【良品】以上の</span>「<strong>' + q.targetName + '</strong>」</div>';
     const action = bestPotion
       ? '<button class="btn-primary quest-deliver" data-quest-id="' + q.id + '">納品する</button>'
       : '<button class="btn-sub quest-skip" data-quest-id="' + q.id + '">見送る</button>';
