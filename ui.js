@@ -314,6 +314,13 @@ function getPlacedPotionColor() {
   })));
   const total = Object.values(totals).reduce((sum, count) => sum + count, 0);
   if (!total) return '#FFFFFF';
+
+  // CMYの3色がそろった場合は、配分にかかわらず物体Xの色に固定する。
+  if (totals.fire > 0 && totals.water > 0 && totals.wind > 0 && totals.light === 0) return '#606060';
+
+  // 4色すべてを使う特製エリキシルは、主要ボタンと同じネイビーのグラデーションにする。
+  if (totals.fire > 0 && totals.water > 0 && totals.wind > 0 && totals.light > 0) return 'var(--navy-gradient)';
+
   const mixed = [0, 0, 0];
   Object.keys(totals).forEach(attr => {
     const weight = totals[attr] / total;
@@ -322,7 +329,7 @@ function getPlacedPotionColor() {
   return 'rgb(' + mixed.map(channel => Math.round(channel)).join(',') + ')';
 }
 function updatePotionColorPreview() {
-  if (el.potionLiquid) el.potionLiquid.style.backgroundColor = getPlacedPotionColor();
+  if (el.potionLiquid) el.potionLiquid.style.background = getPlacedPotionColor();
 }
 
 function renderCauldron() {
@@ -394,7 +401,7 @@ function renderShelf() {
       swatch.setAttribute('aria-label', 'ポーションの色');
       const liquid = document.createElement('span');
       liquid.className = 'potion-swatch-liquid';
-      liquid.style.backgroundColor = potion.color || '#FFFFFF';
+      liquid.style.background = potion.color || '#FFFFFF';
       const star = document.createElement('span');
       star.className = 'potion-swatch-star';
       star.textContent = '✦';
