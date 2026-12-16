@@ -465,12 +465,20 @@ document.getElementById('btn-next-day').addEventListener('click', () => {
 
   state.quests = (state.quests || []).filter(q => q.status !== 'delivered' && state.day <= q.expiresDay);
   if (!Number.isFinite(state.nextQuestDay)) state.nextQuestDay = state.day;
+  let normalQuestArrived = false;
   if (state.day >= state.nextQuestDay) {
-    if (state.quests.length < 3) { generateNewQuest(); state.questReceivedDay = state.day; }
+    if (state.quests.length < 3 && generateNewQuest()) {
+      state.questReceivedDay = state.day;
+      normalQuestArrived = true;
+    }
     state.nextQuestDay = state.day + 1 + Math.floor(Math.random() * 3);
   }
+  processSpecialQuestSchedule();
   saveGame(); renderHeader(); renderQuest();
-  if (state.debt <= 0) startEnding(); else say('newDay');
+  if (state.debt <= 0) startEnding();
+  else if (state.specialQuestArrivalClient) startDialogueTyping(SPECIAL_QUEST_DIALOGUES[state.specialQuestArrivalClient]);
+  else if (normalQuestArrived) startDialogueTyping('依頼が届きましたよ！');
+  else say('newDay');
 });
 document.getElementById('btn-hard-reset').addEventListener('click', () => {
   if (!window.confirm('現在の進行データを消去して、1日目からやり直しますか？')) return;
@@ -478,7 +486,25 @@ document.getElementById('btn-hard-reset').addEventListener('click', () => {
   state = { day: 1, ap: 3, maxAp: 3, apUpgradeCost: 12000, money: 5000, debt: 500000, hasSeenEnding: false, cauldronSize: 3, cauldronUpgradeCost: 20000, shelfCapacity: 4, shelfUpgradeCost: 8000, attrBag: new Array(), inventory: new Array(), placedHerbs: new Array(), shelf: new Array(), quests: [], nextQuestDay: 2, questIncomeToday: 0 };
   setupInitialData(); ensureExtraSystems(); saveGame(); renderAll(); startOpening();
 });
-const QUEST_CLIENTS = ['駆け出しの冒険者', '酒場のマスター', '旅の商人', '魔王', '隣町の薬士', '大剣を背負った女性'];
+const QUEST_CLIENTS = [
+  'お菓子屋の看板娘', 'お人好しの旅商人', '駆け出しの冒険者', '夢見がちな発明家', '腕自慢の若い剣士',
+  '旅する薬士', '素材集めが趣味の学者', '修行中の料理人', 'のんびり屋の採取家', 'キノコに詳しい王女',
+  '自称・天才発明家', '甘いもの好きの騎士', '秘密を抱えた少女', '妖精を見たという少年', '収集家の老人',
+  'お宝探しが趣味の貴族', 'いつも眠そうな魔女', '方向音痴の旅人', '妙に元気な行商人', '森の奥に住む少女',
+  '月明かりを待つ旅人', '星を研究する学者', '精霊と話せる女の子', '花の香りをまとう女性', '古い約束を守る老人',
+  '夢を集める旅商人', '湖畔に暮らす薬士', '忘れられた庭の番人', '小さな森の妖精', '毎日が記念日の奥様',
+  'お腹を空かせた騎士', '恋する見習い職人', 'キノコ嫌いの薬士', 'お昼寝好きな門番', '自信のなさそうな少年',
+  'いつも失敗する発明家', '優しそうなおばあさん', 'ちょっと欲張りな商人', '酒場のマスター'
+];
+const SPECIAL_QUEST_DIALOGUES = {
+  '里中　蛍': '酒場のトップランカー、蛍さんから依頼が来ました！　今日も仁部さんと探検でしょうか。',
+  '仁部　蒼時': '最近農家から転職した、仁部さんから依頼が来ました！　今日も蛍さんと探検でしょうか。',
+  'くずのは': 'アトリエの仲間、くずのはちゃんからの依頼です。依頼じゃなくても作るのになー。',
+  '宮瀬　唯一': 'ししょーから試験を兼ねた依頼をもらいました！　上手に調合できるかな……。',
+  '魔王城': '噂の魔王城、侍女さんからご依頼です！　勇者を追い払うお仕事に使うんでしょうか。',
+  'アリス': '酒場「シャンデリア」のマスター、アリスさんから依頼です！　いつもの斡旋とは違って、直接いただきましたよ。'
+};
+const SPECIAL_QUEST_CLIENTS = Object.keys(SPECIAL_QUEST_DIALOGUES);
 const QUEST_QUALITIES = [
   { label: '試作品', rank: 0 },
   { label: '並品', rank: 1 },
@@ -501,14 +527,17 @@ function getQuestQualityRank(label) {
   return found ? found.rank : 0;
 }
 function getQuestReward(quest, potionPrice) {
-  const bonusRate = quest.deadlineDays <= 2 ? 1.25 : 1.20;
+  const bonusRate = Number.isFinite(quest.deadlineDays) && quest.deadlineDays <= 2 ? 1.25 : 1.20;
   return Math.round(potionPrice * bonusRate);
 }
-function generateNewQuest() {
-  if (!state.quests) state.quests = [];
-  if (state.quests.length >= 3) return null;
+function getQuestRecipe() {
   const keys = Object.keys(RECIPES).filter(k => !RECIPES[k].isElixir && !RECIPES[k].isFailure);
-  const recipe = RECIPES[keys[Math.floor(Math.random() * keys.length)]];
+  return RECIPES[keys[Math.floor(Math.random() * keys.length)]];
+}
+function generateNewQuest() {
+  if (!Array.isArray(state.quests)) state.quests = [];
+  if (state.quests.length >= 3) return null;
+  const recipe = getQuestRecipe();
   const client = QUEST_CLIENTS[Math.floor(Math.random() * QUEST_CLIENTS.length)];
   const deadlineDays = [1, 2, 3, 4, 5, 5, 6, 7][Math.floor(Math.random() * 8)];
   const quest = {
@@ -520,6 +549,40 @@ function generateNewQuest() {
   };
   state.quests.push(quest);
   return quest;
+}
+function generateSpecialQuest() {
+  if (!Array.isArray(state.quests)) state.quests = [];
+  if (state.quests.length >= 3) return null;
+  const recipe = getQuestRecipe();
+  const client = SPECIAL_QUEST_CLIENTS[Math.floor(Math.random() * SPECIAL_QUEST_CLIENTS.length)];
+  const quest = {
+    id: 'special-quest-' + Date.now() + '-' + Math.floor(Math.random() * 100000),
+    client, targetName: recipe.name,
+    qualityLabel: '良品', qualityRank: 2,
+    deadlineDays: null, expiresDay: null, isSpecial: true,
+    status: 'active'
+  };
+  state.quests.push(quest);
+  state.specialQuestArrivalClient = client;
+  return quest;
+}
+function processSpecialQuestSchedule() {
+  if (!Number.isFinite(state.specialQuestPending)) state.specialQuestPending = 0;
+  if (!Number.isFinite(state.nextSpecialQuestDay)) state.nextSpecialQuestDay = 12;
+  state.specialQuestArrivalClient = null;
+
+  if (state.day <= 7) {
+    if (!generateSpecialQuest()) state.specialQuestPending++;
+    return;
+  }
+  if (state.day < state.nextSpecialQuestDay) return;
+
+  state.nextSpecialQuestDay += 5;
+  if (state.specialQuestPending > 0) {
+    if (generateSpecialQuest()) state.specialQuestPending--;
+    return;
+  }
+  if (Math.random() < 0.25 && !generateSpecialQuest()) state.specialQuestPending++;
 }
 function completeQuest(questId) {
   const quest = (state.quests || []).find(q => q.id === questId && q.status === 'active');
@@ -553,6 +616,9 @@ function setupInitialData() {
   state.flyerBoostToday = false;
   state.questIncomeToday = 0;
   generateNewQuest();
+  state.specialQuestPending = 0;
+  state.nextSpecialQuestDay = 12;
+  processSpecialQuestSchedule();
   state.nextQuestDay = state.day + 1 + Math.floor(Math.random() * 3);
 }
 function saveGame() { localStorage.setItem('kuzuboshi_atelier_v2', JSON.stringify(state)); }
@@ -577,6 +643,8 @@ function initGame() {
         delete state.currentQuest;
       }
       if (!Number.isFinite(state.nextQuestDay)) state.nextQuestDay = state.day + 1;
+      if (!Number.isFinite(state.specialQuestPending)) state.specialQuestPending = 0;
+      if (!Number.isFinite(state.nextSpecialQuestDay)) state.nextSpecialQuestDay = state.day <= 7 ? 8 : (Math.floor((state.day - 8) / 5) + 1) * 5 + 8;
       if (!Number.isFinite(state.questIncomeToday)) state.questIncomeToday = 0;
       ensureExtraSystems();
       if (typeof state.flyerBoostToday !== 'boolean') state.flyerBoostToday = false;
