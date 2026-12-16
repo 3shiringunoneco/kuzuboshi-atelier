@@ -492,10 +492,14 @@ function renderQuest() {
         ? '報酬 ' + Math.round(bestPotion.price * bonusRate).toLocaleString() + ' G'
         : '報酬 ' + rewardDescription;
     const specialLines = q.isSpecial ? (SPECIAL_QUEST_CARD_LINES[q.client] || {}) : {};
-    const requestBefore = q.requestBefore || specialLines.requestBefore || '';
-    const requestAfter = q.requestAfter || specialLines.requestAfter || '';
+    const legacyRequest = (q.requestBefore || specialLines.requestBefore || '')
+      + '「<strong>' + q.targetName + '</strong>」'
+      + (q.requestAfter || specialLines.requestAfter || '');
+    const requestLine = q.requestLine
+      ? q.requestLine.replace('{name}', '「<strong>' + q.targetName + '</strong>」')
+      : legacyRequest;
     const itemMarkup = q.isSpecial
-      ? '<div class="quest-special-request">' + requestBefore + '「<strong>' + q.targetName + '</strong>」' + requestAfter + '</div>'
+      ? '<div class="quest-special-request">' + requestLine + '</div>'
       : '<div class="quest-item-name">「' + q.targetName + '」</div>';
     const action = bestPotion
       ? '<button class="btn-primary quest-deliver" data-quest-id="' + q.id + '">納品する</button>'
