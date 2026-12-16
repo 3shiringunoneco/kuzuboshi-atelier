@@ -330,16 +330,16 @@ button:disabled {
 .quest-header strong { min-width: 0; overflow-wrap: anywhere; }
 .quest-deadline { margin-left: auto; flex-shrink: 0; color: #8B7B63; font-size: 9px; white-space: nowrap; }
 .quest-card.is-urgent .quest-deadline { color: #2B4C7E; }
-.quest-item-name { min-width: 0; color: #514632; font-size: 10px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.quest-item-name { display: flex; align-items: center; justify-content: center; width: 100%; min-width: 0; color: #514632; font-size: 10px; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .quest-quality-note { font-size: 9px; font-weight: normal; }
 .quest-special-request { min-width: 0; color: #51432C; font-size: 9.5px; line-height: 1.35; overflow-wrap: anywhere; }
 .quest-special-request strong { font-weight: 700; }
-.receipt-dialogue { max-width: 100%; color: #725F43; font-size: 9.5px; line-height: 1.35; text-align: center; overflow-wrap: anywhere; }
+.receipt-dialogue { max-width: 100%; color: #725F43; font-size: 9.5px; line-height: 1.2; text-align: center; overflow-wrap: anywhere; }
 .quest-footer { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; margin-top: auto; padding-top: 3px; border-top: 1px dashed #D6C8B2; gap: 4px; }
 .quest-reward { flex: 1 1 auto; min-width: 0; font-size: 10px; font-weight: bold; color: #80652F; }
 .quest-deliver, .quest-skip { flex: 0 0 auto; padding: 3px 6px; font-size: 9.5px; white-space: nowrap; }
 .quest-empty { min-height: 0; border: 1px dashed #D9CDBA; border-radius: 7px; background: #F7F1E6; opacity: .55; }
-.quest-receipt { justify-content: center; align-items: center; gap: 8px; padding: 8px; opacity: .78; }
+.quest-receipt { justify-content: center; align-items: center; gap: 4px; padding: 8px; opacity: .78; }
 .receipt-title { color: #725F43; font-size: 11px; font-weight: bold; letter-spacing: .12em; }
 .receipt-client { max-width: 100%; font-size: 10px; line-height: 1.2; font-weight: bold; text-align: center; overflow-wrap: anywhere; }
 .receipt-rule { width: 72%; border-top: 1px solid #BDA985; }
