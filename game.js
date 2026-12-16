@@ -594,7 +594,15 @@ function generateSpecialQuest() {
   if (!Array.isArray(state.quests)) state.quests = [];
   if (state.quests.length >= 3) return null;
   const recipe = getQuestRecipe();
-  const client = SPECIAL_QUEST_CLIENTS[Math.floor(Math.random() * SPECIAL_QUEST_CLIENTS.length)];
+  let availableClients = SPECIAL_QUEST_CLIENTS;
+  if (state.day <= 7) {
+    const previousClient = state.lastSpecialQuestClient
+      || [...state.quests].reverse().find(q => q.isSpecial && q.client)?.client;
+    const alternatives = SPECIAL_QUEST_CLIENTS.filter(name => name !== previousClient);
+    if (alternatives.length) availableClients = alternatives;
+  }
+  const client = availableClients[Math.floor(Math.random() * availableClients.length)];
+  if (state.day <= 7) state.lastSpecialQuestClient = client;
   const lines = SPECIAL_QUEST_CARD_LINES[client] || {};
   const quest = {
     id: 'special-quest-' + Date.now() + '-' + Math.floor(Math.random() * 100000),
