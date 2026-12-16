@@ -313,9 +313,9 @@ button:disabled {
 .quest-card.is-special { padding: 6px 8px 5px 10px; gap: 2px; }
 .quest-card.is-special .quest-header { font-size: 9.5px; gap: 3px; }
 .quest-card.is-special .quest-special-request { min-height: 0; flex: 1 1 auto; font-size: 9px; line-height: 1.2; }
-.quest-card.is-special .quest-footer { padding-top: 2px; gap: 3px; }
-.quest-card.is-special .quest-reward { font-size: 9px; }
-.quest-card.is-special .quest-deliver, .quest-card.is-special .quest-skip { padding: 2px 5px; font-size: 9px; }
+.quest-card.is-special .quest-footer { padding-top: 3px; gap: 4px; }
+.quest-card.is-special .quest-reward { font-size: 10px; }
+.quest-card.is-special .quest-deliver, .quest-card.is-special .quest-skip { padding: 3px 6px; font-size: 9.5px; }
 .quest-card.is-special .quest-header strong::before { content: "✦ "; color: #B58A3B; }
 .quest-card.is-special .quest-deadline { color: #80602A; }
 .quest-card.is-special .quest-item-name { color: #51432C; }
