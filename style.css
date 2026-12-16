@@ -56,7 +56,14 @@ button {
   box-shadow: 0 2px 6px rgba(43, 76, 126, 0.08);
   display: inline-flex; align-items: center; justify-content: center; gap: 4px;
 }
-button:active { transform: scale(0.96); }
+button:active:not(:disabled) { transform: scale(0.96); }
+button:disabled {
+  opacity: 0.42;
+  filter: grayscale(0.85);
+  cursor: not-allowed;
+  box-shadow: none;
+  transform: none;
+}
 .btn-primary { background: var(--navy-gradient); border-color: #1E375C; color: #FFFFFF; }
 .btn-primary .star-deco { color: #E6D5B8; }
 .btn-sub { background: rgba(255, 255, 255, 0.85); border-color: rgba(43, 76, 126, 0.35); color: var(--accent-ultramarine); }
