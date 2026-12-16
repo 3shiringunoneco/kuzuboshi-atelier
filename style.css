@@ -1098,3 +1098,121 @@ button:disabled {
   .upgrade-actions button { font-size: 10px; }
   .upgrade-cost { font-size: 9px; }
 }
+
+
+/* Layout refinement: let the cauldron lead and group its prediction clearly. */
+#cauldron-panel .cauldron-wrapper {
+  flex: 1 1 0;
+  min-height: 0;
+  padding: 12px 0 16px;
+}
+#cauldron-panel .cauldron-bottom {
+  grid-template-columns: minmax(42px, 0.62fr) minmax(0, 2.25fr) minmax(88px, 0.9fr);
+  align-items: center;
+  gap: 9px;
+  padding: 8px 4px 3px;
+  border-top: 1px solid rgba(200, 178, 142, 0.55);
+}
+#cauldron-panel .potion-preview {
+  align-self: center;
+}
+#cauldron-panel .craft-prediction {
+  min-width: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 5px 10px;
+  padding: 7px 9px;
+  border: 1px solid rgba(200, 178, 142, 0.5);
+  border-radius: 7px;
+  background: rgba(255, 255, 255, 0.56);
+}
+#cauldron-panel .prediction-item {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 10px;
+  line-height: 1.3;
+}
+#cauldron-panel .prediction-item:first-child {
+  grid-column: 1 / -1;
+  padding-bottom: 4px;
+  border-bottom: 1px dashed rgba(200, 178, 142, 0.65);
+}
+#cauldron-panel .prediction-item > span {
+  font-size: 9.5px;
+  color: var(--text-sub);
+}
+#cauldron-panel .prediction-item > strong {
+  font-size: 11.5px;
+  color: var(--accent-ultramarine);
+}
+#cauldron-panel .prediction-item:first-child > strong {
+  font-size: 13px;
+}
+#cauldron-panel .craft-action #btn-craft {
+  min-height: 52px;
+}
+
+/* Quest cards: potion name, delivery condition, then reward. */
+.quest-item-name {
+  gap: 3px;
+  padding: 2px 0;
+}
+.quest-potion-name {
+  font-size: 11.5px;
+  line-height: 1.3;
+}
+.quest-quality-note,
+.quest-special-request {
+  font-size: 10px;
+  line-height: 1.3;
+}
+.quest-card.is-special .quest-special-request {
+  flex: 0 0 auto;
+  font-size: 9.5px;
+  line-height: 1.3;
+}
+.quest-footer {
+  flex-shrink: 0;
+  margin-top: auto;
+  padding-top: 5px;
+}
+.quest-reward {
+  font-size: 10.5px;
+}
+@media (max-width: 780px) {
+  #cauldron-panel .cauldron-wrapper {
+    padding: 4px 0 8px;
+  }
+  #cauldron-panel .cauldron-bottom {
+    grid-template-columns: minmax(34px, 0.55fr) minmax(0, 2fr) minmax(76px, 0.9fr);
+    gap: 5px;
+    padding: 5px 1px 1px;
+  }
+  #cauldron-panel .craft-prediction {
+    gap: 4px 6px;
+    padding: 5px 6px;
+  }
+  #cauldron-panel .prediction-item > span { font-size: 9px; }
+  #cauldron-panel .prediction-item > strong { font-size: 10.5px; }
+  #cauldron-panel .prediction-item:first-child > strong { font-size: 11.5px; }
+  .quest-potion-name { font-size: 10.5px; }
+  .quest-quality-note, .quest-special-request { font-size: 9.5px; }
+  .quest-card.is-special .quest-special-request { font-size: 9px; }
+}
+@media (max-width: 780px) and (orientation: landscape) {
+  #cauldron-panel .cauldron-wrapper { padding: 2px 0 5px; }
+  #cauldron-panel .cauldron-bottom {
+    grid-template-columns: minmax(30px, 0.5fr) minmax(0, 2fr) minmax(70px, 0.9fr);
+    gap: 4px;
+    padding-top: 4px;
+  }
+  #cauldron-panel .craft-prediction { padding: 3px 5px; gap: 3px 5px; }
+  #cauldron-panel .prediction-item > span { font-size: 8.5px; }
+  #cauldron-panel .prediction-item > strong { font-size: 9.5px; }
+  #cauldron-panel .prediction-item:first-child > strong { font-size: 10.5px; }
+  .quest-potion-name { font-size: 9.5px; }
+  .quest-quality-note, .quest-special-request { font-size: 9px; }
+  .quest-card.is-special .quest-special-request { font-size: 8.5px; }
+}
