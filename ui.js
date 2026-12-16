@@ -442,6 +442,9 @@ function renderShelf() {
   el.costUpgradeAp.textContent = state.maxAp >= 5 ? 'MAX' : state.apUpgradeCost.toLocaleString() + ' G';
   const repayAmount = Math.min(10000, state.debt);
   el.costRepayExtra.textContent = state.debt <= 0 ? '完済済' : repayAmount.toLocaleString() + ' G';
+  el.btnUpgradeCauldron.disabled = state.cauldronSize >= 5 || state.money < state.cauldronUpgradeCost;
+  el.btnUpgradeShelf.disabled = state.shelfCapacity >= 8 || state.money < state.shelfUpgradeCost;
+  el.btnUpgradeAp.disabled = state.maxAp >= 5 || state.money < state.apUpgradeCost;
   if (el.flyerCost && el.flyerButton) {
     const hasUnsold = state.shelf.some(potion => potion.isUnsold);
     el.flyerCost.textContent = state.flyerBoostToday ? '配布済み' : '1,000 G';
