@@ -320,9 +320,9 @@ function evaluateCauldron() {
     qualityClass = quality.className;
   }
 
-  // 素材価値：C/M/Yは1マス150G、Wは1マス200G。通常ポーションには品質倍率を適用する。
-  const materialValue = (colorCounts.C + colorCounts.M + colorCounts.Y) * 150 + colorCounts.W * 200;
-  // 物体Xは固定価格。特製エリキシルは品質・個数補正のない固定10,000G。
+  // 素材価値：C/M/Yは1マス300G、Wは1マス400G。通常ポーションには品質倍率を適用する。
+  const materialValue = (colorCounts.C + colorCounts.M + colorCounts.Y) * 300 + colorCounts.W * 400;
+  // 物体Xは固定600G。特製エリキシルは品質・個数補正のない固定20,000G。
   const finalPrice = recipe ? (recipe.isFailure || recipe.isElixir ? recipe.basePrice : Math.round((materialValue * priceMult) / 10) * 10) : 0;
   return { pieces, filledCells, totalCells, isFullPerfect, sortedAttrs, recipe, qualityLabel, sellRate, qualityClass, materialValue, finalPrice };
 }
