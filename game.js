@@ -463,7 +463,7 @@ document.getElementById('btn-end-day').addEventListener('click', () => {
 document.getElementById('btn-next-day').addEventListener('click', () => {
   el.resultModal.style.display = 'none'; state.day += 1; state.ap = state.maxAp;
 
-  state.quests = (state.quests || []).filter(q => q.status !== 'delivered' && state.day <= q.expiresDay);
+  state.quests = (state.quests || []).filter(q => q.status !== 'delivered' && (q.isSpecial || state.day <= q.expiresDay));
   if (!Number.isFinite(state.nextQuestDay)) state.nextQuestDay = state.day;
   let normalQuestArrived = false;
   if (state.day >= state.nextQuestDay) {
@@ -644,7 +644,7 @@ function initGame() {
       }
       if (!Number.isFinite(state.nextQuestDay)) state.nextQuestDay = state.day + 1;
       if (!Number.isFinite(state.specialQuestPending)) state.specialQuestPending = 0;
-      if (!Number.isFinite(state.nextSpecialQuestDay)) state.nextSpecialQuestDay = state.day <= 7 ? 8 : (Math.floor((state.day - 8) / 5) + 1) * 5 + 8;
+      if (!Number.isFinite(state.nextSpecialQuestDay)) state.nextSpecialQuestDay = 12 + (Math.floor((state.day - 12) / 5) + 1) * 5;
       if (!Number.isFinite(state.questIncomeToday)) state.questIncomeToday = 0;
       ensureExtraSystems();
       if (typeof state.flyerBoostToday !== 'boolean') state.flyerBoostToday = false;
