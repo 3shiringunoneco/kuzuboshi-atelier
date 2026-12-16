@@ -315,18 +315,26 @@ function getPlacedPotionColor() {
   const total = Object.values(totals).reduce((sum, count) => sum + count, 0);
   if (!total) return '#FFFFFF';
 
-  // CMYの3色がそろった場合は、配分にかかわらず物体Xの色に固定する。
-  if (totals.fire > 0 && totals.water > 0 && totals.wind > 0 && totals.light === 0) return '#606060';
+  // パステルミスト（C+M+W）は従来どおり、使用色の比率で混色する。
+  const isPastelMist = totals.fire > 0 && totals.water > 0 && totals.light > 0 && totals.wind === 0;
+  if (isPastelMist) {
+    const mixed = [0, 0, 0];
+    Object.keys(totals).forEach(attr => {
+      const weight = totals[attr] / total;
+      colorByAttr[attr].forEach((channel, index) => { mixed[index] += channel * weight; });
+    });
+    return 'rgb(' + mixed.map(channel => Math.round(channel)).join(',') + ')';
+  }
 
-  // 4色すべてを使う特製エリキシルは、主要ボタンと同じネイビーのグラデーションにする。
-  if (totals.fire > 0 && totals.water > 0 && totals.wind > 0 && totals.light > 0) return 'var(--navy-gradient)';
+  // 特製エリキシルの完成条件を満たす場合だけネイビーにする。
+  const isElixir = state.cauldronSize === 5 &&
+    total === 25 &&
+    totals.fire > 0 && totals.water > 0 && totals.wind > 0 && totals.light > 0 &&
+    [totals.fire, totals.water, totals.wind, totals.light].sort((a, b) => a - b).join(',') === '6,6,6,7';
+  if (isElixir) return 'var(--navy-gradient)';
 
-  const mixed = [0, 0, 0];
-  Object.keys(totals).forEach(attr => {
-    const weight = totals[attr] / total;
-    colorByAttr[attr].forEach((channel, index) => { mixed[index] += channel * weight; });
-  });
-  return 'rgb(' + mixed.map(channel => Math.round(channel)).join(',') + ')';
+  // パステルミストと特製エリキシル以外は、すべて物体Xの色にする。
+  return '#606060';
 }
 function updatePotionColorPreview() {
   if (el.potionLiquid) el.potionLiquid.style.background = getPlacedPotionColor();
