@@ -527,7 +527,9 @@ function getQuestQualityRank(label) {
   return found ? found.rank : 0;
 }
 function getQuestReward(quest, potionPrice) {
-  const bonusRate = Number.isFinite(quest.deadlineDays) && quest.deadlineDays <= 2 ? 1.25 : 1.20;
+  const bonusRate = quest.isSpecial
+    ? 2.00
+    : (Number.isFinite(quest.deadlineDays) && quest.deadlineDays <= 2 ? 1.25 : 1.20);
   return Math.round(potionPrice * bonusRate);
 }
 function getQuestRecipe() {
