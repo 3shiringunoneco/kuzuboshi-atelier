@@ -329,7 +329,7 @@ function evaluateCauldron() {
 document.getElementById('btn-gather').addEventListener('click', () => {
   if (state.ap <= 0) { say('warnAp'); return; }
   state.ap -= 1;
-  const count = Math.floor(Math.random() * 3) + 8;
+  const count = Math.floor(Math.random() * 3) + 4;
   state.inventory.push(createRandomHerb(true, true));
   for (let i = 1; i < count; i++) state.inventory.push(createRandomHerb(true, false));
   say('gather'); saveGame(); renderHeader(); renderInventory();
