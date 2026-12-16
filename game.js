@@ -505,6 +505,38 @@ const SPECIAL_QUEST_DIALOGUES = {
   'アリス': '酒場「シャンデリア」のマスター、アリスさんから依頼です！　いつもの斡旋とは違って、直接いただきましたよ。'
 };
 const SPECIAL_QUEST_CLIENTS = Object.keys(SPECIAL_QUEST_DIALOGUES);
+const SPECIAL_QUEST_CARD_LINES = {
+  '里中　蛍': {
+    requestBefore: '今日は仁部と潜る前に、',
+    requestAfter: 'を一本頼む。',
+    deliveryLine: 'これなら次の探索も安心だな。助かった！'
+  },
+  '仁部　蒼時': {
+    requestBefore: '畑仕事の合間に使う、',
+    requestAfter: 'を頼む。',
+    deliveryLine: 'おお、いい出来だ。これで明日も働ける。'
+  },
+  'くずのは': {
+    requestBefore: '在庫確認も兼ねて、',
+    requestAfter: 'を作って。',
+    deliveryLine: 'うん。必要な品質は満たしてる。ありがとう。'
+  },
+  '宮瀬　唯一': {
+    requestBefore: '抜き打ちテストで、',
+    requestAfter: 'を調合しな。',
+    deliveryLine: 'まあ及第点だな'
+  },
+  '魔王城': {
+    requestBefore: '勇者対策に、',
+    requestAfter: 'をご用意いただきたいのです。',
+    deliveryLine: 'これで勇者を迎え撃てます。ご協力に感謝いたします。'
+  },
+  'アリス': {
+    requestBefore: '酒場の常連向けに、',
+    requestAfter: 'を一本お願いできる？',
+    deliveryLine: 'いい仕上がりね。今夜のカウンターに並べておくわ。'
+  }
+};
 const QUEST_QUALITIES = [
   { label: '試作品', rank: 0 },
   { label: '並品', rank: 1 },
@@ -533,7 +565,13 @@ function getQuestReward(quest, potionPrice) {
   return Math.round(potionPrice * bonusRate);
 }
 function getQuestRecipe() {
-  const keys = Object.keys(RECIPES).filter(k => !RECIPES[k].isElixir && !RECIPES[k].isFailure);
+  const keys = Object.keys(RECIPES).filter(k => {
+    const recipe = RECIPES[k];
+    if (recipe.isElixir || recipe.isFailure) return false;
+    if (state.day > 7) return true;
+    const attrs = k.split(':')[0].split('+');
+    return attrs.length > 0 && attrs.every(attr => ['C', 'M', 'Y'].includes(ATTR_NAMES[attr]));
+  });
   return RECIPES[keys[Math.floor(Math.random() * keys.length)]];
 }
 function generateNewQuest() {
@@ -557,9 +595,13 @@ function generateSpecialQuest() {
   if (state.quests.length >= 3) return null;
   const recipe = getQuestRecipe();
   const client = SPECIAL_QUEST_CLIENTS[Math.floor(Math.random() * SPECIAL_QUEST_CLIENTS.length)];
+  const lines = SPECIAL_QUEST_CARD_LINES[client] || {};
   const quest = {
     id: 'special-quest-' + Date.now() + '-' + Math.floor(Math.random() * 100000),
     client, targetName: recipe.name,
+    requestBefore: lines.requestBefore || '',
+    requestAfter: lines.requestAfter || '',
+    deliveryLine: lines.deliveryLine || '',
     qualityLabel: '良品', qualityRank: 2,
     deadlineDays: null, expiresDay: null, isSpecial: true,
     status: 'active'
