@@ -1238,3 +1238,16 @@ button:disabled {
     grid-template-columns: minmax(40px, 0.5fr) minmax(0, 2fr) minmax(70px, 0.9fr);
   }
 }
+
+
+/* Cauldron potion preview: preserve the subtle white inner rim. */
+#cauldron-panel .potion-swatch {
+  background: #FFFFFF;
+}
+#cauldron-panel .potion-swatch-liquid {
+  left: 3px;
+  right: 3px;
+  bottom: 3px;
+  height: calc(50% - 3px);
+  border-radius: 0 0 999px 999px;
+}
