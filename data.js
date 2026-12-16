@@ -23,8 +23,8 @@ const RECIPES = {
   'fire+light+water': { name: 'パステルミスト', basePrice: 6500 },
   'light+water+wind': { name: 'ライムトニック', basePrice: 7200 },
   'fire+light+wind': { name: 'ハニーネクター', basePrice: 8000 },
-  'fire+water+wind': { name: '物体X', basePrice: 100, isFailure: true },
-  'failure': { name: '物体X', basePrice: 100, isFailure: true },
+  'fire+water+wind': { name: '物体X', basePrice: 300, isFailure: true },
+  'failure': { name: '物体X', basePrice: 300, isFailure: true },
   'fire+light+water+wind': { name: '特製エリキシル', basePrice: 10000, isElixir: true }
 };
 const OPENING_SCRIPT = [
