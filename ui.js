@@ -475,7 +475,7 @@ function renderQuest() {
     }
     const matches = state.shelf.filter(p => p.name.trim() === q.targetName.trim() && getQuestQualityRank(p.qualityLabel) >= 2);
     const bestPotion = matches.sort((a, b) => getQuestQualityRank(b.qualityLabel) - getQuestQualityRank(a.qualityLabel))[0];
-    const isUrgentQuest = q.deadlineDays <= 2;
+    const isUrgentQuest = Number.isFinite(q.deadlineDays) && q.deadlineDays <= 2;
     const bonusRate = isUrgentQuest ? 1.25 : 1.20;
     const rewardDescription = isUrgentQuest ? '急ぎのお礼込み' : 'いつもより少し多め';
     const rewardMarkup = bestPotion
@@ -484,8 +484,12 @@ function renderQuest() {
     const action = bestPotion
       ? '<button class="btn-primary quest-deliver" data-quest-id="' + q.id + '">納品する</button>'
       : '<button class="btn-sub quest-skip" data-quest-id="' + q.id + '">見送る</button>';
-    return '<article class="quest-card' + (q.deadlineDays <= 2 ? ' is-urgent' : '') + '">'
-      + '<div class="quest-header"><strong>' + q.client + '</strong><span class="quest-deadline">✦期限あと ' + Math.max(0, q.expiresDay - state.day + 1) + '日</span></div>'
+    const questClasses = 'quest-card' + (q.isSpecial ? ' is-special' : '') + (isUrgentQuest ? ' is-urgent' : '');
+    const deadlineMarkup = q.isSpecial
+      ? '<span class="quest-deadline">✦期限なし</span>'
+      : '<span class="quest-deadline">✦期限あと ' + Math.max(0, q.expiresDay - state.day + 1) + '日</span>';
+    return '<article class="' + questClasses + '">'
+      + '<div class="quest-header"><strong>' + q.client + '</strong>' + deadlineMarkup + '</div>'
       + '<div class="quest-item-name">「' + q.targetName + '」</div>'
       + '<div class="quest-footer"><span class="quest-reward">' + rewardMarkup + '</span>' + action + '</div>'
       + '</article>';
