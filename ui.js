@@ -494,10 +494,10 @@ function renderQuest() {
         : '報酬 ' + rewardDescription;
     const specialLines = q.isSpecial ? (SPECIAL_QUEST_CARD_LINES[q.client] || {}) : {};
     const legacyRequest = (q.requestBefore || specialLines.requestBefore || '')
-      + '「<strong>' + q.targetName + '</strong>」'
+      + '<strong>' + q.targetName + '</strong>'
       + (q.requestAfter || specialLines.requestAfter || '');
     const requestLine = q.requestLine
-      ? q.requestLine.replace('{name}', '<strong>' + q.targetName + '</strong>')
+      ? q.requestLine.replace(/「\{name\}」/g, '<strong>' + q.targetName + '</strong>').replace('{name}', '<strong>' + q.targetName + '</strong>')
       : legacyRequest;
     const itemMarkup = q.isSpecial
       ? '<div class="quest-special-request">' + requestLine + '</div>'
