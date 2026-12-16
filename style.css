@@ -310,7 +310,7 @@ button:disabled {
   box-shadow: inset 0 0 0 2px #F5E9D0;
 }
 .quest-card.is-special .quest-header { color: #80602A; }
-.quest-card.is-special { padding: 4px 6px; gap: 2px; }
+.quest-card.is-special { padding: 6px 8px 5px 10px; gap: 2px; }
 .quest-card.is-special .quest-header { font-size: 9.5px; gap: 3px; }
 .quest-card.is-special .quest-special-request { min-height: 0; flex: 1 1 auto; font-size: 9px; line-height: 1.2; }
 .quest-card.is-special .quest-footer { padding-top: 2px; gap: 3px; }
