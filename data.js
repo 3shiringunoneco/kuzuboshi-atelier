@@ -25,7 +25,7 @@ const RECIPES = {
   'fire+light+wind': { name: 'ハニーネクター', basePrice: 8000 },
   'fire+water+wind': { name: '物体X', basePrice: 100, isFailure: true },
   'failure': { name: '物体X', basePrice: 100, isFailure: true },
-  'fire+light+water+wind': { name: '特製エリキシル', basePrice: 22000, isElixir: true }
+  'fire+light+water+wind': { name: '特製エリキシル', basePrice: 10000, isElixir: true }
 };
 const OPENING_SCRIPT = [
   { speaker: 'くずぼし', text: '「……引っ越し完了っと。今日から私たちのお店がオープンです！」' },
