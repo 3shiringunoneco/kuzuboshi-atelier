@@ -1216,3 +1216,25 @@ button:disabled {
   .quest-quality-note, .quest-special-request { font-size: 9px; }
   .quest-card.is-special .quest-special-request { font-size: 8.5px; }
 }
+
+
+/* Keep the potion color preview fully visible beside the prediction. */
+#cauldron-panel .cauldron-bottom {
+  grid-template-columns: minmax(58px, 0.62fr) minmax(0, 2.25fr) minmax(88px, 0.9fr);
+}
+#cauldron-panel .potion-preview {
+  width: 100%;
+  min-width: 0;
+  flex: initial;
+  justify-self: center;
+}
+@media (max-width: 780px) {
+  #cauldron-panel .cauldron-bottom {
+    grid-template-columns: minmax(44px, 0.55fr) minmax(0, 2fr) minmax(76px, 0.9fr);
+  }
+}
+@media (max-width: 780px) and (orientation: landscape) {
+  #cauldron-panel .cauldron-bottom {
+    grid-template-columns: minmax(40px, 0.5fr) minmax(0, 2fr) minmax(70px, 0.9fr);
+  }
+}
