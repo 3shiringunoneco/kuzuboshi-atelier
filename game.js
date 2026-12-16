@@ -358,11 +358,13 @@ document.getElementById('btn-craft').addEventListener('click', () => {
     '高品質': 'craftHigh',
     '極上': 'craftPerfect'
   };
-  const craftLines = [
-    ...(DIALOGUES.potion[info.recipe.name] || []),
-    ...(DIALOGUES[craftDialogueByQuality[info.qualityLabel]] || []),
-    ...(DIALOGUES.craftCommon || [])
-  ];
+  const craftLines = info.recipe.isFailure
+    ? (DIALOGUES.potion['物体X'] || ['うーん……これは失敗ですね。'])
+    : [
+        ...(DIALOGUES.potion[info.recipe.name] || []),
+        ...(DIALOGUES[craftDialogueByQuality[info.qualityLabel]] || []),
+        ...(DIALOGUES.craftCommon || [])
+      ];
   const selectedCraftLine = craftLines[Math.floor(Math.random() * craftLines.length)];
   if (selectedCraftLine) startDialogueTyping(selectedCraftLine);
   saveGame(); renderHeader(); renderCauldron(); renderShelf(); renderQuest();
