@@ -282,7 +282,7 @@ function evaluateCauldron() {
   if (sortedAttrs.length === 2) {
     const [a, b] = sortedAttrs;
     const colorA = legacyAttrToColor[a], colorB = legacyAttrToColor[b];
-    const dominant = colorCounts[colorA] === colorCounts[colorB] ? 'equal' : (colorCounts[colorA] > colorCounts[colorB] ? a : b);
+    const dominant = Math.abs(colorCounts[colorA] - colorCounts[colorB]) <= 1 ? 'equal' : (colorCounts[colorA] > colorCounts[colorB] ? a : b);
     recipe = RECIPES[comboKey + ':' + dominant] || null;
   } else if (sortedAttrs.length === 3) {
     recipe = RECIPES[comboKey] || RECIPES.failure;
