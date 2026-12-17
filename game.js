@@ -430,7 +430,17 @@ document.getElementById('btn-end-day').addEventListener('click', () => {
   document.getElementById('result-day').textContent = state.day;
   const soldListEl = document.getElementById('sold-potion-list'), unsoldListEl = document.getElementById('unsold-potion-list');
   soldListEl.innerHTML = '';
-  if (sold.length) sold.forEach(p => { const li = document.createElement('li'); li.textContent = p.name + ' ： ' + p.price.toLocaleString() + ' G'; soldListEl.appendChild(li); });
+  if (sold.length) sold.slice(0, 3).forEach((p, index) => {
+    const li = document.createElement('li');
+    li.textContent = p.name + ' ： ' + p.price.toLocaleString() + ' G';
+    if (sold.length > 3 && index === 2) {
+      const more = document.createElement('span');
+      more.className = 'result-list-more';
+      more.textContent = '……他';
+      li.appendChild(more);
+    }
+    soldListEl.appendChild(li);
+  });
   else { const li = document.createElement('li'); li.style.color = 'var(--text-sub)'; li.textContent = '売れたものはありませんでした（0 G）'; soldListEl.appendChild(li); }
   unsoldListEl.innerHTML = '';
   if (unsold.length) unsold.forEach(p => { const li = document.createElement('li'); li.textContent = p.name + ' ： ' + p.price.toLocaleString() + ' G'; unsoldListEl.appendChild(li); });
