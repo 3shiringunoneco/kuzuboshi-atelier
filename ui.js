@@ -368,6 +368,7 @@ function spawnCauldronSparkle(cellElement, colorHex) {
 
 function playPlacedHerbSparkles(herb, row, col) {
   if (!herb || !Array.isArray(herb.shape)) return;
+  const placedCells = [];
   herb.shape.forEach((shapeRow, r) => {
     shapeRow.forEach((filled, c) => {
       if (filled !== 1) return;
@@ -375,8 +376,27 @@ function playPlacedHerbSparkles(herb, row, col) {
         '.grid-cell[data-row="' + (row + r) + '"][data-col="' + (col + c) + '"]'
       );
       if (!cell) return;
-      spawnCauldronSparkle(cell, getComputedStyle(cell).backgroundColor);
+      placedCells.push(cell);
     });
+  });
+
+  const reduceMotion = window.matchMedia &&
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  placedCells.forEach((cell, index) => {
+    const sparkleColor = getComputedStyle(cell).backgroundColor;
+    if (!reduceMotion && typeof cell.animate === 'function') {
+      // 新しく置かれたマスだけを少し上から落とし、着地時に小さく弾ませる。
+      cell.animate([
+        { transform: 'translateY(-20px) scale(0.9)', opacity: 0.55, offset: 0 },
+        { transform: 'translateY(2px) scale(1.04)', opacity: 1, offset: 0.72 },
+        { transform: 'translateY(0) scale(1)', opacity: 1, offset: 1 }
+      ], {
+        duration: 280,
+        delay: index * 24,
+        easing: 'cubic-bezier(0.2, 0.75, 0.3, 1)'
+      });
+    }
+    window.setTimeout(() => spawnCauldronSparkle(cell, sparkleColor), reduceMotion ? 0 : 105 + index * 24);
   });
 }
 
