@@ -491,30 +491,6 @@ button:disabled {
   gap: 8px;
   padding: 6px 2px 2px;
 }
-/* A diagonal white sheen sweeps across the potion when crafting. */
-.potion-swatch::after {
-  content: "";
-  position: absolute;
-  z-index: 3;
-  top: -35%;
-  left: -75%;
-  width: 42%;
-  height: 170%;
-  pointer-events: none;
-  opacity: 0;
-  background: linear-gradient(90deg, rgba(255,255,255,0) 0%, rgba(255,255,255,0.18) 25%, rgba(255,255,255,0.96) 50%, rgba(255,255,255,0.18) 75%, rgba(255,255,255,0) 100%);
-  transform: rotate(35deg);
-}
-.potion-swatch.is-shining::after {
-  animation: potion-sheen 0.68s ease-out both;
-}
-@keyframes potion-sheen {
-  0% { left: -75%; opacity: 0; }
-  12% { opacity: 1; }
-  78% { opacity: 1; }
-  100% { left: 135%; opacity: 0; }
-}
-
 .potion-swatch {
   position: relative;
   width: 48px;
@@ -1334,7 +1310,7 @@ button:disabled {
 }
 
 
-/* Keep the cauldron grid centered in the flexible area and the preview footer at the bottom. */
+/* Stabilize the three workspace columns and remove the cauldron's stretched lower gap. */
 #main-workspace {
   align-items: stretch;
 }
@@ -1343,11 +1319,12 @@ button:disabled {
   height: 100%;
   align-self: stretch;
 }
-#cauldron-panel {
-  justify-content: space-between;
-}
-#cauldron-panel .cauldron-wrapper {
-  flex: 1 1 0;
-  min-height: 0;
-  padding: 8px 0 10px;
+@media (min-width: 901px) {
+  #cauldron-panel {
+    justify-content: flex-start;
+  }
+  #cauldron-panel .cauldron-wrapper {
+    flex: 0 0 auto;
+    padding: 8px 0 10px;
+  }
 }
