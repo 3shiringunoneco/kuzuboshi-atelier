@@ -507,60 +507,36 @@ const SPECIAL_QUEST_DIALOGUES = {
 const SPECIAL_QUEST_CLIENTS = Object.keys(SPECIAL_QUEST_DIALOGUES);
 const SPECIAL_QUEST_CARD_LINES = {
   '里中　蛍': {
-    requestLines: [
-      '遺跡の探索準備で、「{name}」を1つ。',
-      '「{name}」を遺跡の探索用に1つ。'
-    ],
     deliveryLines: [
       '品質がよくて助かります。お釣りはいりません。',
       'お釣りはいりません。……仁部さん、喜ぶかな。'
     ]
   },
   '仁部　蒼時': {
-    requestLines: [
-      '遺跡の探索準備で、「{name}」をお願いしようかな。',
-      '「{name}」を遺跡の探索用に1つ、お願いね。'
-    ],
     deliveryLines: [
       'いつも助かるよ。これで蛍さんも安心だね。',
       'くずぼし印は高品質だね。お釣りはいらないよ。'
     ]
   },
   'くずのは': {
-    requestLines: [
-      '在庫確認も兼ねて、「{name}」を作って。',
-      '品質チェック。「{name}」を作って。'
-    ],
     deliveryLines: [
       '必要な品質は満たしてる。ありがとう。',
       '品質クリア。問題ない。'
     ]
   },
   '宮瀬　唯一': {
-    requestLines: [
-      '抜き打ちテストで、「{name}」を調合しな。',
-      '「{name}」が必要になった。調合できるか？'
-    ],
     deliveryLines: [
       'まあ及第点だな。回復薬になっただけいい。',
       'ちゃんと回復薬だな。及第点だ。'
     ]
   },
   '魔王城': {
-    requestLines: [
-      '勇者様対策に、「{name}」をご用意ください。',
-      '「{name}」をご用意いただきたいのですが。'
-    ],
     deliveryLines: [
       'これで勇者様御一行を存分に、遠慮なく追い払えます。',
       'さすが宮瀬様のお弟子様。品質十分です。'
     ]
   },
   'アリス': {
-    requestLines: [
-      '酒場の常連さん向けに、「{name}」を一本お願いできる？',
-      '急遽、常連さんが「{name}」を欲しいそうなの。'
-    ],
     deliveryLines: [
       'いい仕上がりね。今夜のカウンターに並べておくわ。',
       'いつもありがとう。報酬を少し多めに渡すわね。'
@@ -634,19 +610,14 @@ function generateSpecialQuest() {
   const client = availableClients[Math.floor(Math.random() * availableClients.length)];
   if (state.day <= 7) state.lastSpecialQuestClient = client;
   const lines = SPECIAL_QUEST_CARD_LINES[client] || {};
-  const requestLines = lines.requestLines || [];
   const deliveryLines = lines.deliveryLines || [];
   // 依頼時と納品後のセリフは、それぞれ独立して抽選する（同じ番号同士をセットにしない）。
-  const requestLine = requestLines.length
-    ? requestLines[Math.floor(Math.random() * requestLines.length)]
-    : '';
   const deliveryLine = deliveryLines.length
     ? deliveryLines[Math.floor(Math.random() * deliveryLines.length)]
     : '';
   const quest = {
     id: 'special-quest-' + Date.now() + '-' + Math.floor(Math.random() * 100000),
     client, targetName: recipe.name,
-    requestLine,
     deliveryLine,
     qualityLabel: '良品', qualityRank: 2,
     deadlineDays: null, expiresDay: null, isSpecial: true,
