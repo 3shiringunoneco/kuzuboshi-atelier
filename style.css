@@ -1178,7 +1178,7 @@ button:disabled {
   display: grid;
   grid-template-columns: 58px minmax(0, 1fr) minmax(88px, 0.9fr);
   align-items: center;
-  gap: 8px;
+  gap: 14px;
   padding: 2px 0 1px;
 }
 #cauldron-panel .potion-preview {
@@ -1244,7 +1244,7 @@ button:disabled {
   }
   #cauldron-panel .cauldron-bottom {
     grid-template-columns: 44px minmax(0, 2fr) minmax(76px, 0.9fr);
-    gap: 5px;
+    gap: 9px;
     padding: 2px 0 1px;
   }
   #cauldron-panel .potion-swatch {
@@ -1262,7 +1262,7 @@ button:disabled {
   }
   #cauldron-panel .cauldron-bottom {
     grid-template-columns: 40px minmax(0, 2fr) minmax(70px, 0.9fr);
-    gap: 4px;
+    gap: 7px;
     padding: 2px 0 1px;
   }
   #cauldron-panel .potion-swatch {
