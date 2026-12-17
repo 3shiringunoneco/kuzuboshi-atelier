@@ -509,9 +509,9 @@ function renderQuest() {
       ? '報酬 いつもの倍'
       : bestPotion
         ? '報酬 ' + Math.round(bestPotion.price * bonusRate).toLocaleString() + ' G'
-        : '報酬 通常価格の' + (isUrgentQuest ? '125%' : '120%');
-    const rewardNote = !q.isSpecial
-      ? '<span class="quest-urgent-bonus">' + (isUrgentQuest ? '急ぎのお礼込み' : 'いつもより少し多め') + '</span>'
+        : '報酬 ' + (isUrgentQuest ? '急ぎのお礼込み' : 'いつもより少し多め');
+    const rewardNote = isUrgentQuest && !q.isSpecial && bestPotion
+      ? '<span class="quest-urgent-bonus">急ぎのお礼込み</span>'
       : '';
     const itemMarkup = '<div class="quest-item-name">'
       + '<span class="quest-quality-note">【良品】</span>'
