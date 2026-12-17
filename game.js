@@ -655,7 +655,7 @@ function processSpecialQuestSchedule() {
   }
   if (Math.random() < 0.25 && !generateSpecialQuest()) state.specialQuestPending++;
 }
-function completeQuest(questId) {
+function completeQuest(questId, deferQuestRender = false) {
   const quest = (state.quests || []).find(q => q.id === questId && q.status === 'active');
   if (!quest) return;
   const bestIdx = state.shelf.findIndex(p =>
@@ -670,7 +670,8 @@ function completeQuest(questId) {
   state.questIncomeToday = (state.questIncomeToday || 0) + reward;
   state.questDeliveredToday = (state.questDeliveredToday || 0) + 1;
   say('questComplete');
-  saveGame(); renderHeader(); renderShelf(); renderQuest();
+  saveGame(); renderHeader(); renderShelf(); if (!deferQuestRender) renderQuest();
+  return true;
 }
 function skipQuest(questId) {
   if (!state.quests) return;
