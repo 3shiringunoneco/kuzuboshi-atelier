@@ -262,6 +262,41 @@ function scheduleKuzuboshiBlink() {
   }, 1800 + Math.random() * 1400);
 }
 
+const KUZUBOSHI_HERB_INSERT_LINES = [
+  'よいしょっ',
+  'ぽとんっ',
+  '次はどれかな……',
+  'えいっ',
+  '次はどれを入れましょう？',
+  'いい感じですね',
+  'ぽいぽいっと',
+  'まぜまぜぽいぽいっと',
+  'ふふ、順調です！',
+  'さあ、次の素材も入れましょう！'
+];
+const KUZUBOSHI_HERB_MOVE_LINES = [
+  'もう少し調整……',
+  'これは後で',
+  '別のも試してみましょうか',
+  'うまく繋がらないなあ',
+  'えっと……',
+  'もういちど……'
+];
+let lastHerbInsertLine = '';
+let lastHerbMoveLine = '';
+
+function sayHerbPlacementLine(type) {
+  if (kuzuboshiIdleDialogueTimer) clearTimeout(kuzuboshiIdleDialogueTimer);
+  kuzuboshiIdleDialogueTimer = null;
+  const lines = type === 'move' ? KUZUBOSHI_HERB_MOVE_LINES : KUZUBOSHI_HERB_INSERT_LINES;
+  const previous = type === 'move' ? lastHerbMoveLine : lastHerbInsertLine;
+  const choices = lines.filter(line => line !== previous);
+  const line = choices[Math.floor(Math.random() * choices.length)];
+  if (type === 'move') lastHerbMoveLine = line;
+  else lastHerbInsertLine = line;
+  startDialogueTyping(line);
+}
+
 const KUZUBOSHI_IDLE_LINES = [
   'あと少し入りそうですね',
   'きれいに詰められると気持ちいいですね',
@@ -492,6 +527,7 @@ function placeSelectedHerbAt(row, col) {
     if (typeof playSE === "function") playSE("renkinon");
     selectedHerbId = null;
     saveGame(); renderInventory(); renderCauldron();
+    sayHerbPlacementLine('insert');
   }
 }
 function renderShelf() {
@@ -701,6 +737,7 @@ function commitHerbPlacement(herb, row, col, sourceType) {
   saveGame();
   renderInventory();
   renderCauldron();
+  sayHerbPlacementLine(sourceType === 'placed' ? 'move' : 'insert');
   return true;
 }
 
