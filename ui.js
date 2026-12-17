@@ -728,13 +728,11 @@ function setupHerbDrag(element, herb, options = {}) {
     const target = wasDragging ? getGhostTarget() : null;
     cleanup();
     if (wasDragging) {
-      if (target && commitHerbPlacement(herb, target.row, target.col, sourceType)) {
-        if (sourceType === 'placed') {
-          suppressNextPlacedClick = true;
-          setTimeout(() => { suppressNextPlacedClick = false; }, 500);
-        }
-        return;
+      if (sourceType === 'placed') {
+        suppressNextPlacedClick = true;
+        setTimeout(() => { suppressNextPlacedClick = false; }, 500);
       }
+      if (target && commitHerbPlacement(herb, target.row, target.col, sourceType)) return;
       selectedHerbId = null;
       renderInventory();
       renderCauldron();
