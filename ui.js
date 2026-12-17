@@ -355,7 +355,32 @@ function updatePotionColorPreview() {
 }
 
 
-function renderCauldron() {
+function spawnCauldronSparkle(cellElement, colorHex) {
+  if (!cellElement) return;
+  const burst = document.createElement('div');
+  burst.className = 'cauldron-sparkle-burst';
+  burst.setAttribute('aria-hidden', 'true');
+  if (colorHex) burst.style.setProperty('--sparkle-color', colorHex);
+  burst.innerHTML = '<span>✦</span><span>✦</span><span>✦</span><span>✦</span>';
+  cellElement.appendChild(burst);
+  window.setTimeout(() => burst.remove(), 350);
+}
+
+function playPlacedHerbSparkles(herb, row, col) {
+  if (!herb || !Array.isArray(herb.shape)) return;
+  herb.shape.forEach((shapeRow, r) => {
+    shapeRow.forEach((filled, c) => {
+      if (filled !== 1) return;
+      const cell = el.cauldronGrid.querySelector(
+        '.grid-cell[data-row="' + (row + r) + '"][data-col="' + (col + c) + '"]'
+      );
+      if (!cell) return;
+      spawnCauldronSparkle(cell, getComputedStyle(cell).backgroundColor);
+    });
+  });
+}
+
+function renderCauldron(sparklePlacement = null) {
   const size = state.cauldronSize;
   el.cauldronTitle.innerHTML = '<span class="star-deco">✦</span> 錬金釜（' + getBatchDescription() + '）';
   el.cauldronSizeLabel.textContent = size + ' × ' + size;
@@ -398,6 +423,9 @@ function renderCauldron() {
   el.cauldronGrid.appendChild(starLayer);
   updatePotionColorPreview();
   updateCraftPreview();
+  if (sparklePlacement) {
+    playPlacedHerbSparkles(sparklePlacement.herb, sparklePlacement.row, sparklePlacement.col);
+  }
 }
 function placeSelectedHerbAt(row, col) {
   if (!selectedHerbId) return;
@@ -408,7 +436,7 @@ function placeSelectedHerbAt(row, col) {
     state.placedHerbs.push({ herb, row, col });
     if (typeof playSE === "function") playSE("renkinon");
     selectedHerbId = null;
-    saveGame(); renderInventory(); renderCauldron();
+    saveGame(); renderInventory(); renderCauldron({ herb, row, col });
   }
 }
 function renderShelf() {
@@ -666,7 +694,7 @@ function setupHerbTouchAndDrag(card, herb) {
         state.placedHerbs.push({ herb, row: target.row, col: target.col });
         if (typeof playSE === "function") playSE("renkinon");
         selectedHerbId = null;
-        saveGame(); renderInventory(); renderCauldron();
+        saveGame(); renderInventory(); renderCauldron({ herb, row: target.row, col: target.col });
         return;
       }
       renderInventory();
