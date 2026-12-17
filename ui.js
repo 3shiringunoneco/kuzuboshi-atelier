@@ -451,14 +451,9 @@ function playBrewGatherAnimation(filledCells, previewElement, potionColorHex, on
     }
   });
 
-  // 粒がプレビューに到着してから、既存の調合完了処理と吸収フラッシュを実行する。
+  // 粒がプレビューに到着したら調合完了処理を実行する。プレビュー自体は光らせない。
   window.setTimeout(() => {
     if (onComplete) onComplete();
-    if (potionColorHex) previewElement.style.setProperty('--potion-glow-color', potionColorHex);
-    previewElement.classList.remove('is-absorbed');
-    void previewElement.offsetWidth;
-    previewElement.classList.add('is-absorbed');
-    window.setTimeout(() => previewElement.classList.remove('is-absorbed'), 320);
   }, 630);
 }
 
