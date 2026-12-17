@@ -122,11 +122,14 @@ function chooseExtraEvent() {
  state.lastExtraEvent = event.id;
  return event;
 }
+let resultSkitTypingTimer = null;
 function renderResultSkit(skit, titleEl, textEl) {
+ if (resultSkitTypingTimer) clearTimeout(resultSkitTypingTimer);
+ resultSkitTypingTimer = null;
  titleEl.textContent = skit.title || "";
  textEl.replaceChildren();
  const speakers = skit.chars;
- skit.lines.forEach((line, i) => {
+ const dialogueEntries = skit.lines.map((line, i) => {
    const speaker = skit.speakers ? skit.speakers[i] : speakers[i % speakers.length];
    const row = document.createElement("div");
    const name = document.createElement("span");
@@ -137,10 +140,38 @@ function renderResultSkit(skit, titleEl, textEl) {
    }[speaker] || "");
    name.textContent = speaker;
    const dialogue = document.createElement("span");
-   dialogue.textContent = "「" + line + "」";
+   dialogue.textContent = "「";
    row.append(name, dialogue);
    textEl.appendChild(row);
+   return { line: String(line), dialogue };
  });
+ const punctuation = /^[、。，．！？!?…‥」』）)】]$/;
+ let lineIndex = 0;
+ let charIndex = 0;
+ const typeNextCharacter = () => {
+   if (lineIndex >= dialogueEntries.length) {
+     resultSkitTypingTimer = null;
+     return;
+   }
+   const entry = dialogueEntries[lineIndex];
+   if (charIndex < entry.line.length) {
+     const character = entry.line.charAt(charIndex);
+     entry.dialogue.textContent += character;
+     charIndex += 1;
+     const delay = punctuation.test(character) ? 230 : 85;
+     resultSkitTypingTimer = setTimeout(typeNextCharacter, delay);
+     return;
+   }
+   entry.dialogue.textContent += "」";
+   lineIndex += 1;
+   charIndex = 0;
+   if (lineIndex < dialogueEntries.length) {
+     resultSkitTypingTimer = setTimeout(typeNextCharacter, 320);
+   } else {
+     resultSkitTypingTimer = null;
+   }
+ };
+ if (dialogueEntries.length) typeNextCharacter();
 }
 function chooseResultSkit(context) {
  ensureExtraSystems();
