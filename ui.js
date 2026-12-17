@@ -312,6 +312,16 @@ function getPlacedPotionColor() {
   if (info.recipe && info.recipe.name === '物体X') return '#606060';
   if (info.recipe && info.recipe.name === '特製エリキシル') return 'var(--navy-gradient)';
 
+  // 3色ポーションは指定された専用カラーを使用する。
+  const threeColorPotionColors = {
+    'ライラック雫薬': '#DDDAED',
+    'ライムトニック': '#D1E8CD',
+    'ハニーネクター': '#F9E1B6'
+  };
+  if (info.recipe && threeColorPotionColors[info.recipe.name]) {
+    return threeColorPotionColors[info.recipe.name];
+  }
+
   // 薬草のCMY＋Wの構成比で通常ポーションの色を混ぜる。
   const colorByAttr = {
     C: [101, 199, 208],
