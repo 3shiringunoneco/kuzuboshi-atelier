@@ -212,14 +212,22 @@ function generateRandomShape(maxBlocks, forceSmall = false) {
   cells.forEach(cell => { grid[cell.r - minRow][cell.c - minCol] = 1; });
   return grid;
 }
+function generateStardustShard(shape) {
+  if (Math.random() >= 0.5) return null;
+  const cells = [];
+  shape.forEach((row, r) => row.forEach((value, c) => { if (value === 1) cells.push({ r, c }); }));
+  return cells.length ? cells[Math.floor(Math.random() * cells.length)] : null;
+}
 function createRandomHerb(allowLight = true, forceSmall = false) {
   const attr = drawAttrFromBag(allowLight);
   const maxBlocks = state.cauldronSize === 3 ? 4 : state.cauldronSize === 4 ? 5 : 6;
-  return { id: 'herb-' + (herbIdCounter++), attr, shape: generateRandomShape(maxBlocks, forceSmall) };
+  const shape = generateRandomShape(maxBlocks, forceSmall);
+  return { id: 'herb-' + (herbIdCounter++), attr, shape, shard: generateStardustShard(shape) };
 }
 function createHerbWithAttr(attr, forceSmall = false) {
   const maxBlocks = state.cauldronSize === 3 ? 4 : state.cauldronSize === 4 ? 5 : 6;
-  return { id: 'herb-' + (herbIdCounter++), attr, shape: generateRandomShape(maxBlocks, forceSmall) };
+  const shape = generateRandomShape(maxBlocks, forceSmall);
+  return { id: 'herb-' + (herbIdCounter++), attr, shape, shard: generateStardustShard(shape) };
 }
 function getOccupiedBoard() {
   const size = state.cauldronSize;
@@ -229,7 +237,7 @@ function getOccupiedBoard() {
     for (let r = 0; r < herb.shape.length; r++) {
       for (let c = 0; c < herb.shape[r].length; c++) {
         if (herb.shape[r][c] === 1 && board[row + r] && board[row + r][col + c] !== undefined) {
-          board[row + r][col + c] = { attr: herb.attr, herbId: herb.id };
+          board[row + r][col + c] = { attr: herb.attr, herbId: herb.id, hasShard: !!(herb.shard && herb.shard.r === r && herb.shard.c === c) };
         }
       }
     }
@@ -324,11 +332,23 @@ function evaluateCauldron() {
     qualityClass = quality.className;
   }
 
+  // 星屑の欠片：上下左右で隣接する欠片の組み合わせ1組につき250G。
+  const shardBoard = getOccupiedBoard();
+  let shardPairs = 0;
+  for (let r = 0; r < shardBoard.length; r++) {
+    for (let c = 0; c < shardBoard[r].length; c++) {
+      if (!shardBoard[r][c] || !shardBoard[r][c].hasShard) continue;
+      if (c + 1 < shardBoard[r].length && shardBoard[r][c + 1] && shardBoard[r][c + 1].hasShard) shardPairs++;
+      if (r + 1 < shardBoard.length && shardBoard[r + 1][c] && shardBoard[r + 1][c].hasShard) shardPairs++;
+    }
+  }
+  const stardustBonus = shardPairs * 250;
   // 素材価値：C/M/Yは1マス300G、Wは1マス400G。通常ポーションには品質倍率を適用する。
   const materialValue = (colorCounts.C + colorCounts.M + colorCounts.Y) * 300 + colorCounts.W * 400;
-  // 物体Xは固定600G。特製エリキシルは品質・個数補正のない固定20,000G。
-  const finalPrice = recipe ? (recipe.isFailure || recipe.isElixir ? recipe.basePrice : Math.round((materialValue * priceMult) / 10) * 10) : 0;
-  return { pieces, filledCells, totalCells, isFullPerfect, sortedAttrs, recipe, qualityLabel, sellRate, qualityClass, materialValue, finalPrice };
+  // 星屑の欠片ボーナスは、既存のポーション価格に加算する。
+  const basePrice = recipe ? (recipe.isFailure || recipe.isElixir ? recipe.basePrice : Math.round((materialValue * priceMult) / 10) * 10) : 0;
+  const finalPrice = recipe ? basePrice + stardustBonus : 0;
+  return { pieces, filledCells, totalCells, isFullPerfect, sortedAttrs, recipe, qualityLabel, sellRate, qualityClass, materialValue, stardustBonus, finalPrice };
 }
 document.getElementById('btn-gather').addEventListener('click', () => {
   if (state.ap <= 0) { say('warnAp'); return; }

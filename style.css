@@ -222,7 +222,12 @@ button:disabled {
 .attr-badge[data-attr="wind"] { background: var(--attr-wind-bg); color: var(--attr-wind-text); }
 .attr-badge[data-attr="light"] { background: var(--attr-light-bg); color: var(--attr-light-text); }
 .mino-preview { display: grid; grid-template-columns: repeat(3, 13px); grid-template-rows: repeat(3, 13px); gap: 2px; margin-top: 10px; }
-.mino-cell { width: 13px; height: 13px; border-radius: 3px; }
+.mino-cell { width: 13px; height: 13px; border-radius: 3px; position: relative; }
+.stardust-mark { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: #E6D5B8; font-size: 0.9em; line-height: 1; pointer-events: none; text-shadow: 0 0 2px rgba(255,255,255,.75); }
+.grid-cell .stardust-mark { font-size: clamp(15px, 2.2vw, 22px); }
+.herb-drag-ghost-cell { position: relative; }
+.stardust-awakened { animation: stardust-awaken 900ms ease-in-out both; }
+@keyframes stardust-awaken { 0% { opacity: .25; transform: scale(.72); color: #F5EBD8; text-shadow: 0 0 2px #E6D5B8; } 55% { opacity: 1; transform: scale(1.18); color: #E6D5B8; text-shadow: 0 0 9px rgba(230,213,184,.9); } 100% { opacity: 1; transform: scale(1); color: #E6D5B8; text-shadow: 0 0 3px rgba(230,213,184,.5); } }
 .mino-cell.filled { backdrop-filter: blur(2px); box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.8), 0 1px 2px rgba(0, 0, 0, 0.06); }
 .mino-cell.filled[data-attr="fire"] { background: var(--attr-fire); border: 1px solid var(--attr-fire-border); }
 .mino-cell.filled[data-attr="water"] { background: var(--attr-water); border: 1px solid var(--attr-water-border); }
