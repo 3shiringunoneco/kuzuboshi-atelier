@@ -513,8 +513,8 @@ function renderQuest() {
       : '<button class="btn-sub quest-skip" data-quest-id="' + q.id + '">見送る</button>';
     const questClasses = 'quest-card' + (q.isSpecial ? ' is-special' : '') + (isUrgentQuest ? ' is-urgent' : '');
     const deadlineMarkup = q.isSpecial
-      ? '<span class="quest-deadline">✦期限なし</span>'
-      : '<span class="quest-deadline">✦期限あと ' + Math.max(0, q.expiresDay - state.day + 1) + '日</span>';
+      ? '<span class="quest-deadline">期限なし</span>'
+      : '<span class="quest-deadline">期限あと ' + Math.max(0, q.expiresDay - state.day + 1) + '日</span>';
     return '<article class="' + questClasses + '">'
       + '<div class="quest-header"><strong>' + q.client + '</strong>' + deadlineMarkup + '</div>'
       + itemMarkup
