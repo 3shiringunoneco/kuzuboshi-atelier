@@ -389,24 +389,49 @@ function playBrewGatherAnimation(filledCells, previewElement, potionColorHex, on
   const targetRect = previewElement.getBoundingClientRect();
   const targetX = targetRect.left + targetRect.width / 2;
   const targetY = targetRect.top + targetRect.height / 2;
+  const animations = [];
 
   filledCells.forEach(item => {
     if (!item.element) return;
     const startRect = item.element.getBoundingClientRect();
     const startX = startRect.left + startRect.width / 2;
     const startY = startRect.top + startRect.height / 2;
+    const dx = targetX - startX;
+    const dy = targetY - startY;
     const particle = document.createElement('span');
     particle.className = 'brew-gather-particle';
     particle.textContent = '✦';
     particle.style.left = startX + 'px';
     particle.style.top = startY + 'px';
-    particle.style.setProperty('--dx', (targetX - startX) + 'px');
-    particle.style.setProperty('--dy', (targetY - startY) + 'px');
     if (item.color) particle.style.setProperty('--particle-color', item.color);
     document.body.appendChild(particle);
-    window.setTimeout(() => particle.remove(), 400);
+
+    // Web Animations APIで座標を直接補間し、CSS calcの乗算に依存せず確実に移動させる。
+    if (typeof particle.animate === 'function') {
+      const animation = particle.animate([
+        { transform: 'translate(-50%, -50%) translate(0px, 0px) scale(0.7)', opacity: 1, offset: 0 },
+        { transform: 'translate(-50%, -50%) translate(' + (dx * 0.35) + 'px, ' + (dy * 0.35 - 8) + 'px) scale(1.15)', opacity: 1, offset: 0.35 },
+        { transform: 'translate(-50%, -50%) translate(' + dx + 'px, ' + dy + 'px) scale(0.25)', opacity: 0, offset: 1 }
+      ], {
+        duration: 620,
+        easing: 'cubic-bezier(0.22, 0.75, 0.25, 1)',
+        fill: 'forwards'
+      });
+      animations.push(animation);
+      animation.onfinish = () => particle.remove();
+    } else {
+      // 古いブラウザ向けの簡易フォールバック。
+      particle.style.transition = 'transform 620ms ease, opacity 620ms ease';
+      particle.style.transform = 'translate(-50%, -50%)';
+      requestAnimationFrame(() => {
+        particle.style.transform = 'translate(calc(-50% + ' + dx + 'px), calc(-50% + ' + dy + 'px)) scale(0.25)';
+        particle.style.opacity = '0';
+      });
+      window.setTimeout(() => particle.remove(), 650);
+    }
   });
 
+  // 粒がプレビューに到着してから、既存の調合完了処理と吸収フラッシュを実行する。
   window.setTimeout(() => {
     if (onComplete) onComplete();
     if (potionColorHex) previewElement.style.setProperty('--potion-glow-color', potionColorHex);
@@ -414,7 +439,7 @@ function playBrewGatherAnimation(filledCells, previewElement, potionColorHex, on
     void previewElement.offsetWidth;
     previewElement.classList.add('is-absorbed');
     window.setTimeout(() => previewElement.classList.remove('is-absorbed'), 320);
-  }, 350);
+  }, 630);
 }
 
 function renderCauldron(sparklePlacement = null) {
