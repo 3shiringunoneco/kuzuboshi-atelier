@@ -298,7 +298,7 @@ function scheduleKuzuboshiIdleDialogue() {
     const choices = KUZUBOSHI_IDLE_LINES.filter(line => line !== currentText);
     const line = choices[Math.floor(Math.random() * choices.length)];
     startDialogueTyping(line);
-  }, 5000);
+  }, 3000);
 }
 
 function say(category) {
