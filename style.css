@@ -1341,25 +1341,6 @@ button:disabled {
     opacity: 0;
   }
 }
-.potion-preview.is-absorbed {
-  animation: previewAbsorbFlash 0.3s steps(4, end);
-}
-@keyframes previewAbsorbFlash {
-  0% {
-    transform: scale(1);
-    box-shadow: 0 0 0 0 rgba(255, 255, 255, 0);
-  }
-  40% {
-    transform: scale(1.08);
-    box-shadow: 0 0 0 3px var(--potion-glow-color, rgba(229, 181, 79, 0.55));
-    filter: brightness(1.08);
-  }
-  100% {
-    transform: scale(1);
-    box-shadow: 0 0 0 0 rgba(255, 255, 255, 0);
-    filter: brightness(1);
-  }
-}
 
 /* Stabilize the three workspace columns and remove the cauldron's stretched lower gap. */
 #main-workspace {
