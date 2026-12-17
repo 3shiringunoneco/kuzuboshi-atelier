@@ -35,6 +35,7 @@ let kuzuboshiIsTalking = false;
 let kuzuboshiMouthOpen = false;
 let kuzuboshiBlinkFrame = 0;
 let dialogueTypingTimer = null;
+let kuzuboshiIdleDialogueTimer = null;
 let dialogueFullText = '';
 let dialogueIsTyping = false;
 let kuzuboshiBlinkTimer = null;
@@ -96,6 +97,7 @@ function finishDialogueTyping() {
   clearKuzuboshiExpressionTimers();
   kuzuboshiExpression = 'auto';
   renderKuzuboshiPortrait();
+  scheduleKuzuboshiIdleDialogue();
 }
 
 // セリフの内容から既存画像の表情を選ぶ。該当しない説明文は通常表情(auto)にする。
@@ -258,6 +260,45 @@ function scheduleKuzuboshiBlink() {
       }, 100);
     }, 100);
   }, 1800 + Math.random() * 1400);
+}
+
+const KUZUBOSHI_IDLE_LINES = [
+  'あと少し入りそうですね',
+  'きれいに詰められると気持ちいいですね',
+  'この組み合わせ、どんなお薬になるんでしょう',
+  'うーん……なかなか悩ましいですね',
+  'もう少しで完成しそうですね！',
+  '薬草の中のお星さまは、つなげるとよいみたいです！',
+  'うーん、じっくり考えましょう！',
+  'お茶でも淹れてきましょうか',
+  'そういえば、お昼ご飯は何にしましょう',
+  'んぅ……ちょっと眠くなってきました',
+  'ししょー、今頃どこで何をしているんでしょうね',
+  'くずのはちゃん、何かお手伝いしてくれないかなあ',
+  'クッキーとマフィンだったら……うーん、悩みます',
+  '星屑の欠片をくっつけるといいみたいです',
+  'あっ、ししょーに聞きたいことがあるんだった',
+  '……おなかがすいてきました'
+];
+
+function scheduleKuzuboshiIdleDialogue() {
+  if (kuzuboshiIdleDialogueTimer) clearTimeout(kuzuboshiIdleDialogueTimer);
+  kuzuboshiIdleDialogueTimer = setTimeout(() => {
+    kuzuboshiIdleDialogueTimer = null;
+    const endingOverlay = document.getElementById('ending-overlay');
+    const isBlocked = dialogueIsTyping
+      || (el.resultModal && el.resultModal.style.display === 'flex')
+      || (endingOverlay && endingOverlay.style.display === 'flex');
+    if (isBlocked) {
+      scheduleKuzuboshiIdleDialogue();
+      return;
+    }
+
+    const currentText = el.dialogueText ? el.dialogueText.textContent : '';
+    const choices = KUZUBOSHI_IDLE_LINES.filter(line => line !== currentText);
+    const line = choices[Math.floor(Math.random() * choices.length)];
+    startDialogueTyping(line);
+  }, 10000);
 }
 
 function say(category) {
