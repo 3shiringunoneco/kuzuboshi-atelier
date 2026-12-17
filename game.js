@@ -336,38 +336,56 @@ document.getElementById('btn-gather').addEventListener('click', () => {
 });
 
 document.getElementById('btn-craft').addEventListener('click', () => {
+  const craftButton = document.getElementById('btn-craft');
+  if (craftButton.disabled) return;
   if (state.ap <= 0) { say('warnAp'); return; }
   const info = evaluateCauldron();
   if (!info.recipe) { say('warnRecipe'); return; }
   const freeSlots = state.shelfCapacity - state.shelf.length;
   if (freeSlots <= 0) { say('warnShelf'); return; }
-  state.ap -= 1;
-  // 1個目は必ず完成。棚に2枠以上空きがある場合のみ、釜レベルに応じて2個目を抽選する。
-  const extraPotionChance = info.recipe.isElixir ? 0 : (state.cauldronSize === 3 ? 0 : state.cauldronSize === 4 ? 0.20 : 0.35);
-  const makeCount = 1 + (freeSlots >= 2 && Math.random() < extraPotionChance ? 1 : 0);
-  for (let i = 0; i < makeCount; i++) {
-    state.shelf.push({ id: 'pot-' + (potionIdCounter++), name: info.recipe.name, qualityLabel: info.qualityLabel, price: info.finalPrice, sellRate: info.sellRate, isUnsold: false, color: getPlacedPotionColor() });
-  }
-  state.placedHerbs.length = 0;
-  state.craftedToday = (state.craftedToday || 0) + 1;
-  if (info.recipe.isElixir) state.elixirCraftedToday = true;
-  const craftDialogueByQuality = {
-    '試作品': 'craftPrototype',
-    '並品': 'craftStandard',
-    '良品': 'craftGood',
-    '高品質': 'craftHigh',
-    '極上': 'craftPerfect'
+
+  const potionColor = getPlacedPotionColor();
+  const filledCells = Array.from(document.querySelectorAll('#cauldron-grid .grid-cell.occupied')).map(cell => ({
+    element: cell,
+    color: getComputedStyle(cell).backgroundColor
+  }));
+  const previewElement = document.querySelector('.potion-preview');
+  craftButton.disabled = true;
+
+  const completeCraft = () => {
+    state.ap -= 1;
+    // 1個目は必ず完成。棚に2枠以上空きがある場合のみ、釜レベルに応じて2個目を抽選する。
+    const extraPotionChance = info.recipe.isElixir ? 0 : (state.cauldronSize === 3 ? 0 : state.cauldronSize === 4 ? 0.20 : 0.35);
+    const makeCount = 1 + (freeSlots >= 2 && Math.random() < extraPotionChance ? 1 : 0);
+    for (let i = 0; i < makeCount; i++) {
+      state.shelf.push({ id: 'pot-' + (potionIdCounter++), name: info.recipe.name, qualityLabel: info.qualityLabel, price: info.finalPrice, sellRate: info.sellRate, isUnsold: false, color: potionColor });
+    }
+    state.placedHerbs.length = 0;
+    state.craftedToday = (state.craftedToday || 0) + 1;
+    if (info.recipe.isElixir) state.elixirCraftedToday = true;
+    const craftDialogueByQuality = {
+      '試作品': 'craftPrototype',
+      '並品': 'craftStandard',
+      '良品': 'craftGood',
+      '高品質': 'craftHigh',
+      '極上': 'craftPerfect'
+    };
+    const craftLines = info.recipe.isFailure
+      ? (DIALOGUES.potion['物体X'] || ['うーん……これは失敗ですね。'])
+      : [
+          ...(DIALOGUES.potion[info.recipe.name] || []),
+          ...(DIALOGUES[craftDialogueByQuality[info.qualityLabel]] || []),
+          ...(DIALOGUES.craftCommon || [])
+        ];
+    const selectedCraftLine = craftLines[Math.floor(Math.random() * craftLines.length)];
+    if (selectedCraftLine) startDialogueTyping(selectedCraftLine);
+    saveGame(); renderHeader(); renderCauldron(); renderShelf(); renderQuest();
   };
-  const craftLines = info.recipe.isFailure
-    ? (DIALOGUES.potion['物体X'] || ['うーん……これは失敗ですね。'])
-    : [
-        ...(DIALOGUES.potion[info.recipe.name] || []),
-        ...(DIALOGUES[craftDialogueByQuality[info.qualityLabel]] || []),
-        ...(DIALOGUES.craftCommon || [])
-      ];
-  const selectedCraftLine = craftLines[Math.floor(Math.random() * craftLines.length)];
-  if (selectedCraftLine) startDialogueTyping(selectedCraftLine);
-  saveGame(); renderHeader(); renderCauldron(); renderShelf(); renderQuest();
+
+  playBrewGatherAnimation(filledCells, previewElement, potionColor, () => {
+    completeCraft();
+    craftButton.disabled = false;
+  });
 });
 document.getElementById('btn-upgrade-cauldron').addEventListener('click', () => {
   if (state.cauldronSize >= 5) return;
