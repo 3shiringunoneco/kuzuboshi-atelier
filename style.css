@@ -1263,10 +1263,10 @@ button:disabled {
 
 /* Compact, frameless cauldron preview. */
 #cauldron-panel .potion-swatch {
-  width: 45px;
-  height: 45px;
-  min-width: 45px;
-  flex: 0 0 45px;
+  width: 60px;
+  height: 60px;
+  min-width: 60px;
+  flex: 0 0 60px;
   aspect-ratio: 1 / 1;
   border-radius: 50%;
 }
@@ -1283,4 +1283,13 @@ button:disabled {
 }
 #cauldron-panel .prediction-item:first-child {
   padding-bottom: 3px;
+}
+
+@media (max-width: 780px) {
+  #cauldron-panel .potion-swatch {
+    width: 45px;
+    height: 45px;
+    min-width: 45px;
+    flex-basis: 45px;
+  }
 }
