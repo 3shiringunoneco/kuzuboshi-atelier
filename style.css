@@ -1310,21 +1310,4 @@ button:disabled {
 }
 
 
-/* Stabilize the three workspace columns and remove the cauldron's stretched lower gap. */
-#main-workspace {
-  align-items: stretch;
-}
-#main-workspace > .column-panel {
-  min-height: 0;
-  height: 100%;
-  align-self: stretch;
-}
-@media (min-width: 901px) {
-  #cauldron-panel {
-    justify-content: flex-start;
-  }
-  #cauldron-panel .cauldron-wrapper {
-    flex: 0 0 auto;
-    padding: 8px 0 10px;
-  }
-}
+
