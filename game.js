@@ -345,11 +345,6 @@ document.getElementById('btn-craft').addEventListener('click', () => {
   if (freeSlots <= 0) { say('warnShelf'); return; }
 
   const potionColor = getPlacedPotionColor();
-  const filledCells = Array.from(document.querySelectorAll('#cauldron-grid .grid-cell.occupied')).map(cell => ({
-    element: cell,
-    color: getComputedStyle(cell).backgroundColor
-  }));
-  const previewElement = document.querySelector('.potion-preview');
   craftButton.disabled = true;
 
   const completeCraft = () => {
@@ -382,11 +377,10 @@ document.getElementById('btn-craft').addEventListener('click', () => {
     saveGame(); renderHeader(); renderCauldron(); renderShelf(); renderQuest();
   };
 
-  playBrewGatherAnimation(filledCells, previewElement, potionColor, () => {
-    completeCraft();
-    craftButton.disabled = false;
-  });
+  completeCraft();
+  craftButton.disabled = false;
 });
+
 document.getElementById('btn-upgrade-cauldron').addEventListener('click', () => {
   if (state.cauldronSize >= 5) return;
   if (state.money < state.cauldronUpgradeCost) { say('warnMoney'); return; }
