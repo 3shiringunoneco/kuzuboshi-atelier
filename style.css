@@ -312,9 +312,9 @@ button:disabled {
 .quest-header strong { min-width: 0; overflow-wrap: anywhere; }
 .quest-deadline { margin-left: auto; flex-shrink: 0; color: #8B7B63; font-size: 9px; white-space: nowrap; }
 .quest-card.is-urgent .quest-deadline { color: #2B4C7E; }
-.quest-item-name { display: flex; flex: 1 1 auto; flex-direction: column; align-items: center; justify-content: center; width: 100%; min-height: 0; min-width: 0; color: #514632; text-align: center; overflow: hidden; gap: 2px; }
-.quest-quality-note { font-size: 8.5px; line-height: 1.2; font-weight: normal; }
-.quest-potion-name { max-width: 100%; font-size: 10px; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.quest-item-name { display: flex; flex: 1 1 auto; flex-direction: row; flex-wrap: nowrap; align-items: center; justify-content: center; width: 100%; min-height: 0; min-width: 0; color: #514632; text-align: center; overflow: hidden; gap: 3px; }
+.quest-quality-note { flex: 0 0 auto; font-size: 8.5px; line-height: 1.2; font-weight: normal; white-space: nowrap; }
+.quest-potion-name { min-width: 0; max-width: 100%; font-size: 10px; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .quest-potion-name strong { font-weight: 700; }
 .receipt-dialogue { max-width: 100%; color: #725F43; font-size: 9.5px; line-height: 1.2; text-align: center; overflow-wrap: anywhere; }
 .quest-footer { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; margin-top: auto; padding-top: 4px; border-top: 1px dashed #D6C8B2; gap: 4px; }
