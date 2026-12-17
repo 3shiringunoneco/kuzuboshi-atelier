@@ -1269,3 +1269,42 @@ button:disabled {
   0% { transform: translateX(105%); opacity: 0; }
   100% { transform: translateX(0); opacity: 1; }
 }
+
+/* Attribute-colored sparkle burst on newly placed cauldron cells. */
+.grid-cell { position: relative; }
+.cauldron-sparkle-burst {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 10;
+}
+.cauldron-sparkle-burst span {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  font-size: 11px;
+  line-height: 1;
+  font-weight: bold;
+  color: var(--sparkle-color, #E5B54F);
+  text-shadow: 0 0 2px #FFFFFF;
+  transform: translate(-50%, -50%) scale(0.5);
+  animation: sparkleBurst 0.35s steps(4, end) forwards;
+}
+.cauldron-sparkle-burst span:nth-child(1) { --tx: -16px; --ty: -16px; }
+.cauldron-sparkle-burst span:nth-child(2) { --tx: 16px; --ty: -14px; font-size: 9px; }
+.cauldron-sparkle-burst span:nth-child(3) { --tx: -14px; --ty: 16px; font-size: 9px; }
+.cauldron-sparkle-burst span:nth-child(4) { --tx: 16px; --ty: 16px; }
+@keyframes sparkleBurst {
+  0% {
+    transform: translate(-50%, -50%) scale(0.6);
+    opacity: 1;
+  }
+  50% {
+    transform: translate(calc(-50% + var(--tx) * 0.7), calc(-50% + var(--ty) * 0.7)) scale(1.1);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(calc(-50% + var(--tx)), calc(-50% + var(--ty))) scale(0.4);
+    opacity: 0;
+  }
+}
