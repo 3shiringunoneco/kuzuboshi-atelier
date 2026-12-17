@@ -296,7 +296,7 @@ button:disabled {
 .potion-price { font-weight: bold; font-size: 11px; color: var(--accent-ultramarine); background: #F5F7FA; padding: 1px 6px; border-radius: 6px; border: 1px solid rgba(43, 76, 126, 0.25); white-space: nowrap; }
 .upgrade-actions { display: grid; grid-template-columns: repeat(2, 1fr); gap: 5px; flex-shrink: 0; }
 .upgrade-actions button { font-size: 11px; padding: 5px 4px; flex-direction: column; gap: 1px; line-height: 1.2; }
-.upgrade-cost { font-size: 9.5px; color: var(--text-sub); font-weight: normal; }
+.upgrade-cost { font-size: 9.5px; color: #E6D5B8; font-weight: normal; }
 #result-modal { display: none; position: fixed; inset: 0; overflow: hidden; background: rgba(30, 45, 70, 0.45); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); z-index: 1000; align-items: center; justify-content: center; padding: 12px; }
 .modal-card { width: 100%; max-width: 520px; max-height: 94dvh; overflow: hidden; background: rgba(255, 255, 255, 0.96); border: 2px solid var(--accent-ultramarine); border-radius: 16px; padding: 12px 14px; box-shadow: 0 10px 30px rgba(30, 45, 70, 0.25); display: flex; flex-direction: column; gap: 8px; }
 .modal-header { text-align: center; font-size: 15px; font-weight: bold; color: var(--accent-ultramarine); border-bottom: 1px solid var(--accent-beige); padding-bottom: 5px; }
