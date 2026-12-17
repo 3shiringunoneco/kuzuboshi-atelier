@@ -103,6 +103,24 @@ function getKuzuboshiLineExpression(text) {
   const line = String(text);
 
   // 個別指定：セリフの意味に合わせて既存画像を選ぶ
+  // 調合中の待機セリフ：内容に合わせて既存表情を割り当てる
+  if (line.includes('あと少し入りそうですね')) return 'auto';
+  if (line.includes('きれいに詰められると気持ちいいですね')) return 'soft';
+  if (line.includes('この組み合わせ、どんなお薬になるんでしょう')) return 'soft';
+  if (line.includes('うーん……なかなか悩ましいですね')) return 'idle';
+  if (line.includes('もう少しで完成しそうですね！')) return 'wide';
+  if (line.includes('薬草の中のお星さまは、つなげるとよいみたいです！')) return 'wide';
+  if (line.includes('うーん、じっくり考えましょう！')) return 'idle';
+  if (line.includes('お茶でも淹れてきましょうか')) return 'soft';
+  if (line.includes('そういえば、お昼ご飯は何にしましょう')) return 'soft';
+  if (line.includes('んぅ……ちょっと眠くなってきました')) return 'wakeSoft';
+  if (line.includes('ししょー、今頃どこで何をしているんでしょうね')) return 'soft';
+  if (line.includes('くずのはちゃん、何かお手伝いしてくれないかなあ')) return 'idle';
+  if (line.includes('クッキーとマフィンだったら')) return 'soft';
+  if (line.includes('星屑の欠片をくっつけるといいみたいです')) return 'wide';
+  if (line.includes('あっ、ししょーに聞きたいことがあるんだった')) return 'idle';
+  if (line.includes('……おなかがすいてきました')) return 'soft';
+
   if (line.includes('んぅ……あ、もう朝ですか？')) return 'wake';
   if (line.includes('ふぁぁ……おはようございます……。')) return 'wakeSoft';
   if (line.includes('くずぼしの秘薬')) return 'sweat';
