@@ -1203,3 +1203,6 @@ button:disabled {
   text-align: center;
   overflow-wrap: anywhere;
 }
+
+/* Ensure the quest delivery label uses the beige accent over the primary button style. */
+#quest-panel .quest-deliver { color: #E6D5B8 !important; }
