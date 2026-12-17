@@ -1155,7 +1155,8 @@ button:disabled {
 .quest-footer { border-top: 0; padding-top: 0; }
 .quest-reward { color: #465365; }
 .quest-reward-description { color: #737D89; }
-.quest-deliver, .quest-skip { color: #E6D5B8; }
+.quest-deliver { color: #E6D5B8; }
+.quest-skip { color: #2B4C7E; }
 .quest-empty { background: #FFFFFF; border-color: #E6DCCB; }
 @media (max-width: 780px) {
   .cauldron-bottom {
