@@ -354,13 +354,6 @@ function updatePotionColorPreview() {
   if (el.potionLiquid) el.potionLiquid.style.background = getPlacedPotionColor();
 }
 
-function playPotionPourAnimation() {
-  const liquid = el.potionLiquid;
-  if (!liquid) return;
-  liquid.classList.remove('is-pouring');
-  void liquid.offsetWidth;
-  liquid.classList.add('is-pouring');
-}
 
 function renderCauldron() {
   const size = state.cauldronSize;
@@ -416,7 +409,6 @@ function placeSelectedHerbAt(row, col) {
     if (typeof playSE === "function") playSE("renkinon");
     selectedHerbId = null;
     saveGame(); renderInventory(); renderCauldron();
-    playPotionPourAnimation();
   }
 }
 function renderShelf() {
