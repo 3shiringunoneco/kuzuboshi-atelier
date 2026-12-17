@@ -482,7 +482,6 @@ function renderQuest() {
       if (q.isSpecial) {
         return '<article class="quest-card quest-receipt">'
           + '<div class="receipt-client">' + (q.client || '') + '</div>'
-          + '<div class="receipt-potion-name">' + (q.targetName || '') + '</div>'
           + (q.deliveryLine ? '<div class="receipt-dialogue">' + q.deliveryLine + '</div>' : '')
           + '<div class="receipt-rule"></div>'
           + '<div class="receipt-amount"><span>受取料金</span><strong>' + q.deliveredReward.toLocaleString() + ' G</strong></div>'
