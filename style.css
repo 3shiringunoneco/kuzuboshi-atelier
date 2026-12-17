@@ -138,6 +138,26 @@ button:disabled {
   border: 1.5px solid var(--accent-beige-dark); border-radius: 50%; background: #FFFFFF;
 }
 .potion-swatch-liquid { position: absolute; left: 3px; right: 3px; bottom: 3px; height: calc(50% - 3px); border-radius: 0 0 999px 999px; background: #FFFFFF; }
+.potion-swatch-liquid.is-pouring { animation: potion-liquid-pour 620ms cubic-bezier(.22,.75,.3,1) both; }
+.potion-swatch-liquid.is-pouring::before { content: ''; position: absolute; left: -8%; top: -2px; width: 116%; height: 5px; border-radius: 50%; background: rgba(255,255,255,.48); animation: potion-liquid-ripple 620ms ease-out both; }
+@keyframes potion-liquid-pour {
+  0% { transform: skewX(0deg) scaleY(1); }
+  18% { transform: skewX(-13deg) scaleY(.92) translateY(1px); }
+  38% { transform: skewX(10deg) scaleY(1.08) translateY(-1px); }
+  62% { transform: skewX(-5deg) scaleY(.98); }
+  82% { transform: skewX(2deg) scaleY(1.02); }
+  100% { transform: skewX(0deg) scaleY(1); }
+}
+@keyframes potion-liquid-ripple {
+  0% { transform: translateX(-5px) scaleX(.82); opacity: 0; }
+  22% { opacity: .9; }
+  55% { transform: translateX(4px) scaleX(1.05); opacity: .65; }
+  100% { transform: translateX(0) scaleX(1); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .potion-swatch-liquid.is-pouring,
+  .potion-swatch-liquid.is-pouring::before { animation-duration: 1ms; }
+}
 .potion-swatch-star { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: var(--accent-beige); font-size: 15px; }
 .craft-prediction { min-width: 0; display: flex; flex-direction: column; justify-content: center; gap: 5px; }
 .prediction-item { min-width: 0; display: flex; flex-direction: column; gap: 2px; font-size: 10px; line-height: 1.25; }
