@@ -355,17 +355,6 @@ function updatePotionColorPreview() {
 }
 
 
-function spawnCauldronSparkle(cellElement, colorHex) {
-  if (!cellElement) return;
-  const burst = document.createElement('div');
-  burst.className = 'cauldron-sparkle-burst';
-  burst.setAttribute('aria-hidden', 'true');
-  if (colorHex) burst.style.setProperty('--sparkle-color', colorHex);
-  burst.innerHTML = '<span>✦</span><span>✦</span><span>✦</span><span>✦</span>';
-  cellElement.appendChild(burst);
-  window.setTimeout(() => burst.remove(), 350);
-}
-
 function playPlacedHerbSparkles(herb, row, col) {
   if (!herb || !Array.isArray(herb.shape)) return;
   const placedCells = [];
@@ -383,7 +372,6 @@ function playPlacedHerbSparkles(herb, row, col) {
   const reduceMotion = window.matchMedia &&
     window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   placedCells.forEach((cell, index) => {
-    const sparkleColor = getComputedStyle(cell).backgroundColor;
     if (!reduceMotion && typeof cell.animate === 'function') {
       // 新しく置かれたマスだけを少し上から落とし、着地時に小さく弾ませる。
       cell.animate([
@@ -396,7 +384,6 @@ function playPlacedHerbSparkles(herb, row, col) {
         easing: 'cubic-bezier(0.2, 0.75, 0.3, 1)'
       });
     }
-    window.setTimeout(() => spawnCauldronSparkle(cell, sparkleColor), reduceMotion ? 0 : 105 + index * 24);
   });
 }
 
