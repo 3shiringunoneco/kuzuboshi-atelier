@@ -1115,3 +1115,59 @@ button:disabled {
 .prediction-meta .prediction-item { display: flex; align-items: baseline; justify-content: center; gap: 4px; min-width: 0; font-size: 10px; }
 .prediction-meta .prediction-item > span { font-size: 9px; }
 .prediction-meta .prediction-item > strong { font-size: 10.5px; text-align: left; }
+
+/* Latest layout tuning: cauldron footer and unified quest cards. */
+.cauldron-bottom {
+  grid-template-columns: 58px minmax(0, 1fr) minmax(88px, 1fr);
+  gap: 14px;
+  padding-left: 0;
+  padding-right: 0;
+}
+.potion-preview { min-width: 0; overflow: hidden; }
+.potion-swatch {
+  width: 58px;
+  max-width: 100%;
+  height: auto;
+  aspect-ratio: 1 / 1;
+  flex: 0 1 58px;
+  border-radius: 50%;
+}
+.quest-card {
+  padding-left: 8px;
+  padding-right: 8px;
+  background: #FFFFFF;
+  border: 1px solid #E6DCCB;
+  box-shadow: none;
+  color: #465365;
+}
+.quest-card.is-special {
+  background: #FFFFFF;
+  border-color: #E6DCCB;
+  box-shadow: none;
+}
+.quest-header { color: #2B4C7E; }
+.quest-deadline { color: #737D89; }
+.quest-card.is-urgent .quest-deadline { color: #2B4C7E; font-weight: 700; }
+.quest-item-name {
+  border-bottom: 1px dashed #E6DCCB;
+  color: #465365;
+}
+.quest-footer { border-top: 0; padding-top: 0; }
+.quest-reward { color: #465365; }
+.quest-reward-description { color: #737D89; }
+.quest-deliver, .quest-skip { color: #2B4C7E; }
+.quest-empty { background: #FFFFFF; border-color: #E6DCCB; }
+@media (max-width: 780px) {
+  .cauldron-bottom {
+    grid-template-columns: 44px minmax(0, 1fr) minmax(82px, 1fr);
+    gap: 9px;
+  }
+  .potion-swatch { width: 44px; flex-basis: 44px; }
+}
+@media (max-width: 780px) and (orientation: landscape) {
+  .cauldron-bottom {
+    grid-template-columns: 40px minmax(0, 1fr) minmax(76px, 1fr);
+    gap: 7px;
+  }
+  .potion-swatch { width: 40px; flex-basis: 40px; }
+}
