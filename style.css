@@ -277,24 +277,24 @@ button:disabled {
 .upgrade-actions { display: grid; grid-template-columns: repeat(2, 1fr); gap: 5px; flex-shrink: 0; }
 .upgrade-actions button { font-size: 11px; padding: 5px 4px; flex-direction: column; gap: 1px; line-height: 1.2; }
 .upgrade-cost { font-size: 9.5px; color: var(--text-sub); font-weight: normal; }
-#result-modal { display: none; position: fixed; inset: 0; background: rgba(30, 45, 70, 0.45); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); z-index: 1000; align-items: center; justify-content: center; padding: 12px; }
-.modal-card { width: 100%; max-width: 520px; max-height: 94dvh; overflow-y: auto; overscroll-behavior: contain; background: rgba(255, 255, 255, 0.96); border: 2px solid var(--accent-ultramarine); border-radius: 16px; padding: 12px 14px; box-shadow: 0 10px 30px rgba(30, 45, 70, 0.25); display: flex; flex-direction: column; gap: 8px; }
+#result-modal { display: none; position: fixed; inset: 0; overflow-y: auto; overscroll-behavior: contain; background: rgba(30, 45, 70, 0.45); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); z-index: 1000; align-items: flex-start; justify-content: center; padding: 12px; }
+.modal-card { width: 100%; max-width: 520px; flex: 0 0 auto; margin: auto; background: rgba(255, 255, 255, 0.96); border: 2px solid var(--accent-ultramarine); border-radius: 16px; padding: 12px 14px; box-shadow: 0 10px 30px rgba(30, 45, 70, 0.25); display: flex; flex-direction: column; gap: 8px; }
 .modal-header { text-align: center; font-size: 15px; font-weight: bold; color: var(--accent-ultramarine); border-bottom: 1px solid var(--accent-beige); padding-bottom: 5px; }
-.modal-body { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; min-height: 0; overflow: visible; font-size: 12px; }
+.modal-body { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; font-size: 12px; }
 @media (max-width: 480px) { .modal-body { grid-template-columns: 1fr; } }
 .result-list-box { background: #FAF8F5; border: 1px solid var(--accent-beige); border-radius: 8px; padding: 7px; }
 .result-list-title { font-weight: bold; font-size: 11px; color: var(--accent-ultramarine); margin-bottom: 4px; border-bottom: 1px dashed var(--accent-beige); padding-bottom: 2px; }
 .result-list { list-style: none; display: flex; flex-direction: column; gap: 3px; font-size: 11px; }
 .result-list li { display: flex; justify-content: space-between; }
-.summary-box { grid-column: 1 / -1; min-height: 0; display: flex; flex-direction: column; background: transparent; border: 0; border-radius: 0; padding: 0 10px; }
+.summary-box { grid-column: 1 / -1; display: flex; flex-direction: column; background: transparent; border: 0; border-radius: 0; padding: 0 10px; }
 .summary-box > .summary-row.highlight { flex: 0 0 auto; }
-.summary-scroll { max-height: none; overflow: visible; padding: 5px 2px; }
+.summary-scroll { padding: 5px 2px; }
 .summary-scroll::-webkit-scrollbar { width: 8px; }
 .summary-scroll::-webkit-scrollbar-track { background: rgba(43, 76, 126, 0.08); border-radius: 6px; }
 .summary-scroll::-webkit-scrollbar-thumb { background: rgba(43, 76, 126, 0.45); border-radius: 6px; border: 2px solid rgba(255,255,255,0.6); }
 .summary-row { display: flex; justify-content: space-between; font-size: 11.5px; }
 .summary-row.highlight { font-weight: bold; color: var(--accent-ultramarine); border-top: 1px dashed rgba(43, 76, 126, 0.3); padding-top: 4px; margin-top: 2px; font-size: 12.5px; }
-.modal-footer { text-align: center; }
+
 #btn-next-day { width: 70%; padding: 8px; font-size: 13px; }
 .story-overlay { display: none; position: fixed; inset: 0; background: linear-gradient(135deg, rgba(244, 236, 225, 0.96) 0%, rgba(230, 215, 195, 0.98) 100%); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); z-index: 3000; flex-direction: column; align-items: center; justify-content: center; padding: 16px; cursor: pointer; }
 .op-title-badge { font-size: 14px; font-weight: bold; color: var(--accent-ultramarine); letter-spacing: 1.5px; margin-bottom: 14px; padding: 4px 14px; text-align: center; border-top: 1px solid rgba(43, 76, 126, 0.35); border-bottom: 1px solid rgba(43, 76, 126, 0.35); }
@@ -883,16 +883,14 @@ button:disabled {
 }
 
 
-/* Result report layout: memo-like sales total and skit beside the next-day action. */
+/* Result report layout. The overlay scrolls as one continuous document. */
 .result-total-sales-row {
   padding: 5px 2px 7px;
   margin-bottom: 2px;
   border-bottom: 1px dashed var(--accent-beige-dark);
   font-weight: bold;
 }
-.summary-row:not(.highlight) {
-  padding: 3px 2px 4px;
-}
+.summary-row:not(.highlight) { padding: 3px 2px 4px; }
 .summary-row.highlight {
   border-top: 1px solid var(--accent-beige-dark);
   border-bottom: 0;
@@ -934,10 +932,7 @@ button:disabled {
   white-space: nowrap;
 }
 @media (max-width: 480px) {
-  .modal-footer {
-    grid-template-columns: minmax(0, 1fr) auto;
-    gap: 6px;
-  }
+  .modal-footer { gap: 6px; }
   .result-skit-box { padding: 7px; }
   .result-skit-text { font-size: 10px; }
   #btn-next-day { min-width: 100px; padding: 8px 7px; font-size: 11px; }
@@ -1248,25 +1243,10 @@ button:disabled {
 }
 
 
-/* Result report: keep the full financial summary in normal flow above the dialogue. */
-.modal-body {
-  min-height: auto;
-  align-content: start;
-}
-.summary-box {
-  min-height: max-content;
-}
-.summary-scroll {
-  flex: 0 0 auto;
-}
+/* Result report detail styling. */
 .result-debt-row,
-.result-debt-row #result-debt-paid {
-  color: #9E4747;
-}
-.result-list li {
-  min-width: 0;
-  gap: 6px;
-}
+.result-debt-row #result-debt-paid { color: #9E4747; }
+.result-list li { min-width: 0; gap: 6px; }
 .result-list-more {
   flex: 0 0 auto;
   margin-left: auto;
