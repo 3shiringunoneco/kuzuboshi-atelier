@@ -294,7 +294,12 @@ function renderInventory() {
         cell.className = 'mino-cell';
         cell.style.width = cellPx + 'px';
         cell.style.height = cellPx + 'px';
-        if (herb.shape[r] && herb.shape[r][c] === 1) { cell.classList.add('filled'); cell.dataset.attr = herb.attr; }
+        if (herb.shape[r] && herb.shape[r][c] === 1) {
+          cell.classList.add('filled'); cell.dataset.attr = herb.attr;
+          if (herb.shard && herb.shard.r === r && herb.shard.c === c) {
+            const mark = document.createElement('span'); mark.className = 'stardust-mark'; mark.textContent = '✧'; cell.appendChild(mark);
+          }
+        }
         preview.appendChild(cell);
       }
     }
@@ -371,6 +376,16 @@ function renderCauldron() {
       if (placedData) {
         cell.classList.add('occupied');
         cell.dataset.attr = placedData.attr;
+        if (placedData.hasShard) {
+          const adjacent = [[-1,0],[1,0],[0,-1],[0,1]].some(([dr,dc]) => {
+            const nr = r + dr, nc = c + dc;
+            return !!(board[nr] && board[nr][nc] && board[nr][nc].hasShard);
+          });
+          const mark = document.createElement('span');
+          mark.className = adjacent ? 'stardust-mark stardust-awakened' : 'stardust-mark';
+          mark.textContent = adjacent ? '✦' : '✧';
+          cell.appendChild(mark);
+        }
         cell.title = 'タップで手持ちに戻す';
         cell.addEventListener('click', () => removePlacedHerb(placedData.herbId));
       } else {
@@ -552,12 +567,17 @@ function createHerbDragGhost(herb) {
   ghost.style.gridTemplateRows = 'repeat(' + herb.shape.length + ', ' + cellSize + 'px)';
   ghost.style.gap = '0px';
   ghost.style.padding = '0px';
-  herb.shape.forEach(row => row.forEach(value => {
+  herb.shape.forEach((row, r) => row.forEach((value, c) => {
     const cell = document.createElement('span');
     cell.className = value === 1 ? 'herb-drag-ghost-cell filled' : 'herb-drag-ghost-cell';
     cell.style.width = cellSize + 'px';
     cell.style.height = cellSize + 'px';
-    if (value === 1) cell.dataset.attr = herb.attr;
+    if (value === 1) {
+      cell.dataset.attr = herb.attr;
+      if (herb.shard && herb.shard.r === r && herb.shard.c === c) {
+        const mark = document.createElement('span'); mark.className = 'stardust-mark'; mark.textContent = '✧'; cell.appendChild(mark);
+      }
+    }
     ghost.appendChild(cell);
   }));
   document.body.appendChild(ghost);
