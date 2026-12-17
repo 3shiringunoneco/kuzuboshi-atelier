@@ -496,30 +496,20 @@ function renderQuest() {
     const bestPotion = matches.sort((a, b) => getQuestQualityRank(b.qualityLabel) - getQuestQualityRank(a.qualityLabel))[0];
     const isUrgentQuest = Number.isFinite(q.deadlineDays) && q.deadlineDays <= 2;
     const bonusRate = isUrgentQuest ? 1.25 : 1.20;
-    const rewardDescription = isUrgentQuest ? '急ぎのお礼込み' : 'いつもより少し多め';
     const rewardMarkup = q.isSpecial
       ? '報酬 いつもの倍'
       : bestPotion
         ? '報酬 ' + Math.round(bestPotion.price * bonusRate).toLocaleString() + ' G'
-        : '報酬 ' + rewardDescription;
-    const specialLines = q.isSpecial ? (SPECIAL_QUEST_CARD_LINES[q.client] || {}) : {};
-    const legacyRequest = (q.requestBefore || specialLines.requestBefore || '')
-      + '「<strong>' + q.targetName + '</strong>」'
-      + (q.requestAfter || specialLines.requestAfter || '');
-    const requestLine = q.requestLine
-      ? q.requestLine.replace(/「\{name\}」/g, '<strong>' + q.targetName + '</strong>').replace('{name}', '<strong>' + q.targetName + '</strong>')
-      : legacyRequest;
-    const specialCondition = requestLine
-      .replace(/「<strong>.*?<\/strong>」/g, '指定のポーション')
-      .replace(/<strong>.*?<\/strong>/g, '指定のポーション');
+        : '報酬 ' + (isUrgentQuest ? '急ぎのお礼込み' : 'いつもより少し多め');
+    const rewardNote = isUrgentQuest && !q.isSpecial
+      ? '<span class="quest-urgent-bonus">急ぎのお礼込み</span>'
+      : '';
     const itemMarkup = '<div class="quest-item-name">'
+      + '<span class="quest-quality-note">【良品】</span>'
       + '<span class="quest-potion-name">「<strong>' + q.targetName + '</strong>」</span>'
-      + (q.isSpecial
-        ? '<span class="quest-special-request">' + specialCondition + '</span>'
-        : '<span class="quest-quality-note">品質【良品】以上</span>')
       + '</div>';
     const action = bestPotion
-      ? '<button class="btn-primary quest-deliver" data-quest-id="' + q.id + '">納品する</button>'
+      ? '<button class="btn-primary quest-deliver" data-quest-id="' + q.id + '">納品</button>'
       : '<button class="btn-sub quest-skip" data-quest-id="' + q.id + '">見送る</button>';
     const questClasses = 'quest-card' + (q.isSpecial ? ' is-special' : '') + (isUrgentQuest ? ' is-urgent' : '');
     const deadlineMarkup = q.isSpecial
@@ -528,7 +518,7 @@ function renderQuest() {
     return '<article class="' + questClasses + '">'
       + '<div class="quest-header"><strong>' + q.client + '</strong>' + deadlineMarkup + '</div>'
       + itemMarkup
-      + '<div class="quest-footer"><span class="quest-reward">' + rewardMarkup + '</span>' + action + '</div>'
+      + '<div class="quest-footer"><span class="quest-reward">' + rewardMarkup + rewardNote + '</span>' + action + '</div>'
       + '</article>';
   });
   for (let i = quests.length; i < 3; i++) cards.push('<div class="quest-empty" aria-hidden="true"></div>');
