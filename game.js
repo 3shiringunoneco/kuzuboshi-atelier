@@ -680,7 +680,21 @@ function skipQuest(questId) {
 }
 function setupInitialData() {
   state.attrBag = new Array();
-  state.inventory = [createRandomHerb(false, true), createRandomHerb(false, false), createRandomHerb(false, false), createRandomHerb(false, false)];
+  // 初期所持分はC・M・Yの3色が必ず揃うようにし、4個目だけ重複を許可する。
+  const initialHerbs = [
+    createRandomHerb(false, true),
+    createRandomHerb(false, false),
+    createRandomHerb(false, false),
+    createRandomHerb(false, false)
+  ];
+  const initialAttrs = ['fire', 'water', 'wind'];
+  for (let i = initialAttrs.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [initialAttrs[i], initialAttrs[j]] = [initialAttrs[j], initialAttrs[i]];
+  }
+  initialAttrs.push(['fire', 'water', 'wind'][Math.floor(Math.random() * 3)]);
+  initialHerbs.forEach((herb, index) => { herb.attr = initialAttrs[index]; });
+  state.inventory = initialHerbs;
   state.shelf = new Array();
   state.placedHerbs = new Array();
   state.quests = [];
