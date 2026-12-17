@@ -1126,14 +1126,14 @@ button:disabled {
 }
 
 
-/* Main progression action: warm beige gradient, distinct from navy primary actions. */
-#btn-next-day {
+/* Swap progression button designs: end-day uses beige, next-day keeps the navy primary style. */
+#btn-end-day {
   background: linear-gradient(180deg, #F1E4C8 0%, #E8D8B8 100%);
   border-color: #B58A3B;
   color: #80602A;
   box-shadow: inset 0 0 0 2px #F5E9D0, 0 2px 6px rgba(43, 76, 126, 0.08);
 }
-#btn-next-day .star-deco {
+#btn-end-day .star-deco {
   color: #B58A3B;
 }
 
