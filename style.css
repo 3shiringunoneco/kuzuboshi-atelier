@@ -1251,3 +1251,21 @@ button:disabled {
 }
 
 
+
+
+/* Quest delivery: pull the request away, then slide the receipt into the same slot. */
+.quest-card.is-slide-out {
+  animation: questSlideOut 0.25s steps(5, end) forwards;
+  pointer-events: none;
+}
+.quest-card.is-slide-in {
+  animation: questSlideIn 0.3s steps(6, end) forwards;
+}
+@keyframes questSlideOut {
+  0% { transform: translateX(0); opacity: 1; }
+  100% { transform: translateX(105%); opacity: 0; }
+}
+@keyframes questSlideIn {
+  0% { transform: translateX(105%); opacity: 0; }
+  100% { transform: translateX(0); opacity: 1; }
+}
