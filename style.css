@@ -309,36 +309,23 @@ button:disabled {
   border: 1px solid #B58A3B;
   box-shadow: inset 0 0 0 2px #F5E9D0;
 }
-.quest-card.is-special .quest-header { color: #80602A; }
-.quest-card.is-special { padding: 6px 8px 5px 10px; gap: 2px; }
-.quest-card.is-special .quest-header { font-size: 9.5px; gap: 3px; }
-.quest-card.is-special .quest-special-request { min-height: 0; flex: 1 1 auto; font-size: 9px; line-height: 1.2; }
-.quest-card.is-special .quest-footer { padding-top: 3px; gap: 4px; }
-.quest-card.is-special .quest-reward { font-size: 10px; }
-.quest-card.is-special .quest-deliver, .quest-card.is-special .quest-skip { padding: 3px 6px; font-size: 9.5px; }
-.quest-card.is-special .quest-header strong::before { content: "✦ "; color: #B58A3B; }
-.quest-card.is-special .quest-deadline { color: #80602A; }
-.quest-card.is-special .quest-item-name { color: #51432C; }
-.quest-card.is-special .quest-footer { border-top-color: #C5AA78; }
-.quest-card.is-special .quest-reward { color: #8A6426; }
-.quest-card.is-special .quest-deliver { border-color: #A9823C; }
-
 .quest-card { position: relative; min-width: 0; min-height: 0; padding: 6px 8px 5px 10px; display: flex; flex-direction: column; gap: 4px; border: 1px solid #D9CDBA; border-radius: 7px; background: #F7F1E6; box-shadow: inset 0 0 0 2px #F1E8D9; }
 .quest-card::before { content: none; }
 .quest-card.is-urgent::before { content: none; }
-.quest-header { display: flex; align-items: baseline; gap: 4px; min-width: 0; color: #514632; font-size: 10.5px; }
+.quest-header { display: flex; align-items: baseline; gap: 4px; min-width: 0; padding-bottom: 4px; border-bottom: 1px dashed #D6C8B2; color: #514632; font-size: 10.5px; }
 .quest-header strong { min-width: 0; overflow-wrap: anywhere; }
 .quest-deadline { margin-left: auto; flex-shrink: 0; color: #8B7B63; font-size: 9px; white-space: nowrap; }
 .quest-card.is-urgent .quest-deadline { color: #2B4C7E; }
-.quest-item-name { display: flex; flex: 1 1 auto; flex-direction: column; align-items: center; justify-content: center; width: 100%; min-height: 0; min-width: 0; color: #514632; text-align: center; overflow: hidden; }
-.quest-quality-note { font-size: 9px; line-height: 1.2; font-weight: normal; }
-.quest-potion-name { max-width: 100%; font-size: 10px; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.quest-item-name { display: flex; flex: 1 1 auto; flex-direction: row; align-items: center; justify-content: center; gap: 6px; width: 100%; min-height: 0; min-width: 0; padding: 5px 0; border-bottom: 1px dashed #D6C8B2; color: #514632; text-align: center; overflow: hidden; }
+.quest-quality-note { flex: 0 0 auto; font-size: 9px; line-height: 1.2; font-weight: normal; white-space: nowrap; }
+.quest-potion-name { min-width: 0; max-width: 100%; font-size: 10px; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .quest-potion-name strong { font-weight: 700; }
 .quest-special-request { min-width: 0; color: #51432C; font-size: 9.5px; line-height: 1.35; overflow-wrap: anywhere; }
 .quest-special-request strong { font-weight: 700; }
-.receipt-dialogue { max-width: 100%; color: #725F43; font-size: 9.5px; line-height: 1.2; text-align: center; overflow-wrap: anywhere; }
 .quest-footer { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; margin-top: auto; padding-top: 3px; border-top: 1px dashed #D6C8B2; gap: 4px; }
-.quest-reward { flex: 1 1 auto; min-width: 0; font-size: 10px; font-weight: bold; color: #80652F; }
+.quest-reward { flex: 1 1 auto; min-width: 0; display: flex; align-items: baseline; gap: 5px; font-size: 10px; font-weight: bold; color: #80652F; }
+.quest-reward-label { flex: 0 0 auto; }
+.quest-reward-description { min-width: 0; font-size: 9px; font-weight: normal; }
 .quest-deliver, .quest-skip { flex: 0 0 auto; padding: 3px 6px; font-size: 9.5px; white-space: nowrap; }
 .quest-empty { min-height: 0; border: 1px dashed #D9CDBA; border-radius: 7px; background: #F7F1E6; opacity: .55; }
 .quest-receipt { justify-content: center; align-items: center; gap: 4px; padding: 8px; opacity: .78; }
@@ -939,7 +926,14 @@ button:disabled {
   .cauldron-bottom { gap: 4px; grid-template-columns: 0.7fr 1.6fr 1fr; }
   .potion-swatch { width: 36px; height: 36px; }
   .craft-prediction { gap: 4px; }
-  .prediction-item { font-size: 9px; }
+  .craft-prediction { gap: 5px; }
+.prediction-potion-name { min-width: 0; color: var(--text-main); font-size: 13px; line-height: 1.3; font-weight: bold; text-align: center; overflow-wrap: anywhere; }
+.prediction-divider { width: 100%; border-top: 1px dashed var(--accent-beige-dark); }
+.prediction-meta { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 6px; align-items: baseline; }
+.prediction-meta .prediction-item { display: flex; align-items: baseline; justify-content: center; gap: 4px; min-width: 0; font-size: 10px; }
+.prediction-meta .prediction-item > span { font-size: 9px; }
+.prediction-meta .prediction-item > strong { font-size: 10.5px; text-align: left; }
+.prediction-item { font-size: 9px; }
   .prediction-item > strong { font-size: 10px; }
   .craft-action #btn-craft { min-height: 43px; }
   .craft-button-title { font-size: 9px; }
