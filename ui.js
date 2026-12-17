@@ -479,9 +479,17 @@ function renderQuest() {
   const quests = Array.isArray(state.quests) ? state.quests : [];
   const cards = quests.map(q => {
     if (q.status === 'delivered') {
+      if (q.isSpecial) {
+        return '<article class="quest-card quest-receipt">'
+          + '<div class="receipt-client">' + (q.client || '') + '</div>'
+          + '<div class="receipt-potion-name">' + (q.targetName || '') + '</div>'
+          + (q.deliveryLine ? '<div class="receipt-dialogue">' + q.deliveryLine + '</div>' : '')
+          + '<div class="receipt-rule"></div>'
+          + '<div class="receipt-amount"><span>受取料金</span><strong>' + q.deliveredReward.toLocaleString() + ' G</strong></div>'
+          + '</article>';
+      }
       return '<article class="quest-card quest-receipt">'
         + '<div class="receipt-title">✦ 受領証 ✦</div>'
-        + (q.isSpecial && q.client ? '<div class="receipt-client">' + q.client + '</div>' : '')
         + '<div class="receipt-rule"></div>'
         + '<div class="receipt-amount"><span>受取料金</span><strong>' + q.deliveredReward.toLocaleString() + ' G</strong></div>'
         + '</article>';
@@ -493,7 +501,8 @@ function renderQuest() {
       ? 'いつもの倍'
       : isUrgentQuest ? '急ぎのお礼込み' : 'いつもより少し多め';
     const rewardMarkup = '<span class="quest-reward-label">報酬</span><span class="quest-reward-description">' + rewardDescription + '</span>';
-    const itemMarkup = '<div class="quest-item-name"><span class="quest-quality-note">【良品】</span><span class="quest-potion-name"><strong>' + q.targetName + '</strong></span></div>';
+    const requestLineMarkup = q.isSpecial && q.requestLine ? '<div class="quest-request-line">' + q.requestLine + '</div>' : '';
+    const itemMarkup = '<div class="quest-item-name"><span class="quest-quality-note">【良品】</span><span class="quest-potion-name"><strong>' + q.targetName + '</strong></span></div>' + requestLineMarkup;
     const action = bestPotion
       ? '<button class="btn-primary quest-deliver" data-quest-id="' + q.id + '">納品</button>'
       : '<button class="btn-sub quest-skip" data-quest-id="' + q.id + '">見送る</button>';
