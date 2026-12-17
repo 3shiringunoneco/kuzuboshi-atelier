@@ -347,6 +347,15 @@ document.getElementById('btn-craft').addEventListener('click', () => {
   const potionColor = getPlacedPotionColor();
   craftButton.disabled = true;
 
+  // 調合確定時、完成色プレビューに斜めの白い光を一度走らせる。
+  const potionPreview = document.querySelector('#cauldron-panel .potion-swatch');
+  if (potionPreview) {
+    potionPreview.classList.remove('is-shining');
+    void potionPreview.offsetWidth;
+    potionPreview.classList.add('is-shining');
+    setTimeout(() => potionPreview.classList.remove('is-shining'), 750);
+  }
+
   const completeCraft = () => {
     state.ap -= 1;
     // 1個目は必ず完成。棚に2枠以上空きがある場合のみ、釜レベルに応じて2個目を抽選する。
