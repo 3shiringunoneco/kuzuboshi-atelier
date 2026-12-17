@@ -926,13 +926,6 @@ button:disabled {
   .cauldron-bottom { gap: 4px; grid-template-columns: 0.7fr 1.6fr 1fr; }
   .potion-swatch { width: 36px; height: 36px; }
   .craft-prediction { gap: 4px; }
-  .craft-prediction { gap: 5px; }
-.prediction-potion-name { min-width: 0; color: var(--text-main); font-size: 13px; line-height: 1.3; font-weight: bold; text-align: center; overflow-wrap: anywhere; }
-.prediction-divider { width: 100%; border-top: 1px dashed var(--accent-beige-dark); }
-.prediction-meta { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 6px; align-items: baseline; }
-.prediction-meta .prediction-item { display: flex; align-items: baseline; justify-content: center; gap: 4px; min-width: 0; font-size: 10px; }
-.prediction-meta .prediction-item > span { font-size: 9px; }
-.prediction-meta .prediction-item > strong { font-size: 10.5px; text-align: left; }
 .prediction-item { font-size: 9px; }
   .prediction-item > strong { font-size: 10px; }
   .craft-action #btn-craft { min-height: 43px; }
@@ -1113,3 +1106,12 @@ button:disabled {
 }
 .pwa-install-button[hidden] { display: none; }
 .pwa-install-button:focus-visible { outline: 3px solid #E6D5B8; outline-offset: 3px; }
+
+/* Craft preview: potion name above the quality and estimated price row. */
+  .craft-prediction { gap: 5px; }
+.prediction-potion-name { min-width: 0; color: var(--text-main); font-size: 13px; line-height: 1.3; font-weight: bold; text-align: center; overflow-wrap: anywhere; }
+.prediction-divider { width: 100%; border-top: 1px dashed var(--accent-beige-dark); }
+.prediction-meta { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 6px; align-items: baseline; }
+.prediction-meta .prediction-item { display: flex; align-items: baseline; justify-content: center; gap: 4px; min-width: 0; font-size: 10px; }
+.prediction-meta .prediction-item > span { font-size: 9px; }
+.prediction-meta .prediction-item > strong { font-size: 10.5px; text-align: left; }
