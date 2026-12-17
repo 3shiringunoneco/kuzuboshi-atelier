@@ -28,8 +28,9 @@
 
   if ('serviceWorker' in navigator && location.protocol === 'https:') {
     window.addEventListener('load', () => {
-      navigator.serviceWorker.register('./service-worker.js', { scope: './' })
-        .catch(error => console.error('Service Worker registration failed:', error));
+      navigator.serviceWorker.register('./service-worker.js', { scope: './', updateViaCache: 'none' })
+        .then(registration => registration.update())
+        .catch(error => console.error('Service Worker update failed:', error));
     });
   }
 })();
