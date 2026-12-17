@@ -494,7 +494,7 @@ function renderQuest() {
         ? (q.deliveryLine || ((SPECIAL_QUEST_CARD_LINES[q.client] || {}).deliveryLine || ''))
         : '';
       return '<article class="quest-card quest-receipt">'
-        + '<div class="receipt-title">✦ 受領証 ✦</div>'
+        + (q.isSpecial ? '' : '<div class="receipt-title">✦ 受領証 ✦</div>')
         + (q.isSpecial && q.client ? '<div class="receipt-client">' + q.client + '</div>' : '')
         + '<div class="receipt-rule"></div>'
         + '<div class="receipt-amount"><span>受取料金</span><strong>' + q.deliveredReward.toLocaleString() + ' G</strong></div>'
