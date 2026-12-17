@@ -714,11 +714,13 @@ function setupHerbDrag(element, herb, options = {}) {
     if (wasDragging) moveGhost(x, y);
     const target = wasDragging ? getGhostTarget() : null;
     cleanup();
+    if (sourceType === 'placed' && (wasDragging || wasMoved)) {
+      // ドラッグ開始前に指が動いて長押し判定が解除された場合も、
+      // ブラウザが合成するclickで配置済み素材が回収されないようにする。
+      suppressNextPlacedClick = true;
+      setTimeout(() => { suppressNextPlacedClick = false; }, 500);
+    }
     if (wasDragging) {
-      if (sourceType === 'placed') {
-        suppressNextPlacedClick = true;
-        setTimeout(() => { suppressNextPlacedClick = false; }, 500);
-      }
       if (target && commitHerbPlacement(herb, target.row, target.col, sourceType)) return;
       selectedHerbId = null;
       renderInventory(); renderCauldron();
