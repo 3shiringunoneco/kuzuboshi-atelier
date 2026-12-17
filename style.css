@@ -1310,7 +1310,7 @@ button:disabled {
 }
 
 
-/* Stabilize the three workspace columns and remove the cauldron's stretched lower gap. */
+/* Keep the cauldron grid centered in the flexible area and the preview footer at the bottom. */
 #main-workspace {
   align-items: stretch;
 }
@@ -1319,12 +1319,11 @@ button:disabled {
   height: 100%;
   align-self: stretch;
 }
-@media (min-width: 901px) {
-  #cauldron-panel {
-    justify-content: flex-start;
-  }
-  #cauldron-panel .cauldron-wrapper {
-    flex: 0 0 auto;
-    padding: 8px 0 10px;
-  }
+#cauldron-panel {
+  justify-content: space-between;
+}
+#cauldron-panel .cauldron-wrapper {
+  flex: 1 1 0;
+  min-height: 0;
+  padding: 8px 0 10px;
 }
