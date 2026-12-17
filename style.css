@@ -1246,3 +1246,30 @@ button:disabled {
   #cauldron-panel .prediction-item > strong { font-size: 9.5px; }
   #cauldron-panel .prediction-item:first-child > strong { font-size: 10.5px; }
 }
+
+
+/* Result report: keep the full financial summary in normal flow above the dialogue. */
+.modal-body {
+  min-height: auto;
+  align-content: start;
+}
+.summary-box {
+  min-height: max-content;
+}
+.summary-scroll {
+  flex: 0 0 auto;
+}
+.result-debt-row,
+.result-debt-row #result-debt-paid {
+  color: #9E4747;
+}
+.result-list li {
+  min-width: 0;
+  gap: 6px;
+}
+.result-list-more {
+  flex: 0 0 auto;
+  margin-left: auto;
+  color: var(--text-sub);
+  white-space: nowrap;
+}
