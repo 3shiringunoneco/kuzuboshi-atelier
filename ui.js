@@ -308,6 +308,14 @@ function getPlacedPotionColor() {
   const info = evaluateCauldron();
   if (!state.placedHerbs.length) return '#FFFFFF';
 
+  // 指定されたポーションは個別の完成色を使用する。
+  const fixedPotionColors = {
+    'ライムトニック': '#d1e8cd',
+    'ハニーネクター': '#f9e1b6',
+    'ライラック雫薬': '#dddaed'
+  };
+  if (info.recipe && fixedPotionColors[info.recipe.name]) return fixedPotionColors[info.recipe.name];
+
   // 特別な完成色はポーション名で判定する。
   if (info.recipe && info.recipe.name === '物体X') return '#606060';
   if (info.recipe && info.recipe.name === '特製エリキシル') return 'var(--navy-gradient)';
