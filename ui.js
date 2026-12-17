@@ -380,6 +380,43 @@ function playPlacedHerbSparkles(herb, row, col) {
   });
 }
 
+function playBrewGatherAnimation(filledCells, previewElement, potionColorHex, onComplete) {
+  if (!previewElement || !filledCells || filledCells.length === 0) {
+    if (onComplete) onComplete();
+    return;
+  }
+
+  const targetRect = previewElement.getBoundingClientRect();
+  const targetX = targetRect.left + targetRect.width / 2;
+  const targetY = targetRect.top + targetRect.height / 2;
+
+  filledCells.forEach(item => {
+    if (!item.element) return;
+    const startRect = item.element.getBoundingClientRect();
+    const startX = startRect.left + startRect.width / 2;
+    const startY = startRect.top + startRect.height / 2;
+    const particle = document.createElement('span');
+    particle.className = 'brew-gather-particle';
+    particle.textContent = '✦';
+    particle.style.left = startX + 'px';
+    particle.style.top = startY + 'px';
+    particle.style.setProperty('--dx', (targetX - startX) + 'px');
+    particle.style.setProperty('--dy', (targetY - startY) + 'px');
+    if (item.color) particle.style.setProperty('--particle-color', item.color);
+    document.body.appendChild(particle);
+    window.setTimeout(() => particle.remove(), 400);
+  });
+
+  window.setTimeout(() => {
+    if (onComplete) onComplete();
+    if (potionColorHex) previewElement.style.setProperty('--potion-glow-color', potionColorHex);
+    previewElement.classList.remove('is-absorbed');
+    void previewElement.offsetWidth;
+    previewElement.classList.add('is-absorbed');
+    window.setTimeout(() => previewElement.classList.remove('is-absorbed'), 320);
+  }, 350);
+}
+
 function renderCauldron(sparklePlacement = null) {
   const size = state.cauldronSize;
   el.cauldronTitle.innerHTML = '<span class="star-deco">✦</span> 錬金釜（' + getBatchDescription() + '）';
