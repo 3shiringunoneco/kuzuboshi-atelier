@@ -217,6 +217,10 @@ function createRandomHerb(allowLight = true, forceSmall = false) {
   const maxBlocks = state.cauldronSize === 3 ? 4 : state.cauldronSize === 4 ? 5 : 6;
   return { id: 'herb-' + (herbIdCounter++), attr, shape: generateRandomShape(maxBlocks, forceSmall) };
 }
+function createHerbWithAttr(attr, forceSmall = false) {
+  const maxBlocks = state.cauldronSize === 3 ? 4 : state.cauldronSize === 4 ? 5 : 6;
+  return { id: 'herb-' + (herbIdCounter++), attr, shape: generateRandomShape(maxBlocks, forceSmall) };
+}
 function getOccupiedBoard() {
   const size = state.cauldronSize;
   const board = Array.from({ length: size }, () => Array(size).fill(null));
@@ -616,7 +620,18 @@ function skipQuest(questId) {
 }
 function setupInitialData() {
   state.attrBag = new Array();
-  state.inventory = [createRandomHerb(false, true), createRandomHerb(false, false), createRandomHerb(false, false), createRandomHerb(false, false)];
+  // 初期所持分は最初の3個に基本3属性を1色ずつ保証し、4個目はランダムにする。
+  const startingAttrs = ['fire', 'water', 'wind'];
+  for (let i = startingAttrs.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [startingAttrs[i], startingAttrs[j]] = [startingAttrs[j], startingAttrs[i]];
+  }
+  state.inventory = [
+    createHerbWithAttr(startingAttrs[0], true),
+    createHerbWithAttr(startingAttrs[1], false),
+    createHerbWithAttr(startingAttrs[2], false),
+    createRandomHerb(false, false)
+  ];
   state.shelf = new Array();
   state.placedHerbs = new Array();
   state.quests = [];
