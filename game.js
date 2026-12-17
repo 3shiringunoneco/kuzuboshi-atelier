@@ -480,6 +480,7 @@ document.getElementById('btn-next-day').addEventListener('click', () => {
   processSpecialQuestSchedule();
   saveGame(); renderHeader(); renderQuest();
   if (state.debt <= 0) startEnding();
+  else if (state.specialQuestArrivalClient) startDialogueTyping(SPECIAL_QUEST_DIALOGUES[state.specialQuestArrivalClient]);
   else if (normalQuestArrived) startDialogueTyping('依頼が届きましたよ！');
   else say('newDay');
 });
@@ -502,6 +503,22 @@ const QUEST_CLIENTS = [
 const SPECIAL_QUEST_CLIENTS = [
   '里中　蛍', '仁部　蒼時', 'くずのは', '宮瀬　唯一', '魔王城', 'アリス'
 ];
+const SPECIAL_QUEST_DIALOGUES = {
+  '里中　蛍': '酒場のトップランカー、蛍さんから依頼が来ました！　今日も仁部さんと探検でしょうか。',
+  '仁部　蒼時': '最近農家から転職した、仁部さんから依頼が来ました！　今日も蛍さんと探検でしょうか。',
+  'くずのは': 'アトリエの仲間、くずのはちゃんからの依頼です。依頼じゃなくても作るのになー。',
+  '宮瀬　唯一': 'ししょーから試験を兼ねた依頼をもらいました！　上手に調合できるかな……。',
+  '魔王城': '噂の魔王城、侍女さんからご依頼です！　勇者を追い払うお仕事に使うんでしょうか。',
+  'アリス': '酒場「シャンデリア」のマスター、アリスさんから依頼です！　いつもの斡旋とは違って、直接いただきましたよ。'
+};
+const SPECIAL_QUEST_CARD_LINES = {
+  '里中　蛍': { requestLines: ['遺跡の探索準備で、「{name}」を1つ。', '「{name}」を遺跡の探索用に1つ。'], deliveryLines: ['品質がよくて助かります。お釣りはいりません。', 'お釣りはいりません。……仁部さん、喜ぶかな。'] },
+  '仁部　蒼時': { requestLines: ['遺跡の探索準備で、「{name}」をお願いしようかな。', '「{name}」を遺跡の探索用に1つ、お願いね。'], deliveryLines: ['いつも助かるよ。これで蛍さんも安心だね。', 'くずぼし印は高品質だね。お釣りはいらないよ。'] },
+  'くずのは': { requestLines: ['在庫確認も兼ねて、「{name}」を作って。', '品質チェック。「{name}」を作って。'], deliveryLines: ['必要な品質は満たしてる。ありがとう。', '品質クリア。問題ない。'] },
+  '宮瀬　唯一': { requestLines: ['抜き打ちテストで、「{name}」を調合しな。', '「{name}」が必要になった。調合できるか？'], deliveryLines: ['まあ及第点だな。回復薬になっただけいい。', 'ちゃんと回復薬だな。及第点だ。'] },
+  '魔王城': { requestLines: ['勇者様対策に、「{name}」をご用意ください。', '「{name}」をご用意いただきたいのですが。'], deliveryLines: ['これで勇者様御一行を存分に、遠慮なく追い払えます。', 'さすが宮瀬様のお弟子様。品質十分です。'] },
+  'アリス': { requestLines: ['酒場の常連さん向けに、「{name}」を一本お願いできる？', '急遽、常連さんが「{name}」を欲しいそうなの。'], deliveryLines: ['いい仕上がりね。今夜のカウンターに並べておくわ。', 'いつもありがとう。報酬を少し多めに渡すわね。'] }
+};
 const QUEST_QUALITIES = [
   { label: '試作品', rank: 0 },
   { label: '並品', rank: 1 },
@@ -568,19 +585,26 @@ function generateSpecialQuest() {
   }
   const client = availableClients[Math.floor(Math.random() * availableClients.length)];
   if (state.day <= 7) state.lastSpecialQuestClient = client;
+  const lines = SPECIAL_QUEST_CARD_LINES[client] || {};
+  const requestLines = lines.requestLines || [];
+  const deliveryLines = lines.deliveryLines || [];
+  const requestLine = requestLines.length ? requestLines[Math.floor(Math.random() * requestLines.length)].replace('{name}', recipe.name) : '';
+  const deliveryLine = deliveryLines.length ? deliveryLines[Math.floor(Math.random() * deliveryLines.length)] : '';
   const quest = {
     id: 'special-quest-' + Date.now() + '-' + Math.floor(Math.random() * 100000),
-    client, targetName: recipe.name,
+    client, targetName: recipe.name, requestLine, deliveryLine,
     qualityLabel: '良品', qualityRank: 2,
     deadlineDays: null, expiresDay: null, isSpecial: true,
     status: 'active'
   };
   state.quests.push(quest);
+  state.specialQuestArrivalClient = client;
   return quest;
 }
 function processSpecialQuestSchedule() {
   if (!Number.isFinite(state.specialQuestPending)) state.specialQuestPending = 0;
   if (!Number.isFinite(state.nextSpecialQuestDay)) state.nextSpecialQuestDay = 12;
+  state.specialQuestArrivalClient = null;
 
   if (state.day <= 7) {
     if (!generateSpecialQuest()) state.specialQuestPending++;
