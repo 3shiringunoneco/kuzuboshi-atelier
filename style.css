@@ -1321,7 +1321,7 @@ button:disabled {
   color: var(--particle-color, #E5B54F);
   text-shadow: 0 0 3px #FFFFFF, 0 0 6px var(--particle-color, #E5B54F);
   transform: translate(-50%, -50%) scale(0.8);
-  animation: gatherToPreview 0.38s steps(6, end) forwards;
+  animation: none;
 }
 @keyframes gatherToPreview {
   0% {
