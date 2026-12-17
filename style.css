@@ -1251,3 +1251,14 @@ button:disabled {
   height: calc(50% - 3px);
   border-radius: 0 0 999px 999px;
 }
+
+
+/* Main progression action: warm beige gradient, distinct from navy primary actions. */
+#btn-next-day {
+  background: linear-gradient(180deg, #F4ECE1 0%, #E6D5B8 100%);
+  border-color: #C8B28E;
+  color: var(--accent-ultramarine);
+}
+#btn-next-day .star-deco {
+  color: var(--accent-ultramarine);
+}
