@@ -311,6 +311,7 @@ function say(category) {
 window.addEventListener('load', () => {
   renderKuzuboshiPortrait();
   scheduleKuzuboshiBlink();
+  scheduleKuzuboshiIdleDialogue();
 }, { once: true });
 function renderHeader() {
   el.dayCount.textContent = state.day;
