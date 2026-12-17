@@ -434,11 +434,15 @@ document.getElementById('btn-end-day').addEventListener('click', () => {
   document.getElementById('result-day').textContent = state.day;
   const soldListEl = document.getElementById('sold-potion-list'), unsoldListEl = document.getElementById('unsold-potion-list');
   soldListEl.innerHTML = '';
-  if (sold.length) sold.forEach(p => { const li = document.createElement('li'); li.textContent = p.name + ' ： ' + p.price.toLocaleString() + ' G'; soldListEl.appendChild(li); });
-  else { const li = document.createElement('li'); li.style.color = 'var(--text-sub)'; li.textContent = '売れたものはありませんでした（0 G）'; soldListEl.appendChild(li); }
+  if (sold.length) {
+    sold.slice(0, 2).forEach(p => { const li = document.createElement('li'); li.textContent = p.name + ' ： ' + p.price.toLocaleString() + ' G'; soldListEl.appendChild(li); });
+    if (sold.length >= 3) { const li = document.createElement('li'); li.textContent = '……他'; soldListEl.appendChild(li); }
+  } else { const li = document.createElement('li'); li.style.color = 'var(--text-sub)'; li.textContent = '売れたものはありませんでした（0 G）'; soldListEl.appendChild(li); }
   unsoldListEl.innerHTML = '';
-  if (unsold.length) unsold.forEach(p => { const li = document.createElement('li'); li.textContent = p.name + ' ： ' + p.price.toLocaleString() + ' G'; unsoldListEl.appendChild(li); });
-  else { const li = document.createElement('li'); li.style.color = 'var(--text-sub)'; li.textContent = 'すべて完売しました！'; unsoldListEl.appendChild(li); }
+  if (unsold.length) {
+    unsold.slice(0, 2).forEach(p => { const li = document.createElement('li'); li.textContent = p.name + ' ： ' + p.price.toLocaleString() + ' G'; unsoldListEl.appendChild(li); });
+    if (unsold.length >= 3) { const li = document.createElement('li'); li.textContent = '……他'; unsoldListEl.appendChild(li); }
+  } else { const li = document.createElement('li'); li.style.color = 'var(--text-sub)'; li.textContent = 'すべて完売しました！'; unsoldListEl.appendChild(li); }
   document.getElementById('result-total-sales').textContent = totalSales.toLocaleString() + ' G';
   const questIncomeEl = document.getElementById('result-quest-income');
   if (questIncomeEl) questIncomeEl.textContent = '＋ ' + questIncome.toLocaleString() + ' G';
