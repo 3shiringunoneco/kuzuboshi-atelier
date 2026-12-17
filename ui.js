@@ -386,8 +386,19 @@ function renderCauldron() {
           mark.textContent = adjacent ? '✦' : '✧';
           cell.appendChild(mark);
         }
-        cell.title = 'タップで手持ちに戻す';
-        cell.addEventListener('click', () => removePlacedHerb(placedData.herbId));
+        cell.dataset.herbId = placedData.herbId;
+        cell.title = '長押ししてドラッグで移動／タップで手持ちに戻す';
+        cell.addEventListener('click', (event) => {
+          if (suppressNextPlacedClick) {
+            suppressNextPlacedClick = false;
+            event.preventDefault();
+            event.stopPropagation();
+            return;
+          }
+          removePlacedHerb(placedData.herbId);
+        });
+        const placedItem = state.placedHerbs.find(item => item.herb.id === placedData.herbId);
+        if (placedItem) setupPlacedHerbTouchAndDrag(cell, placedItem);
       } else {
         cell.addEventListener('click', () => placeSelectedHerbAt(r, c));
       }
@@ -558,6 +569,8 @@ function updateCraftPreview() {
   });
 }
 let dragGhost = null;
+let suppressNextPlacedClick = false;
+
 function createHerbDragGhost(herb) {
   const boardCell = el.cauldronGrid.querySelector('.grid-cell');
   const cellSize = boardCell ? boardCell.getBoundingClientRect().width : 32;
@@ -583,12 +596,63 @@ function createHerbDragGhost(herb) {
   document.body.appendChild(ghost);
   return ghost;
 }
-function setupHerbTouchAndDrag(card, herb) {
+
+function isHerbInsideCauldron(herb, startRow, startCol) {
+  for (let r = 0; r < herb.shape.length; r++) {
+    for (let c = 0; c < herb.shape[r].length; c++) {
+      if (herb.shape[r][c] !== 1) continue;
+      const row = startRow + r, col = startCol + c;
+      if (row < 0 || col < 0 || row >= state.cauldronSize || col >= state.cauldronSize) return false;
+    }
+  }
+  return true;
+}
+
+function getOverlappingPlacedHerbIds(herb, startRow, startCol, ignoreHerbId) {
+  const targetCells = new Set();
+  herb.shape.forEach((row, r) => row.forEach((value, c) => {
+    if (value === 1) targetCells.add((startRow + r) + ',' + (startCol + c));
+  }));
+  const overlapping = new Set();
+  state.placedHerbs.forEach(item => {
+    if (item.herb.id === ignoreHerbId) return;
+    item.herb.shape.forEach((row, r) => row.forEach((value, c) => {
+      if (value === 1 && targetCells.has((item.row + r) + ',' + (item.col + c))) overlapping.add(item.herb.id);
+    }));
+  });
+  return overlapping;
+}
+
+function commitHerbPlacement(herb, row, col, sourceType) {
+  if (!isHerbInsideCauldron(herb, row, col)) return false;
+  const overlaps = getOverlappingPlacedHerbIds(herb, row, col, sourceType === 'placed' ? herb.id : null);
+  const displaced = [];
+  state.placedHerbs = state.placedHerbs.filter(item => {
+    if (overlaps.has(item.herb.id) || (sourceType === 'placed' && item.herb.id === herb.id)) {
+      if (overlaps.has(item.herb.id)) displaced.push(item.herb);
+      return false;
+    }
+    return true;
+  });
+  if (sourceType === 'inventory') state.inventory = state.inventory.filter(item => item.id !== herb.id);
+  state.inventory.push(...displaced);
+  state.placedHerbs.push({ herb, row, col });
+  if (typeof playSE === 'function') playSE('renkinon');
+  selectedHerbId = null;
+  saveGame();
+  renderInventory();
+  renderCauldron();
+  return true;
+}
+
+function setupHerbDrag(element, herb, options = {}) {
   let startX = 0, startY = 0, isDragging = false, moved = false, holdTimer = null;
   let previewStartLeft = 0, previewStartTop = 0, ghostLeft = 0, ghostTop = 0;
+  const sourceType = options.sourceType || 'inventory';
   const cleanup = () => {
     clearTimeout(holdTimer);
-    card.style.opacity = '1';
+    if (sourceType === 'inventory') element.style.opacity = '1';
+    else el.cauldronGrid.querySelectorAll('.grid-cell[data-herb-id="' + herb.id + '"]').forEach(cell => { cell.style.opacity = '1'; });
     window.removeEventListener('touchmove', onTouchMove);
     window.removeEventListener('touchend', onTouchEnd);
     window.removeEventListener('mousemove', onMouseMove);
@@ -598,7 +662,6 @@ function setupHerbTouchAndDrag(card, herb) {
   };
   const moveGhost = (x, y) => {
     if (!dragGhost) return;
-    // 小さいテトリミノプレビューの左上を起点に、指の移動量だけゴーストを動かす。
     ghostLeft = previewStartLeft + (x - startX);
     ghostTop = previewStartTop + (y - startY);
     dragGhost.style.left = ghostLeft + 'px';
@@ -610,25 +673,30 @@ function setupHerbTouchAndDrag(card, herb) {
     const cell = el.cauldronGrid.querySelector('.grid-cell');
     if (!cell) return null;
     const cellSize = cell.getBoundingClientRect().width;
-    const col = Math.round((ghostLeft - gridRect.left) / cellSize);
-    const row = Math.round((ghostTop - gridRect.top) / cellSize);
-    if (row < 0 || col < 0 || row >= state.cauldronSize || col >= state.cauldronSize) return null;
-    return { row, col };
+    return { col: Math.round((ghostLeft - gridRect.left) / cellSize), row: Math.round((ghostTop - gridRect.top) / cellSize) };
   };
   const updatePlacementPreview = () => {
     const target = getGhostTarget();
-    if (target) highlightTargetCellsAt(target.row, target.col, herb);
+    if (target) highlightTargetCellsAt(target.row, target.col, herb, sourceType === 'placed' ? herb.id : null);
     else clearHighlights();
   };
   const beginDrag = (x, y) => {
     isDragging = true;
     selectedHerbId = herb.id;
     if (navigator.vibrate) navigator.vibrate(20);
-    card.style.opacity = '0.35';
-    const preview = card.querySelector('.mino-preview');
-    const previewRect = preview ? preview.getBoundingClientRect() : card.getBoundingClientRect();
-    previewStartLeft = previewRect.left;
-    previewStartTop = previewRect.top;
+    if (sourceType === 'inventory') {
+      element.style.opacity = '0.35';
+      const preview = element.querySelector('.mino-preview');
+      const rect = preview ? preview.getBoundingClientRect() : element.getBoundingClientRect();
+      previewStartLeft = rect.left; previewStartTop = rect.top;
+    } else {
+      const rect = el.cauldronGrid.getBoundingClientRect();
+      const boardCell = el.cauldronGrid.querySelector('.grid-cell');
+      const cellSize = boardCell ? boardCell.getBoundingClientRect().width : 32;
+      previewStartLeft = rect.left + options.placedItem.col * cellSize;
+      previewStartTop = rect.top + options.placedItem.row * cellSize;
+      el.cauldronGrid.querySelectorAll('.grid-cell[data-herb-id="' + herb.id + '"]').forEach(cell => { cell.style.opacity = '0.35'; });
+    }
     dragGhost = createHerbDragGhost(herb);
     moveGhost(x, y);
     updatePlacementPreview();
@@ -639,8 +707,7 @@ function setupHerbTouchAndDrag(card, herb) {
       return;
     }
     if (ev && ev.cancelable) ev.preventDefault();
-    moveGhost(x, y);
-    updatePlacementPreview();
+    moveGhost(x, y); updatePlacementPreview();
   };
   const handleEnd = (x, y) => {
     const wasDragging = isDragging;
@@ -649,39 +716,37 @@ function setupHerbTouchAndDrag(card, herb) {
     const target = wasDragging ? getGhostTarget() : null;
     cleanup();
     if (wasDragging) {
-      if (target && canPlace(herb, target.row, target.col)) {
-        state.inventory = state.inventory.filter(h => h.id !== herb.id);
-        state.placedHerbs.push({ herb, row: target.row, col: target.col });
-        if (typeof playSE === "function") playSE("renkinon");
-        selectedHerbId = null;
-        saveGame(); renderInventory(); renderCauldron();
-        return;
+      if (sourceType === 'placed') {
+        suppressNextPlacedClick = true;
+        setTimeout(() => { suppressNextPlacedClick = false; }, 500);
       }
-      renderInventory();
-    } else if (!wasMoved) {
+      if (target && commitHerbPlacement(herb, target.row, target.col, sourceType)) return;
+      selectedHerbId = null;
+      renderInventory(); renderCauldron();
+    } else if (!wasMoved && sourceType === 'inventory') {
       selectedHerbId = (selectedHerbId === herb.id) ? null : herb.id;
       renderInventory();
     }
   };
-  const onTouchMove = (ev) => { const t = ev.touches[0]; handleMove(t.clientX, t.clientY, ev); };
-  const onTouchEnd = (ev) => { const t = ev.changedTouches[0]; handleEnd(t.clientX, t.clientY); };
-  const onMouseMove = (ev) => handleMove(ev.clientX, ev.clientY, ev);
-  const onMouseUp = (ev) => handleEnd(ev.clientX, ev.clientY);
-  card.addEventListener('touchstart', (ev) => {
-    const t = ev.touches[0];
-    startX = t.clientX; startY = t.clientY; isDragging = false; moved = false;
+  const onTouchMove = ev => { const t = ev.touches[0]; handleMove(t.clientX, t.clientY, ev); };
+  const onTouchEnd = ev => { const t = ev.changedTouches[0]; handleEnd(t.clientX, t.clientY); };
+  const onMouseMove = ev => handleMove(ev.clientX, ev.clientY, ev);
+  const onMouseUp = ev => handleEnd(ev.clientX, ev.clientY);
+  element.addEventListener('touchstart', ev => {
+    const t = ev.touches[0]; startX = t.clientX; startY = t.clientY; isDragging = false; moved = false;
     holdTimer = setTimeout(() => beginDrag(startX, startY), 150);
-    window.addEventListener('touchmove', onTouchMove, { passive: false });
-    window.addEventListener('touchend', onTouchEnd);
+    window.addEventListener('touchmove', onTouchMove, { passive: false}); window.addEventListener('touchend', onTouchEnd);
   }, { passive: true });
-  card.addEventListener('mousedown', (ev) => {
+  element.addEventListener('mousedown', ev => {
     if (ev.button !== 0) return;
     startX = ev.clientX; startY = ev.clientY; isDragging = false; moved = false;
     holdTimer = setTimeout(() => beginDrag(startX, startY), 120);
-    window.addEventListener('mousemove', onMouseMove);
-    window.addEventListener('mouseup', onMouseUp);
+    window.addEventListener('mousemove', onMouseMove); window.addEventListener('mouseup', onMouseUp);
   });
 }
+
+function setupHerbTouchAndDrag(card, herb) { setupHerbDrag(card, herb, { sourceType: 'inventory' }); }
+function setupPlacedHerbTouchAndDrag(cell, placedItem) { setupHerbDrag(cell, placedItem.herb, { sourceType: 'placed', placedItem }); }
 function getCellAtPoint(x, y) {
   const elem = document.elementFromPoint(x, y);
   return elem ? elem.closest('.grid-cell') : null;
@@ -692,9 +757,9 @@ function clearHighlights() {
     delete cell.dataset.previewAttr;
   });
 }
-function highlightTargetCellsAt(startRow, startCol, herb) {
+function highlightTargetCellsAt(startRow, startCol, herb, ignoreHerbId = null) {
   clearHighlights();
-  const valid = canPlace(herb, startRow, startCol);
+  const valid = isHerbInsideCauldron(herb, startRow, startCol);
   for (let r = 0; r < herb.shape.length; r++) {
     for (let c = 0; c < herb.shape[r].length; c++) {
       if (herb.shape[r][c] !== 1) continue;
