@@ -348,6 +348,16 @@ document.getElementById('btn-craft').addEventListener('click', () => {
   craftButton.disabled = true;
 
   const completeCraft = () => {
+    const potionPreview = document.querySelector('#cauldron-panel .potion-swatch');
+    if (potionPreview) {
+      potionPreview.classList.remove('is-shine-sweeping');
+      void potionPreview.offsetWidth;
+      potionPreview.classList.add('is-shine-sweeping');
+      potionPreview.addEventListener('animationend', () => {
+        potionPreview.classList.remove('is-shine-sweeping');
+      }, { once: true });
+    }
+
     state.ap -= 1;
     // 1個目は必ず完成。棚に2枠以上空きがある場合のみ、釜レベルに応じて2個目を抽選する。
     const extraPotionChance = info.recipe.isElixir ? 0 : (state.cauldronSize === 3 ? 0 : state.cauldronSize === 4 ? 0.20 : 0.35);
