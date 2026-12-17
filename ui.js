@@ -476,6 +476,16 @@ function renderShelf() {
   }
 }
 function renderAll() { renderHeader(); renderInventory(); renderCauldron(); renderShelf(); renderQuest(); }
+function renderQuestReceiptContents(q) {
+  const deliveryLine = q.isSpecial
+    ? (q.deliveryLine || ((SPECIAL_QUEST_CARD_LINES[q.client] || {}).deliveryLine || ''))
+    : '';
+  return (q.isSpecial ? '' : '<div class="receipt-title">✦ 受領証 ✦</div>')
+    + (q.isSpecial && q.client ? '<div class="receipt-client">' + q.client + '</div>' : '')
+    + '<div class="receipt-rule"></div>'
+    + '<div class="receipt-amount"><span>受取料金</span><strong>' + q.deliveredReward.toLocaleString() + ' G</strong></div>'
+    + (deliveryLine ? '<div class="receipt-dialogue">' + deliveryLine + '</div>' : '');
+}
 function renderQuest() {
   const box = document.getElementById('quest-box');
   if (!box) return;
@@ -486,11 +496,7 @@ function renderQuest() {
         ? (q.deliveryLine || ((SPECIAL_QUEST_CARD_LINES[q.client] || {}).deliveryLine || ''))
         : '';
       return '<article class="quest-card quest-receipt">'
-        + (q.isSpecial ? '' : '<div class="receipt-title">✦ 受領証 ✦</div>')
-        + (q.isSpecial && q.client ? '<div class="receipt-client">' + q.client + '</div>' : '')
-        + '<div class="receipt-rule"></div>'
-        + '<div class="receipt-amount"><span>受取料金</span><strong>' + q.deliveredReward.toLocaleString() + ' G</strong></div>'
-        + (deliveryLine ? '<div class="receipt-dialogue">' + deliveryLine + '</div>' : '')
+        + renderQuestReceiptContents(q)
         + '</article>';
     }
     const matches = state.shelf.filter(p => p.name.trim() === q.targetName.trim() && getQuestQualityRank(p.qualityLabel) >= 2);
@@ -524,7 +530,26 @@ function renderQuest() {
   });
   for (let i = quests.length; i < 3; i++) cards.push('<div class="quest-empty" aria-hidden="true"></div>');
   box.innerHTML = cards.join('');
-  box.querySelectorAll('.quest-deliver').forEach(btn => btn.addEventListener('click', () => completeQuest(btn.dataset.questId)));
+  box.querySelectorAll('.quest-deliver').forEach(btn => btn.addEventListener('click', () => {
+    const card = btn.closest('.quest-card');
+    if (!card || card.classList.contains('is-slide-out')) return;
+    btn.disabled = true;
+    card.classList.add('is-slide-out');
+    const questId = btn.dataset.questId;
+    window.setTimeout(() => {
+      const completed = completeQuest(questId, true);
+      const quest = (state.quests || []).find(q => q.id === questId && q.status === 'delivered');
+      if (!completed || !quest) {
+        card.classList.remove('is-slide-out');
+        btn.disabled = false;
+        return;
+      }
+      card.className = 'quest-card quest-receipt';
+      card.innerHTML = renderQuestReceiptContents(quest);
+      card.classList.add('is-slide-in');
+      window.setTimeout(() => card.classList.remove('is-slide-in'), 300);
+    }, 250);
+  }));
   box.querySelectorAll('.quest-skip').forEach(btn => btn.addEventListener('click', () => skipQuest(btn.dataset.questId)));
 }
 function updateCraftPreview() {
