@@ -1005,3 +1005,22 @@ button:disabled {
     inset 0 1px 2px rgba(255, 255, 255, 0.5),
     0 0 8px rgba(235, 210, 160, 0.35);
 }
+
+
+/* Scroll areas: softly fade content at the top and bottom edges. */
+.scroll-fade-area {
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    transparent 0%,
+    #000 14%,
+    #000 86%,
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    to bottom,
+    transparent 0%,
+    #000 14%,
+    #000 86%,
+    transparent 100%
+  );
+}
