@@ -429,7 +429,7 @@ document.getElementById('btn-upgrade-cauldron').addEventListener('click', () => 
   if (state.money < state.cauldronUpgradeCost) { say('warnMoney'); return; }
   if (state.placedHerbs.length > 0) { state.placedHerbs.forEach(item => state.inventory.push(item.herb)); state.placedHerbs.length = 0; }
   state.money -= state.cauldronUpgradeCost; state.cauldronSize += 1;
-  state.cauldronUpgradeCost = state.cauldronSize >= 5 ? 0 : 40000;
+  state.cauldronUpgradeCost = state.cauldronSize >= 5 ? 0 : 30000;
   say('upgrade'); saveGame(); renderAll();
 });
 document.getElementById('btn-upgrade-shelf').addEventListener('click', () => {
@@ -538,7 +538,7 @@ document.getElementById('btn-next-day').addEventListener('click', () => {
 document.getElementById('btn-hard-reset').addEventListener('click', () => {
   if (!window.confirm('現在の進行データを消去して、1日目からやり直しますか？')) return;
   localStorage.removeItem('kuzuboshi_atelier_v2');
-  state = { day: 1, ap: 3, maxAp: 3, apUpgradeCost: 12000, money: 5000, debt: 500000, hasSeenEnding: false, cauldronSize: 3, cauldronUpgradeCost: 20000, shelfCapacity: 4, shelfUpgradeCost: 8000, attrBag: new Array(), inventory: new Array(), placedHerbs: new Array(), shelf: new Array(), quests: [], nextQuestDay: 2, questIncomeToday: 0 };
+  state = { day: 1, ap: 3, maxAp: 3, apUpgradeCost: 12000, money: 5000, debt: 500000, hasSeenEnding: false, cauldronSize: 3, cauldronUpgradeCost: 15000, shelfCapacity: 4, shelfUpgradeCost: 8000, attrBag: new Array(), inventory: new Array(), placedHerbs: new Array(), shelf: new Array(), quests: [], nextQuestDay: 2, questIncomeToday: 0 };
   setupInitialData(); ensureExtraSystems(); saveGame(); renderAll(); startOpening();
 });
 const QUEST_CLIENTS = [
@@ -725,7 +725,7 @@ function initGame() {
     try {
       state = JSON.parse(saved);
       // 設備価格を新しい拡張段階に合わせる。既存セーブの進行状況は維持する。
-      state.cauldronUpgradeCost = state.cauldronSize >= 5 ? 0 : (state.cauldronSize >= 4 ? 40000 : 20000);
+      state.cauldronUpgradeCost = state.cauldronSize >= 5 ? 0 : (state.cauldronSize >= 4 ? 30000 : 15000);
       state.apUpgradeCost = state.maxAp >= 5 ? 0 : (state.maxAp >= 4 ? 24000 : 12000);
       if (state.shelfCapacity > 8 && state.shelf.length <= 8) state.shelfCapacity = 8;
       state.shelfUpgradeCost = state.shelfCapacity >= 8 ? 0 : (state.shelfCapacity >= 6 ? 16000 : 8000);
