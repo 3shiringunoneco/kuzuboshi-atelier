@@ -144,11 +144,13 @@ button:disabled {
 .attr-badge { display: none; }
 .mino-preview { display: grid; grid-template-columns: repeat(3, 13px); grid-template-rows: repeat(3, 13px); gap: 2px; margin-top: 2px; }
 .mino-cell { width: 13px; height: 13px; border-radius: 3px; position: relative; }
-.stardust-mark { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: linear-gradient(135deg, #FFF3CC 0%, #E8CC8B 30%, #C49A50 65%, #F8E6B4 100%); -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent; font-size: 0.9em; line-height: 1; pointer-events: none; }
+.stardust-mark { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: #FFFFFF; font-size: 0.9em; line-height: 1; pointer-events: none; }
 .grid-cell .stardust-mark { font-size: clamp(15px, 2.2vw, 22px); }
 .herb-drag-ghost-cell { position: relative; width: 10px; height: 10px; box-sizing: border-box; }
-.stardust-awakened { animation: stardust-awaken 900ms ease-in-out both; }
-@keyframes stardust-awaken { 0% { opacity: .25; transform: scale(.72); color: #F5EBD8; text-shadow: 0 0 2px #E6D5B8; } 55% { opacity: 1; transform: scale(1.18); color: #E6D5B8; text-shadow: 0 0 9px rgba(230,213,184,.9); } 100% { opacity: 1; transform: scale(1); color: #E6D5B8; text-shadow: 0 0 3px rgba(230,213,184,.5); } }
+.grid-cell .stardust-awakened { color: transparent; -webkit-text-fill-color: transparent; background: linear-gradient(135deg, #FFF3CC 0%, #E8CC8B 30%, #C49A50 65%, #F8E6B4 100%); -webkit-background-clip: text; background-clip: text; animation: stardust-awaken 420ms ease-out both; }
+.grid-cell .stardust-awakened::after { content: ""; position: absolute; top: 48%; left: -75%; width: 250%; height: 2px; border-radius: 999px; background: linear-gradient(90deg, transparent 0%, rgba(255,255,255,0) 25%, #FFFFFF 48%, #FFF7DC 55%, rgba(255,255,255,0) 78%, transparent 100%); transform: translateX(-70%) rotate(-35deg); transform-origin: center; pointer-events: none; animation: stardust-sweep 420ms cubic-bezier(.2,.7,.25,1) both; }
+@keyframes stardust-awaken { 0% { opacity: .35; transform: scale(.78); } 45% { opacity: 1; transform: scale(1.2); } 100% { opacity: 1; transform: scale(1); } }
+@keyframes stardust-sweep { 0% { opacity: 0; transform: translateX(-70%) rotate(-35deg); } 20% { opacity: 1; } 100% { opacity: 0; transform: translateX(70%) rotate(-35deg); } }
 .mino-cell.filled { box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06); }
 .mino-cell.filled[data-attr="fire"] { background: var(--attr-magenta); border: 1px solid var(--attr-magenta-border); }
 .mino-cell.filled[data-attr="water"] { background: var(--attr-cyan); border: 1px solid var(--attr-cyan-border); }
