@@ -186,8 +186,11 @@ button:disabled {
 .summary-box > .summary-row.highlight { flex: 0 0 auto; }
 .summary-scroll {
   position: relative;
-  height: clamp(104px, 17vh, 132px);
-  overflow: hidden;
+  max-height: min(132px, 20dvh);
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
   padding: 5px 2px;
 }
 .summary-scroll::-webkit-scrollbar { width: 8px; }
@@ -195,14 +198,15 @@ button:disabled {
   display: flex;
   flex-direction: column;
   gap: 0;
-  will-change: transform;
 }
-.summary-scroll.is-rolling .summary-roll {
-  animation: resultSummaryRoll var(--summary-roll-duration, 16s) linear forwards;
-}
-@keyframes resultSummaryRoll {
-  from { transform: translateY(var(--summary-roll-start, 132px)); }
-  to { transform: translateY(var(--summary-roll-end, -100%)); }
+.summary-box > .summary-row.highlight {
+  flex: 0 0 auto;
+  margin-top: 5px;
+  padding: 8px 2px 3px;
+  border-top: 1px solid var(--accent-beige-dark);
+  font-weight: bold;
+  color: var(--accent-ultramarine);
+  font-size: 12.5px;
 }
 
 
