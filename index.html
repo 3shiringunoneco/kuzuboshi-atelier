@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#2B4C7E">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>✦ くずぼしのアトリエ ✦</title>
-<link rel="stylesheet" href="style.css?v=52">
+<link rel="stylesheet" href="style.css?v=53">
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" type="image/png" href="./icons/icon-192.png">
 <link rel="apple-touch-icon" href="./icons/icon-192.png">
@@ -127,14 +127,16 @@
         <div class="result-list-box"><div class="result-list-title"><span class="star-deco">✦</span> 売れたポーション</div><ul class="result-list" id="sold-potion-list"></ul></div>
         <div class="result-list-box"><div class="result-list-title"><span class="star-deco">✦</span> 売れ残り（翌日へ持ち越し）</div><ul class="result-list" id="unsold-potion-list"></ul></div>
         <div class="summary-box">
-          <div class="summary-scroll">
-          <div class="summary-row result-total-sales-row"><span>本日の売上合計</span><span id="result-total-sales">0 G</span></div>
-          <div class="summary-row"><span>依頼報酬</span><span id="result-quest-income">＋ 0 G</span></div>
-          <div class="summary-row"><span>借金自動返済額（生活費控除後の50%）</span><span id="result-debt-paid">− 0 G</span></div>
-          <div class="summary-row"><span>本日の生活費</span><span id="result-living-cost" style="color: #9E4747;">− 3,000 G</span></div>
-          <div class="summary-row" id="result-extra-row" style="display:none;"><span>臨時イベント</span><span id="result-extra-event">なし</span></div>
+          <div class="summary-scroll" id="result-summary-viewport">
+            <div class="summary-roll" id="result-summary-roll">
+              <div class="summary-row result-total-sales-row"><span>本日の売上合計</span><span id="result-total-sales">0 G</span></div>
+              <div class="summary-row"><span>依頼報酬</span><span id="result-quest-income">＋ 0 G</span></div>
+              <div class="summary-row"><span>借金自動返済額（生活費控除後の50%）</span><span id="result-debt-paid">− 0 G</span></div>
+              <div class="summary-row"><span>本日の生活費</span><span id="result-living-cost" style="color: #9E4747;">− 3,000 G</span></div>
+              <div class="summary-row" id="result-extra-row" style="display:none;"><span>臨時イベント</span><span id="result-extra-event">なし</span></div>
+              <div class="summary-row highlight"><span>最終的な手元収支</span><span id="result-net-income">0 G</span></div>
+            </div>
           </div>
-          <div class="summary-row highlight"><span>最終的な手元収支</span><span id="result-net-income">0 G</span></div>
         </div>
       </div>
       <div class="modal-footer"><div id="result-skit-box" class="result-skit-box" style="display:none;"><div class="result-skit-title"><span class="star-deco">✦</span> <span id="result-skit-title"></span></div><div id="result-skit-text" class="result-skit-text"></div></div><button id="btn-next-day" class="btn-primary"><span class="star-deco">✦</span> 次の日へ <span class="star-deco">✦</span></button></div>
@@ -169,7 +171,7 @@
 
   <script src="data.js?v=17"></script>
   <script src="ui.js?v=60"></script>
-  <script src="game.js?v=41"></script>
+  <script src="game.js?v=42"></script>
   <button id="pwa-install-button" class="pwa-install-button" type="button" hidden>アプリをインストール</button>
   <script src="pwa.js?v=3"></script>
 </body>
