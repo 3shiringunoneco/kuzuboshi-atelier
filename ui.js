@@ -418,6 +418,8 @@ function getPlacedPotionColor() {
 
   // 特別な完成色はポーション名で判定する。
   if (info.recipe && info.recipe.name === '物体X') return '#606060';
+  if (info.recipe && info.recipe.specialColor === 'spica') return 'linear-gradient(180deg, #D985A8 0%, #2B4C7E 100%)';
+  if (info.recipe && info.recipe.specialColor === 'starryNight') return 'var(--navy-gradient)';
   if (info.recipe && info.recipe.name === '特製エリキシル') return 'var(--navy-gradient)';
 
   // 薬草のCMY＋Wの構成比で通常ポーションの色を混ぜる。
@@ -539,7 +541,8 @@ function renderShelf() {
     if (potion) {
       slot.className = 'shelf-slot' + (potion.isUnsold ? ' is-unsold' : '');
       const swatch = document.createElement('div');
-      swatch.className = 'potion-swatch shelf-potion-swatch';
+      swatch.className = 'potion-swatch shelf-potion-swatch' + (potion.displayType === 'applePie' ? ' is-apple-pie' : '');
+      if (potion.displayType) swatch.dataset.displayType = potion.displayType;
       swatch.setAttribute('aria-label', 'ポーションの色');
       const liquid = document.createElement('span');
       liquid.className = 'potion-swatch-liquid';
@@ -647,7 +650,7 @@ function updateCraftPreview() {
   const price = document.getElementById('prediction-price');
   if (!name || !quality || !price) return;
   const info = evaluateCauldron();
-  name.textContent = info.recipe ? info.recipe.name : '—';
+  name.textContent = info.recipe ? (info.recipe.isSpecial || info.recipe.isElixir ? '？？？' : info.recipe.name) : '—';
   quality.textContent = info.pieces > 0 ? info.qualityLabel : '—';
   price.textContent = info.recipe ? info.finalPrice.toLocaleString() + ' G' : '—';
 
