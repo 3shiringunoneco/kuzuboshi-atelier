@@ -103,6 +103,7 @@ let state = {
   money: 5000, debt: 500000, hasSeenEnding: false,
   cauldronSize: 3, cauldronUpgradeCost: 20000,
   shelfCapacity: 4, shelfUpgradeCost: 8000,
+  basketLevel: 0,
   attrBag: new Array(), inventory: new Array(), placedHerbs: new Array(), shelf: new Array(),
   currentQuest: null
 };
