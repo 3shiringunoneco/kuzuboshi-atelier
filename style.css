@@ -304,19 +304,10 @@ button:disabled {
   }
   .herb-item { min-width: 0; aspect-ratio: 1 / 0.95; padding: 3px 2px; }
   .mino-preview { transform: scale(0.82); transform-origin: center; margin: 0; }
-  #cauldron-panel { justify-content: space-between; }
-  .cauldron-wrapper { min-height: 0; padding: 2px 0; gap: 8px; }
-  .cauldron-bottom { gap: 6px; padding: 2px 0; }
-  .potion-swatch { width: 40px; height: 40px; }
-  .prediction-result { font-size: 11px; }
-  .craft-prediction { gap: 4px; }
-  .craft-prediction #btn-craft { padding: 6px 2px; font-size: 10px; }
   #btn-reset-cauldron { padding: 3px 8px; font-size: 9px; }
-  #cauldron-grid { max-width: 100%; max-height: 100%; }
   .right-tabs { gap: 3px; padding-bottom: 4px; }
   .right-tabs label { min-height: 26px; padding: 3px 1px; font-size: 9px; }
   .right-tabs .tab-star { margin: 0 1px; }
-  #shelf-list { overflow-y: auto; }
 }
 
 /* The existing 1px / 1.5px border rhythm is retained throughout the added UI. */
@@ -427,12 +418,7 @@ button:disabled {
   white-space: nowrap;
 }
 @media (max-width: 780px) {
-  .cauldron-wrapper { padding: 4px 0 6px; }
-  .cauldron-bottom { gap: 6px; padding: 3px 0 1px; }
-  .potion-swatch { width: 40px; height: 40px; flex-basis: 40px; }
   .prediction-result { font-size: 11px; }
-  .craft-prediction { gap: 4px; }
-  .craft-prediction #btn-craft { padding: 6px 3px; font-size: 10px; }
 }
 
 
@@ -535,20 +521,12 @@ button:disabled {
   .prediction-item { gap: 4px; font-size: 10px; }
   .prediction-item > span { font-size: 10px; }
   .prediction-item > strong { font-size: 10.5px; }
-  .craft-prediction { gap: 4px; }
   .craft-action #btn-craft { padding: 6px 2px; }
   .craft-button-title { font-size: 10px; }
   .craft-button-cost { font-size: 9.5px; }
 }
 @media (max-width: 780px) and (orientation: landscape) {
-  .cauldron-bottom {
-    grid-template-columns: minmax(34px, 0.6fr) minmax(0, 2fr) minmax(76px, 1fr);
-    gap: 4px;
-  }
-  .potion-swatch { width: 34px; height: 34px; flex-basis: 34px; }
   .prediction-item > span { font-size: 9px; }
-  .prediction-item > strong { font-size: 10px; }
-  .craft-button-title { font-size: 9px; }
 }
 
 
