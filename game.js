@@ -27,6 +27,7 @@ const edButtonsEl = document.getElementById('ed-end-buttons');
 function startEnding() {
   if (state.hasSeenEnding) return;
   state.hasSeenEnding = true;
+  if (!Array.isArray(state.discoveredRarePotions)) state.discoveredRarePotions = [];
   saveGame();
   edIndex = 0;
   edSummaryEl.style.display = 'none';
@@ -45,6 +46,9 @@ function renderEndingStep() {
     edButtonsEl.style.display = 'flex';
     document.getElementById('ed-clear-days').textContent = state.day;
     document.getElementById('ed-clear-money').textContent = state.money.toLocaleString();
+    const rareCount = Array.isArray(state.discoveredRarePotions) ? state.discoveredRarePotions.length : 0;
+    const rareCountEl = document.getElementById('ed-clear-rare-count');
+    if (rareCountEl) rareCountEl.textContent = rareCount + '/' + RARE_POTION_NAMES.length;
   } else {
     edHintEl.textContent = 'タップして次へ ▾ (' + (edIndex + 1) + '/' + ENDING_SCRIPT.length + ')';
   }
@@ -111,6 +115,13 @@ function ensureExtraSystems() {
  if (!Number.isFinite(state.questReceivedDay)) state.questReceivedDay = 0;
  if (!Number.isFinite(state.craftedToday)) state.craftedToday = 0;
  if (!Number.isFinite(state.questDeliveredToday)) state.questDeliveredToday = 0;
+ if (!Array.isArray(state.discoveredRarePotions)) state.discoveredRarePotions = [];
+}
+const RARE_POTION_NAMES = ['スピカドロップ', 'アップルパイ', 'にせミルク', '星降る夜の帷', '特製エリキシル'];
+function recordRarePotionDiscovery(potionName) {
+ if (!RARE_POTION_NAMES.includes(potionName)) return;
+ if (!Array.isArray(state.discoveredRarePotions)) state.discoveredRarePotions = [];
+ if (!state.discoveredRarePotions.includes(potionName)) state.discoveredRarePotions.push(potionName);
 }
 function chooseExtraEvent() {
  ensureExtraSystems();
@@ -439,6 +450,7 @@ document.getElementById('btn-craft').addEventListener('click', () => {
   for (let i = 0; i < makeCount; i++) {
     state.shelf.push({ id: 'pot-' + (potionIdCounter++), name: info.recipe.name, qualityLabel: info.qualityLabel, price: info.finalPrice, sellRate: info.sellRate, isUnsold: false, color: getPlacedPotionColor(), displayType: info.recipe.displayType || null });
   }
+  recordRarePotionDiscovery(info.recipe.name);
   state.placedHerbs.length = 0;
   state.craftedToday = (state.craftedToday || 0) + 1;
   if (info.recipe.isElixir) state.elixirCraftedToday = true;
@@ -585,7 +597,7 @@ document.getElementById('btn-next-day').addEventListener('click', () => {
 document.getElementById('btn-hard-reset').addEventListener('click', () => {
   if (!window.confirm('現在の進行データを消去して、1日目からやり直しますか？')) return;
   localStorage.removeItem('kuzuboshi_atelier_v2');
-  state = { day: 1, ap: 3, maxAp: 3, apUpgradeCost: 12000, money: 5000, debt: 500000, hasSeenEnding: false, cauldronSize: 3, cauldronUpgradeCost: 15000, shelfCapacity: 4, shelfUpgradeCost: 8000, attrBag: new Array(), inventory: new Array(), placedHerbs: new Array(), shelf: new Array(), quests: [], nextQuestDay: 2, questIncomeToday: 0 };
+  state = { day: 1, ap: 3, maxAp: 3, apUpgradeCost: 12000, money: 5000, debt: 500000, hasSeenEnding: false, discoveredRarePotions: [], cauldronSize: 3, cauldronUpgradeCost: 15000, shelfCapacity: 4, shelfUpgradeCost: 8000, attrBag: new Array(), inventory: new Array(), placedHerbs: new Array(), shelf: new Array(), quests: [], nextQuestDay: 2, questIncomeToday: 0 };
   setupInitialData(); ensureExtraSystems(); saveGame(); renderAll(); startOpening();
 });
 const QUEST_CLIENTS = [
