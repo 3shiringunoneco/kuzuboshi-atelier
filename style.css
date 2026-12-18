@@ -13,14 +13,14 @@
   --glass-border: rgba(255, 255, 255, 0.88);
   --glass-shadow: 0 4px 16px rgba(43, 76, 126, 0.08);
   /* Muted, solid matte colors for all material attributes. */
-  --attr-fire: #E7BFD0;
-  --attr-fire-border: #C99CAF;
-  --attr-water: #B9DADD;
-  --attr-water-border: #8CBEC1;
-  --attr-wind: #E9DFB7;
-  --attr-wind-border: #C9BB83;
-  --attr-light: #EEE7D9;
-  --attr-light-border: #CFC3AC;
+  --attr-magenta: #E7BFD0;
+  --attr-magenta-border: #C99CAF;
+  --attr-cyan: #B9DADD;
+  --attr-cyan-border: #8CBEC1;
+  --attr-yellow: #E9DFB7;
+  --attr-yellow-border: #C9BB83;
+  --attr-white: #EEE7D9;
+  --attr-white-border: #CFC3AC;
   --grid-size: 3;
   --cell-size: 46px;
 }
@@ -150,20 +150,20 @@ button:disabled {
 .stardust-awakened { animation: stardust-awaken 900ms ease-in-out both; }
 @keyframes stardust-awaken { 0% { opacity: .25; transform: scale(.72); color: #F5EBD8; text-shadow: 0 0 2px #E6D5B8; } 55% { opacity: 1; transform: scale(1.18); color: #E6D5B8; text-shadow: 0 0 9px rgba(230,213,184,.9); } 100% { opacity: 1; transform: scale(1); color: #E6D5B8; text-shadow: 0 0 3px rgba(230,213,184,.5); } }
 .mino-cell.filled { box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06); }
-.mino-cell.filled[data-attr="fire"] { background: var(--attr-fire); border: 1px solid var(--attr-fire-border); }
-.mino-cell.filled[data-attr="water"] { background: var(--attr-water); border: 1px solid var(--attr-water-border); }
-.mino-cell.filled[data-attr="wind"] { background: var(--attr-wind); border: 1px solid var(--attr-wind-border); }
-.mino-cell.filled[data-attr="light"] { background: var(--attr-light); border: 1px solid var(--attr-light-border); }
+.mino-cell.filled[data-attr="fire"] { background: var(--attr-magenta); border: 1px solid var(--attr-magenta-border); }
+.mino-cell.filled[data-attr="water"] { background: var(--attr-cyan); border: 1px solid var(--attr-cyan-border); }
+.mino-cell.filled[data-attr="wind"] { background: var(--attr-yellow); border: 1px solid var(--attr-yellow-border); }
+.mino-cell.filled[data-attr="light"] { background: var(--attr-white); border: 1px solid var(--attr-white-border); }
 
 #cauldron-panel .section-title { width: 100%; }
 
 
 .grid-cell.occupied { box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06); }
 .grid-cell.occupied:active { transform: scale(0.92); filter: brightness(1.05); }
-.grid-cell.occupied[data-attr="fire"] { background: var(--attr-fire); border: 1px solid var(--attr-fire-border); }
-.grid-cell.occupied[data-attr="water"] { background: var(--attr-water); border: 1px solid var(--attr-water-border); }
-.grid-cell.occupied[data-attr="wind"] { background: var(--attr-wind); border: 1px solid var(--attr-wind-border); }
-.grid-cell.occupied[data-attr="light"] { background: var(--attr-light); border: 1px solid var(--attr-light-border); }
+.grid-cell.occupied[data-attr="fire"] { background: var(--attr-magenta); border: 1px solid var(--attr-magenta-border); }
+.grid-cell.occupied[data-attr="water"] { background: var(--attr-cyan); border: 1px solid var(--attr-cyan-border); }
+.grid-cell.occupied[data-attr="wind"] { background: var(--attr-yellow); border: 1px solid var(--attr-yellow-border); }
+.grid-cell.occupied[data-attr="light"] { background: var(--attr-white); border: 1px solid var(--attr-white-border); }
 .quality-high { color: var(--accent-ultramarine); }
 #shelf-list { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 5px; padding-right: 2px; margin-bottom: 5px; }
 .shelf-slot { background: rgba(255, 255, 255, 0.82); border: 1px solid var(--accent-beige); border-radius: 8px; padding: 4px 8px; display: flex; align-items: center; justify-content: space-between; min-height: 38px; position: relative; }
@@ -517,7 +517,7 @@ button:disabled {
 }
 .grid-cell.placement-preview[data-preview-attr="light"] {
   background: rgba(238, 231, 217, 0.58) !important;
-  border: 1px solid var(--attr-light-border);
+  border: 1px solid var(--attr-white-border);
 }
 .grid-cell.placement-preview-invalid {
   background: rgba(150, 150, 145, 0.62) !important;
@@ -803,11 +803,11 @@ button:disabled {
 .herb-drag-ghost-cell.filled {
   border: 1px solid rgba(43, 76, 126, 0.25);
   border-radius: 2px;
-  background: var(--attr-fire, #E7BFD0);
+  background: var(--attr-magenta, #E7BFD0);
 }
-.herb-drag-ghost-cell.filled[data-attr="water"] { background: var(--attr-water, #B9DADD); }
-.herb-drag-ghost-cell.filled[data-attr="wind"] { background: var(--attr-wind, #E9DFB7); }
-.herb-drag-ghost-cell.filled[data-attr="light"] { background: var(--attr-light, #EEE7D9); }
+.herb-drag-ghost-cell.filled[data-attr="water"] { background: var(--attr-cyan, #B9DADD); }
+.herb-drag-ghost-cell.filled[data-attr="wind"] { background: var(--attr-yellow, #E9DFB7); }
+.herb-drag-ghost-cell.filled[data-attr="light"] { background: var(--attr-white, #EEE7D9); }
 
 
 /* 会話量にかかわらず、名前と破線の行を会話欄の上端に固定する。 */
