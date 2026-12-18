@@ -307,8 +307,6 @@ button:disabled {
 .quest-quality-note { flex: 0 0 auto; font-size: 9px; line-height: 1.2; font-weight: normal; white-space: nowrap; }
 .quest-potion-name { min-width: 0; max-width: 100%; font-size: 10.5px; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .quest-potion-name strong { font-weight: 700; }
-.quest-special-request { min-width: 0; color: #51432C; font-size: 9.5px; line-height: 1.35; overflow-wrap: anywhere; }
-.quest-special-request strong { font-weight: 700; }
 .quest-footer { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; margin-top: auto; padding-top: 3px; border-top: 1px dashed #D6C8B2; gap: 4px; }
 .quest-reward { flex: 1 1 auto; min-width: 0; display: flex; align-items: baseline; gap: 5px; font-size: 10px; font-weight: bold; color: #80652F; }
 .quest-reward-label { flex: 0 0 auto; }
@@ -356,26 +354,6 @@ button:disabled {
 .right-tab-pane > .section-title { margin-top: 1px; }
 #shelf-panel #shelf-list { min-height: 0; }
 #upgrade-panel .upgrade-actions { align-content: start; }
-.alchemy-note {
-  flex: 0 0 34%; min-height: 112px; display: flex; flex-direction: column;
-  border: 1px solid rgba(43, 76, 126, 0.25); border-radius: 8px;
-  background: rgba(255, 255, 255, 0.58); padding: 6px 8px 4px;
-}
-.alchemy-note-heading {
-  display: flex; align-items: center; justify-content: space-between; gap: 4px;
-  color: var(--accent-ultramarine); font-size: 11px; font-weight: bold;
-  padding-bottom: 4px; border-bottom: 1px dashed rgba(43, 76, 126, 0.35);
-}
-.alchemy-note-caption { color: var(--text-sub); font-size: 9px; font-weight: normal; }
-.alchemy-note-paper {
-  flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center;
-  background: rgba(244, 236, 225, 0.42); margin-top: 4px; padding: 4px;
-}
-.alchemy-note-empty { color: var(--text-sub); font-size: 10px; text-align: center; line-height: 1.4; }
-.alchemy-note-pagination {
-  display: flex; align-items: center; justify-content: space-between;
-  padding-top: 4px; color: var(--text-sub); font-size: 10px;
-}
 
 /* Keep material cards compact; attribute labels are no longer part of the visual language. */
 .attr-badge { display: none; }
@@ -415,9 +393,6 @@ button:disabled {
   .right-tabs { gap: 3px; padding-bottom: 4px; }
   .right-tabs label { min-height: 26px; padding: 3px 1px; font-size: 9px; }
   .right-tabs .tab-star { margin: 0 1px; }
-  .alchemy-note { flex-basis: 34%; min-height: 86px; padding: 4px 6px 3px; }
-  .alchemy-note-heading { font-size: 10px; }
-  .alchemy-note-empty { font-size: 9px; }
   #shelf-list { overflow-y: auto; }
 }
 
