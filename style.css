@@ -144,7 +144,7 @@ button:disabled {
 .attr-badge { display: none; }
 .mino-preview { display: grid; grid-template-columns: repeat(3, 13px); grid-template-rows: repeat(3, 13px); gap: 2px; margin-top: 2px; }
 .mino-cell { width: 13px; height: 13px; border-radius: 3px; position: relative; }
-.stardust-mark { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: linear-gradient(135deg, #FFF3CC 0%, #E8CC8B 30%, #C49A50 65%, #F8E6B4 100%); -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent; font-size: 0.9em; line-height: 1; pointer-events: none; filter: drop-shadow(0 0 1px #A87932) drop-shadow(0 0 3px rgba(218,177,95,.5)); }
+.stardust-mark { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: linear-gradient(135deg, #FFF3CC 0%, #E8CC8B 30%, #C49A50 65%, #F8E6B4 100%); -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent; font-size: 0.9em; line-height: 1; pointer-events: none; }
 .grid-cell .stardust-mark { font-size: clamp(15px, 2.2vw, 22px); }
 .herb-drag-ghost-cell { position: relative; width: 10px; height: 10px; box-sizing: border-box; }
 .stardust-awakened { animation: stardust-awaken 900ms ease-in-out both; }
