@@ -518,6 +518,7 @@ button:disabled {
     padding: 3px 0 1px;
   }
   .potion-swatch { width: 38px; height: 38px; flex-basis: 38px; }
+  .craft-prediction { gap: 4px; }
   .prediction-item { gap: 4px; font-size: 10px; }
   .prediction-item > span { font-size: 10px; }
   .prediction-item > strong { font-size: 10.5px; }
@@ -707,6 +708,7 @@ button:disabled {
 
   #cauldron-panel { align-items: center; justify-content: space-between; }
   .cauldron-wrapper { padding: 2px 0; }
+  .craft-prediction { gap: 4px; }
   :root { --cell-size: clamp(24px, 6.2vh, 42px); }
   #cauldron-grid { gap: 3px; padding: 4px; }
   .cauldron-bottom { gap: 4px; grid-template-columns: 0.7fr 1.6fr 1fr; }
