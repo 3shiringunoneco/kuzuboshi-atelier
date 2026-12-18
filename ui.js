@@ -395,7 +395,7 @@ function renderInventory() {
         if (herb.shape[r] && herb.shape[r][c] === 1) {
           cell.classList.add('filled'); cell.dataset.attr = herb.attr;
           if (herb.shard && herb.shard.r === r && herb.shard.c === c) {
-            const mark = document.createElement('span'); mark.className = 'stardust-mark'; mark.textContent = '✧'; cell.appendChild(mark);
+            const mark = document.createElement('span'); mark.className = 'stardust-mark'; mark.textContent = '✦'; cell.appendChild(mark);
           }
         }
         preview.appendChild(cell);
@@ -483,7 +483,7 @@ function renderCauldron() {
           });
           const mark = document.createElement('span');
           mark.className = adjacent ? 'stardust-mark stardust-awakened' : 'stardust-mark';
-          mark.textContent = adjacent ? '✦' : '✧';
+          mark.textContent = '✦';
           cell.appendChild(mark);
         }
         cell.dataset.herbId = placedData.herbId;
@@ -689,7 +689,7 @@ function createHerbDragGhost(herb) {
     if (value === 1) {
       cell.dataset.attr = herb.attr;
       if (herb.shard && herb.shard.r === r && herb.shard.c === c) {
-        const mark = document.createElement('span'); mark.className = 'stardust-mark'; mark.textContent = '✧'; cell.appendChild(mark);
+        const mark = document.createElement('span'); mark.className = 'stardust-mark'; mark.textContent = '✦'; cell.appendChild(mark);
       }
     }
     ghost.appendChild(cell);
