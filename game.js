@@ -555,6 +555,7 @@ document.getElementById('btn-end-day').addEventListener('click', () => {
   state.craftedToday = 0; state.questDeliveredToday = 0; state.elixirCraftedToday = false;
   state.flyerBoostToday = false;
   saveGame(); renderHeader(); renderShelf(); playSE('result');
+  el.resultModal.style.display = 'flex';
   const summaryViewport = document.getElementById('result-summary-viewport');
   const summaryRoll = document.getElementById('result-summary-roll');
   if (summaryViewport && summaryRoll) {
@@ -566,7 +567,6 @@ document.getElementById('btn-end-day').addEventListener('click', () => {
     void summaryRoll.offsetWidth;
     summaryViewport.classList.add('is-rolling');
   }
-  el.resultModal.style.display = 'flex';
 });
 document.getElementById('btn-next-day').addEventListener('click', () => {
   el.resultModal.style.display = 'none';
