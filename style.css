@@ -134,16 +134,16 @@ button:disabled {
 .herb-item {
   background: rgba(255, 255, 255, 0.75); border: 1px solid var(--accent-beige); border-radius: 8px;
   padding: 6px 4px 5px 4px; display: flex; flex-direction: column; align-items: center; justify-content: space-between;
-  position: relative; cursor: grab; touch-action: pan-y; min-height: 68px; transition: border-color 0.15s ease, transform 0.1s ease;
+  position: relative; cursor: grab; touch-action: pan-y; min-height: 0; transition: border-color 0.15s ease, transform 0.1s ease;
 }
 .herb-item:hover { border-color: rgba(43, 76, 126, 0.45); }
 .herb-item:active { cursor: grabbing; }
 .attr-badge { display: none; }
-.mino-preview { display: grid; grid-template-columns: repeat(3, 13px); grid-template-rows: repeat(3, 13px); gap: 2px; margin-top: 10px; }
+.mino-preview { display: grid; grid-template-columns: repeat(3, 13px); grid-template-rows: repeat(3, 13px); gap: 2px; margin-top: 2px; }
 .mino-cell { width: 13px; height: 13px; border-radius: 3px; position: relative; }
 .stardust-mark { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: #E6D5B8; font-size: 0.9em; line-height: 1; pointer-events: none; text-shadow: 0 0 2px rgba(255,255,255,.75); }
 .grid-cell .stardust-mark { font-size: clamp(15px, 2.2vw, 22px); }
-.herb-drag-ghost-cell { position: relative; }
+.herb-drag-ghost-cell { position: relative; width: 10px; height: 10px; box-sizing: border-box; }
 .stardust-awakened { animation: stardust-awaken 900ms ease-in-out both; }
 @keyframes stardust-awaken { 0% { opacity: .25; transform: scale(.72); color: #F5EBD8; text-shadow: 0 0 2px #E6D5B8; } 55% { opacity: 1; transform: scale(1.18); color: #E6D5B8; text-shadow: 0 0 9px rgba(230,213,184,.9); } 100% { opacity: 1; transform: scale(1); color: #E6D5B8; text-shadow: 0 0 3px rgba(230,213,184,.5); } }
 .mino-cell.filled { backdrop-filter: blur(2px); box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.8), 0 1px 2px rgba(0, 0, 0, 0.06); }
@@ -155,12 +155,12 @@ button:disabled {
 #cauldron-panel .section-title { width: 100%; }
 
 
-.grid-cell.occupied { cursor: pointer; backdrop-filter: blur(2px); box-shadow: inset 0 1px 3px rgba(255, 255, 255, 0.85), 0 1px 3px rgba(0, 0, 0, 0.08); }
+.grid-cell.occupied { backdrop-filter: blur(2px); box-shadow: inset 0 1px 3px rgba(255, 255, 255, 0.85), 0 1px 3px rgba(0, 0, 0, 0.08); }
 .grid-cell.occupied:active { transform: scale(0.92); filter: brightness(1.05); }
-.grid-cell.occupied[data-attr="fire"] { background: var(--attr-fire); border: 1px solid var(--attr-fire-border); }
-.grid-cell.occupied[data-attr="water"] { background: var(--attr-water); border: 1px solid var(--attr-water-border); }
-.grid-cell.occupied[data-attr="wind"] { background: var(--attr-wind); border: 1px solid var(--attr-wind-border); }
-.grid-cell.occupied[data-attr="light"] { background: var(--attr-light); border: 1px solid var(--attr-light-border); }
+.grid-cell.occupied[data-attr="fire"] { border: 1px solid var(--attr-fire-border); }
+.grid-cell.occupied[data-attr="water"] { border: 1px solid var(--attr-water-border); }
+.grid-cell.occupied[data-attr="wind"] { border: 1px solid var(--attr-wind-border); }
+.grid-cell.occupied[data-attr="light"] { border: 1px solid var(--attr-light-border); }
 .quality-high { color: var(--accent-ultramarine); }
 #shelf-list { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 5px; padding-right: 2px; margin-bottom: 5px; }
 .shelf-slot { background: rgba(255, 255, 255, 0.82); border: 1px solid var(--accent-beige); border-radius: 8px; padding: 4px 8px; display: flex; align-items: center; justify-content: space-between; min-height: 38px; position: relative; }
@@ -258,12 +258,11 @@ button:disabled {
 #right-tab-upgrades:checked ~ .right-tab-content #upgrade-panel { display: flex; }
 #quest-panel #quest-box { margin-bottom: 0; }
 .right-tab-pane > .section-title { margin-top: 1px; }
-#shelf-panel #shelf-list { min-height: 0; }
 #upgrade-panel .upgrade-actions { align-content: start; }
 
 /* Keep material cards compact; attribute labels are hidden. */
-.herb-item { min-width: 0; aspect-ratio: 1 / 0.95; min-height: 0; }
-.mino-preview { margin-top: 2px; }
+.herb-item { min-width: 0; aspect-ratio: 1 / 0.95; }
+
 
 /* Mobile landscape: preserve the three-column workspace and give the cauldron room. */
 @media (max-width: 780px) and (orientation: landscape) {
@@ -323,11 +322,6 @@ button:disabled {
   box-shadow: none;
   transition: background 0.15s ease, transform 0.1s ease;
 }
-.grid-cell.occupied { cursor: pointer; }
-.grid-cell.occupied[data-attr="fire"] { background: var(--attr-fire); }
-.grid-cell.occupied[data-attr="water"] { background: var(--attr-water); }
-.grid-cell.occupied[data-attr="wind"] { background: var(--attr-wind); }
-.grid-cell.occupied[data-attr="light"] { background: var(--attr-light); }
 .grid-star-layer {
   position: absolute;
   inset: 0;
@@ -781,7 +775,6 @@ button:disabled {
   opacity: 0.94;
   filter: drop-shadow(0 1px 3px rgba(35, 50, 75, 0.18));
 }
-.herb-drag-ghost-cell { width: 10px; height: 10px; box-sizing: border-box; }
 .herb-drag-ghost-cell.filled {
   border: 1px solid rgba(43, 76, 126, 0.45);
   border-radius: 2px;
@@ -925,7 +918,7 @@ button:disabled {
 }
 .quest-header { color: #2B4C7E; }
 .quest-deadline { color: #737D89; }
-.quest-card.is-urgent .quest-deadline { color: #2B4C7E; font-weight: 700; }
+.quest-card.is-urgent .quest-deadline { font-weight: 700; }
 .quest-item-name {
   border-bottom: 1px dashed #E6DCCB;
   color: #465365;
