@@ -800,6 +800,10 @@ function setupHerbDrag(element, herb, options = {}) {
       el.cauldronGrid.querySelectorAll('.grid-cell[data-herb-id="' + herb.id + '"]').forEach(cell => { cell.style.opacity = '0.35'; });
     }
     dragGhost = createHerbDragGhost(herb);
+    // 指の位置をテトリミノ全体の中央に合わせて持ち上げる。
+    const ghostRect = dragGhost.getBoundingClientRect();
+    previewStartLeft = x - ghostRect.width / 2;
+    previewStartTop = y - ghostRect.height / 2;
     moveGhost(x, y);
     updatePlacementPreview();
   };
