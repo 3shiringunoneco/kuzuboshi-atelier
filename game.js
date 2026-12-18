@@ -554,10 +554,25 @@ document.getElementById('btn-end-day').addEventListener('click', () => {
   state.questIncomeToday = 0;
   state.craftedToday = 0; state.questDeliveredToday = 0; state.elixirCraftedToday = false;
   state.flyerBoostToday = false;
-  saveGame(); renderHeader(); renderShelf(); playSE('result'); el.resultModal.style.display = 'flex';
+  saveGame(); renderHeader(); renderShelf(); playSE('result');
+  const summaryViewport = document.getElementById('result-summary-viewport');
+  const summaryRoll = document.getElementById('result-summary-roll');
+  if (summaryViewport && summaryRoll) {
+    summaryViewport.classList.remove('is-rolling');
+    summaryRoll.style.setProperty('--summary-roll-start', summaryViewport.clientHeight + 'px');
+    summaryRoll.style.setProperty('--summary-roll-end', (summaryViewport.clientHeight - summaryRoll.scrollHeight) + 'px');
+    const duration = Math.max(12, Math.min(22, summaryRoll.scrollHeight / 18));
+    summaryRoll.style.setProperty('--summary-roll-duration', duration + 's');
+    void summaryRoll.offsetWidth;
+    summaryViewport.classList.add('is-rolling');
+  }
+  el.resultModal.style.display = 'flex';
 });
 document.getElementById('btn-next-day').addEventListener('click', () => {
-  el.resultModal.style.display = 'none'; state.day += 1; state.ap = state.maxAp;
+  el.resultModal.style.display = 'none';
+  const summaryViewport = document.getElementById('result-summary-viewport');
+  if (summaryViewport) summaryViewport.classList.remove('is-rolling');
+  state.day += 1; state.ap = state.maxAp;
 
   state.quests = (state.quests || []).filter(q => q.status !== 'delivered' && (q.isSpecial || state.day <= q.expiresDay));
   if (!Number.isFinite(state.nextQuestDay)) state.nextQuestDay = state.day;
