@@ -148,7 +148,7 @@ button:disabled {
 .herb-drag-ghost-cell { position: relative; width: 10px; height: 10px; box-sizing: border-box; }
 .stardust-awakened { animation: stardust-awaken 900ms ease-in-out both; }
 @keyframes stardust-awaken { 0% { opacity: .25; transform: scale(.72); color: #F5EBD8; text-shadow: 0 0 2px #E6D5B8; } 55% { opacity: 1; transform: scale(1.18); color: #E6D5B8; text-shadow: 0 0 9px rgba(230,213,184,.9); } 100% { opacity: 1; transform: scale(1); color: #E6D5B8; text-shadow: 0 0 3px rgba(230,213,184,.5); } }
-.mino-cell.filled { backdrop-filter: blur(2px); box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.8), 0 1px 2px rgba(0, 0, 0, 0.06); }
+.mino-cell.filled { box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.8), 0 1px 2px rgba(0, 0, 0, 0.06); }
 .mino-cell.filled[data-attr="fire"] { background: var(--attr-fire); border: 1px solid var(--attr-fire-border); }
 .mino-cell.filled[data-attr="water"] { background: var(--attr-water); border: 1px solid var(--attr-water-border); }
 .mino-cell.filled[data-attr="wind"] { background: var(--attr-wind); border: 1px solid var(--attr-wind-border); }
@@ -157,7 +157,7 @@ button:disabled {
 #cauldron-panel .section-title { width: 100%; }
 
 
-.grid-cell.occupied { backdrop-filter: blur(2px); box-shadow: inset 0 1px 3px rgba(255, 255, 255, 0.85), 0 1px 3px rgba(0, 0, 0, 0.08); }
+.grid-cell.occupied { box-shadow: inset 0 1px 3px rgba(255, 255, 255, 0.85), 0 1px 3px rgba(0, 0, 0, 0.08); }
 .grid-cell.occupied:active { transform: scale(0.92); filter: brightness(1.05); }
 .grid-cell.occupied[data-attr="fire"] { border: 1px solid var(--attr-fire-border); }
 .grid-cell.occupied[data-attr="water"] { border: 1px solid var(--attr-water-border); }
