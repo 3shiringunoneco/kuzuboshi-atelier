@@ -256,9 +256,807 @@ button:disabled {
 .receipt-amount { display: flex; align-items: baseline; gap: 8px; color: #80652F; font-size: 10px; }
 .receipt-amount strong { font-size: 13px; }
 
+/* Right panel: compact tabs with a persistent alchemy note */
+#right-panel { gap: 6px; min-width: 0; }
+.right-tab-radio { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+.right-tabs {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px;
+  flex-shrink: 0; padding-bottom: 6px; border-bottom: 1px dashed rgba(43, 76, 126, 0.35);
+}
+.right-tabs label {
+  display: flex; align-items: center; justify-content: center;
+  min-height: 30px; padding: 4px 3px; cursor: pointer;
+  color: var(--accent-beige-dark); background: transparent;
+  border: 1px solid var(--accent-beige-dark); border-radius: 8px;
+  font-size: 11px; font-weight: bold; white-space: nowrap;
+}
+.right-tabs .tab-star { color: var(--accent-beige-dark); font-size: 0.9em; margin: 0 2px; }
+#right-tab-quests:checked ~ .right-tabs label[for="right-tab-quests"] .tab-star,
+#right-tab-shelf:checked ~ .right-tabs label[for="right-tab-shelf"] .tab-star,
+#right-tab-upgrades:checked ~ .right-tabs label[for="right-tab-upgrades"] .tab-star { color: var(--accent-beige); }
+#right-tab-quests:checked ~ .right-tabs label[for="right-tab-quests"],
+#right-tab-shelf:checked ~ .right-tabs label[for="right-tab-shelf"],
+#right-tab-upgrades:checked ~ .right-tabs label[for="right-tab-upgrades"] {
+  color: #FFFFFF; background: linear-gradient(180deg, #3A6098 0%, #2B4C7E 100%);
+  border-color: #1E375C; border-radius: 8px;
+  box-shadow: 0 2px 6px rgba(43, 76, 126, 0.08);
+}
+.right-tab-content { flex: 1; min-height: 0; overflow: hidden; display: flex; flex-direction: column; }
+.right-tab-pane { display: none; flex: 1; min-height: 0; overflow: hidden; flex-direction: column; }
+#right-tab-quests:checked ~ .right-tab-content #quest-panel,
+#right-tab-shelf:checked ~ .right-tab-content #shelf-panel,
+#right-tab-upgrades:checked ~ .right-tab-content #upgrade-panel { display: flex; }
+#quest-panel #quest-box { margin-bottom: 0; }
+.right-tab-pane > .section-title { margin-top: 1px; }
+#shelf-panel #shelf-list { min-height: 0; }
+#upgrade-panel .upgrade-actions { align-content: start; }
+
+/* Keep material cards compact; attribute labels are no longer part of the visual language. */
+.attr-badge { display: none; }
+.herb-item { min-width: 0; aspect-ratio: 1 / 0.95; min-height: 0; }
+.mino-preview { margin-top: 2px; }
+
+/* Mobile landscape: preserve the three-column workspace and give the cauldron room. */
+@media (max-width: 780px) and (orientation: landscape) {
+  #game-header { min-height: 36px; margin: 3px 5px 0; padding: 3px 6px; gap: 4px; flex-wrap: nowrap; }
+  .status-group { flex-wrap: nowrap; gap: 3px; }
+  .debt-container { order: initial; flex: 1; min-width: 72px; max-width: 150px; width: auto; }
+  .debt-text { font-size: 9px; }
+  #btn-end-day, #btn-hard-reset { padding: 4px 6px; font-size: 10px; }
+  #main-workspace {
+    display: grid; grid-template-columns: minmax(0, 30fr) minmax(0, 45fr) minmax(0, 25fr);
+    gap: 5px; padding: 5px; min-height: 0; overflow: hidden;
+  }
+  .column-panel { width: auto; min-width: 0; min-height: 0; padding: 6px; }
+  #left-panel, #right-panel, #cauldron-panel { flex: initial; }
+  #inventory-list {
+    grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px;
+    min-height: 0; overflow-y: auto; padding: 2px;
+  }
+  .herb-item { min-width: 0; aspect-ratio: 1 / 0.95; padding: 3px 2px; }
+  .mino-preview { transform: scale(0.82); transform-origin: center; margin: 0; }
+  #cauldron-panel { justify-content: space-between; }
+  .cauldron-wrapper { min-height: 0; padding: 2px 0; gap: 8px; }
+  .cauldron-bottom { gap: 6px; padding: 2px 0; }
+  .potion-swatch { width: 40px; height: 40px; }
+  .prediction-result { font-size: 11px; }
+  .craft-prediction { gap: 4px; }
+  .craft-prediction #btn-craft { padding: 6px 2px; font-size: 10px; }
+  #btn-reset-cauldron { padding: 3px 8px; font-size: 9px; }
+  #cauldron-grid { max-width: 100%; max-height: 100%; }
+  .right-tabs { gap: 3px; padding-bottom: 4px; }
+  .right-tabs label { min-height: 26px; padding: 3px 1px; font-size: 9px; }
+  .right-tabs .tab-star { margin: 0 1px; }
+  #shelf-list { overflow-y: auto; }
+}
+
+/* The existing 1px / 1.5px border rhythm is retained throughout the added UI. */
+
+
+/* Cauldron refresh: star intersections only, responsive sizing, and a calm liquid preview. */
+#cauldron-panel {
+  align-items: center;
+  justify-content: space-between;
+  min-width: 0;
+}
+#cauldron-panel > .section-title { width: 100%; }
+.cauldron-wrapper {
+  flex: 1 1 auto;
+  min-height: 0;
+  min-width: 0;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px 0;
+  overflow: visible;
+}
+#cauldron-grid {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(var(--grid-size), var(--cell-size));
+  grid-template-rows: repeat(var(--grid-size), var(--cell-size));
+  gap: 0;
+  padding: 0;
+  border: 1.5px solid var(--accent-beige-dark);
+  border-radius: 8px;
+  background: rgba(255,255,255,0.16);
+  box-shadow: none;
+  flex: 0 1 auto;
+  max-width: 100%;
+  max-height: 100%;
+}
+.grid-cell {
+  position: relative;
+  z-index: 1;
+  width: var(--cell-size);
+  height: var(--cell-size);
+  min-width: 0;
+  min-height: 0;
+  border: 0 !important;
+  border-radius: 2px;
+  background: transparent;
+  box-shadow: none;
+  transition: background 0.15s ease, transform 0.1s ease;
+}
+.grid-cell.occupied { cursor: pointer; }
+.grid-cell.occupied[data-attr="fire"] { background: var(--attr-fire); }
+.grid-cell.occupied[data-attr="water"] { background: var(--attr-water); }
+.grid-cell.occupied[data-attr="wind"] { background: var(--attr-wind); }
+.grid-cell.occupied[data-attr="light"] { background: var(--attr-light); }
+.grid-star-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  color: var(--accent-beige-dark);
+}
+.grid-star {
+  position: absolute;
+  display: block;
+  font-size: 11px;
+  line-height: 1;
+  transform: translate(-50%, -50%);
+}
+.cauldron-bottom {
+  width: 100%;
+  flex: 0 0 auto;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+  padding: 6px 2px 2px;
+}
+.potion-preview {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.potion-swatch {
+  position: relative;
+  width: 48px;
+  height: 48px;
+  flex: 0 0 48px;
+  overflow: hidden;
+  border: 1.5px solid var(--accent-beige-dark);
+  border-radius: 50%;
+  background: #FFFFFF;
+}
+.potion-swatch-liquid {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 50%;
+  overflow: hidden;
+  border-radius: 0 0 50% 50%;
+  background: #FFFFFF;
+  transition: background-color 0.35s ease;
+}
+.potion-swatch-liquid::before {
+  content: "";
+  position: absolute;
+  left: -15%;
+  top: -4px;
+  width: 130%;
+  height: 9px;
+  border-radius: 48%;
+  background: rgba(255,255,255,0.38);
+  animation: swatch-liquid-wave 3.8s ease-in-out infinite alternate;
+}
+@keyframes swatch-liquid-wave {
+  from { transform: translateX(-5%) rotate(-5deg); }
+  to { transform: translateX(5%) rotate(5deg); }
+}
+.potion-swatch-star {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--accent-beige);
+  font-size: 15px;
+  pointer-events: none;
+}
+.craft-prediction {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: center;
+  gap: 7px;
+}
+.prediction-result {
+  color: var(--accent-ultramarine);
+  font-size: 13px;
+  font-weight: bold;
+  min-height: 18px;
+}
+.craft-prediction #btn-craft {
+  width: 100%;
+  min-width: 0;
+  padding: 8px 5px;
+  white-space: nowrap;
+}
+@media (max-width: 780px) {
+  .cauldron-wrapper { padding: 4px 0 6px; }
+  .cauldron-bottom { gap: 6px; padding: 3px 0 1px; }
+  .potion-swatch { width: 40px; height: 40px; flex-basis: 40px; }
+  .prediction-result { font-size: 11px; }
+  .craft-prediction { gap: 4px; }
+  .craft-prediction #btn-craft { padding: 6px 3px; font-size: 10px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .potion-swatch-liquid::before { animation: none; }
+}
+
+
+/* Fine spacing for the cauldron frame and potion preview. */
+#cauldron-grid {
+  border: 0;
+}
+#cauldron-grid::before {
+  content: "";
+  position: absolute;
+  inset: -22.5px;
+  border: 1.5px solid var(--accent-beige-dark);
+  border-radius: 12px;
+  pointer-events: none;
+}
+.potion-swatch {
+  background: #FFFFFF;
+}
+.potion-swatch-liquid {
+  left: 3px;
+  right: 3px;
+  bottom: 3px;
+  height: calc(50% - 3px);
+  border-radius: 0 0 999px 999px;
+}
+
+/* Three-part cauldron footer, using the existing interface's typography. */
+.cauldron-bottom {
+  width: 100%;
+  flex: 0 0 auto;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: minmax(42px, 0.7fr) minmax(0, 2.2fr) minmax(88px, 1fr);
+  align-items: center;
+  gap: 8px;
+  padding: 6px 2px 2px;
+}
+.potion-preview {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.potion-swatch {
+  width: 44px;
+  height: 44px;
+  flex: 0 0 44px;
+}
+.craft-prediction {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 5px;
+}
+.prediction-item {
+  min-width: 0;
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  align-items: baseline;
+  gap: 5px;
+  font-size: 10.5px;
+  line-height: 1.3;
+}
+.prediction-item > span {
+  color: var(--text-sub);
+  font-size: 10.5px;
+  font-weight: normal;
+  white-space: nowrap;
+}
+.prediction-item > strong {
+  min-width: 0;
+  color: var(--text-main);
+  font-size: 11.5px;
+  font-weight: bold;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+.craft-action {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.craft-action #btn-craft {
+  width: 100%;
+  min-width: 0;
+  min-height: 50px;
+  padding: 6px 3px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  white-space: normal;
+}
+.craft-button-title {
+  white-space: nowrap;
+  font-size: 10.5px;
+}
+.craft-button-cost {
+  font-size: 10px;
+  font-weight: normal;
+}
+@media (max-width: 780px) {
+  .cauldron-wrapper { padding: 4px 0 6px; }
+  .cauldron-bottom {
+    grid-template-columns: minmax(38px, 0.65fr) minmax(0, 2.1fr) minmax(82px, 1fr);
+    gap: 5px;
+    padding: 3px 0 1px;
+  }
+  .potion-swatch { width: 38px; height: 38px; flex-basis: 38px; }
+  .prediction-item { gap: 4px; font-size: 10px; }
+  .prediction-item > span { font-size: 10px; }
+  .prediction-item > strong { font-size: 10.5px; }
+  .craft-prediction { gap: 4px; }
+  .craft-action #btn-craft { padding: 6px 2px; }
+  .craft-button-title { font-size: 10px; }
+  .craft-button-cost { font-size: 9.5px; }
+}
+@media (max-width: 780px) and (orientation: landscape) {
+  .cauldron-bottom {
+    grid-template-columns: minmax(34px, 0.6fr) minmax(0, 2fr) minmax(76px, 1fr);
+    gap: 4px;
+  }
+  .potion-swatch { width: 34px; height: 34px; flex-basis: 34px; }
+  .prediction-item > span { font-size: 9px; }
+  .prediction-item > strong { font-size: 10px; }
+  .craft-button-title { font-size: 9px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .potion-swatch-liquid::before { animation: none; }
+}
+
+
+/* Restore the translucent material placement preview on the cauldron grid. */
+.grid-cell.placement-preview {
+  position: relative;
+  z-index: 1;
+  box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.78), inset 0 0 0 999px rgba(216, 195, 161, 0.48);
+}
+.grid-cell.placement-preview[data-preview-attr="fire"] {
+  background: rgba(217, 133, 168, 0.58) !important;
+}
+.grid-cell.placement-preview[data-preview-attr="water"] {
+  background: rgba(101, 199, 208, 0.58) !important;
+}
+.grid-cell.placement-preview[data-preview-attr="wind"] {
+  background: rgba(226, 200, 95, 0.58) !important;
+}
+.grid-cell.placement-preview[data-preview-attr="light"] {
+  background: rgba(243, 233, 210, 0.90) !important; border: 1px solid #C9B38C;
+}
+.grid-cell.placement-preview-invalid {
+  background: rgba(150, 150, 145, 0.62) !important;
+  box-shadow: inset 0 0 0 1.5px rgba(110, 110, 105, 0.72);
+}
+
+/* A narrow decorative divider between the cauldron and its three-part footer. */
+.cauldron-divider {
+  width: 75%;
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  margin: 2px auto 0;
+  color: var(--accent-beige-dark);
+  font-size: 10px;
+  line-height: 1;
+}
+.cauldron-divider-line {
+  flex: 1;
+  min-width: 0;
+  border-top: 1px dashed var(--accent-beige-dark);
+}
+
+
+/* Quality tint for the three textual crafting results (not the potion liquid). */
+.prediction-item > strong.result-quality-low {
+  color: #9A9690;
+}
+.prediction-item > strong.result-quality-good {
+  color: #B49B76;
+}
+.prediction-item > strong.result-quality-high {
+  color: #C8A66F;
+}
+
+
+/* 横画面を基本としたスマートフォン表示 */
+.orientation-guide {
+  display: flex;
+  position: fixed;
+  inset: 0;
+  z-index: 5000;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: linear-gradient(135deg, rgba(255,255,255,0.97) 0%, rgba(244,236,225,0.98) 65%, rgba(230,215,195,0.98) 100%);
+}
+.orientation-guide-card {
+  width: min(100%, 340px);
+  padding: 28px 22px 24px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 13px;
+  text-align: center;
+  border: 1px solid rgba(200,178,142,0.62);
+  box-shadow: 0 8px 28px rgba(43,76,126,0.10);
+}
+.orientation-guide-star {
+  color: var(--accent-beige-dark);
+  font-size: 20px;
+  line-height: 1;
+}
+.orientation-guide-title {
+  color: var(--accent-ultramarine);
+  font-weight: bold;
+  font-size: 16px;
+  letter-spacing: 0.08em;
+}
+.orientation-guide-icon {
+  width: 82px;
+  height: 58px;
+  margin: 5px 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  color: var(--accent-ultramarine);
+}
+.orientation-guide-icon span:first-child {
+  width: 49px;
+  height: 31px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid var(--accent-ultramarine);
+  border-radius: 5px;
+  background: rgba(255,255,255,0.72);
+  font-size: 0;
+  box-shadow: inset 0 0 0 3px rgba(230,213,184,0.45);
+}
+.orientation-guide-icon span:last-child {
+  color: var(--accent-beige-dark);
+  font-size: 25px;
+}
+.orientation-guide-message {
+  color: var(--text-main);
+  font-size: 14px;
+  font-weight: bold;
+}
+.orientation-guide-note {
+  color: var(--text-sub);
+  font-size: 11px;
+}
+@media (orientation: landscape) {
+  .orientation-guide { display: none; }
+}
+@media (max-width: 900px) and (orientation: landscape) {
+  /* 文字送り中に会話欄の高さが変わり、素材一覧のスクロール領域が再計算されるのを防ぐ。 */
+  .dialogue-box {
+    height: 58px;
+    min-height: 58px;
+    flex: 0 0 58px;
+    overflow: hidden;
+  }
+  .dialogue-text {
+    height: 27px;
+    max-height: 27px;
+    overflow-y: auto;
+  }
+  body { height: 100dvh; min-height: 0; }
+  #game-header {
+    min-height: 36px;
+    margin: 3px 5px 0;
+    padding: 3px 6px;
+    flex-wrap: nowrap;
+    gap: 5px;
+  }
+  .status-group { flex-wrap: nowrap; gap: 3px; }
+  .ap-dots { letter-spacing: 0; margin-left: 1px; }
+  .debt-container { order: 0; flex: 1; min-width: 70px; max-width: 180px; }
+  .debt-text { font-size: 9px; }
+  .debt-bar-bg { height: 5px; }
+  #btn-end-day { padding: 4px 6px; font-size: 10px; }
+  #btn-hard-reset { padding: 3px 5px; font-size: 9px; }
+  #main-workspace {
+    grid-template-columns: minmax(0, 30fr) minmax(0, 45fr) minmax(0, 25fr);
+    gap: 5px;
+    padding: 5px;
+  }
+  .column-panel { padding: 5px; }
+  .section-title { font-size: 10px; margin-bottom: 4px; padding-bottom: 3px; }
+  #inventory-list { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; }
+  .herb-item { min-height: 56px; padding: 4px 2px; }
+  .mino-preview { margin-top: 9px; }
+  .dialogue-box { min-height: 58px; padding: 2px; gap: 8px; }
+  .chara-portrait { width: 54px; height: 54px; flex-basis: 54px; }
+  .chara-portrait img { width: 100%; height: 100%; }
+
+  .dialogue-content { gap: 2px; }
+  .dialogue-decoration { gap: 3px; }
+  .dialogue-decoration.top strong { font-size: 9px; }
+  .dialogue-decoration b { font-size: 8px; }
+  .dialogue-text { font-size: 10px; line-height: 1.35; }
+
+  #cauldron-panel { align-items: center; justify-content: space-between; }
+  .cauldron-wrapper { padding: 2px 0; }
+  :root { --cell-size: clamp(24px, 6.2vh, 42px); }
+  #cauldron-grid { gap: 3px; padding: 4px; }
+  .cauldron-bottom { gap: 4px; grid-template-columns: 0.7fr 1.6fr 1fr; }
+  .potion-swatch { width: 36px; height: 36px; }
+  .craft-prediction { gap: 4px; }
+.prediction-item { font-size: 9px; }
+  .prediction-item > strong { font-size: 10px; }
+  .craft-action #btn-craft { min-height: 43px; }
+  .craft-button-title { font-size: 9px; }
+  .craft-button-cost { font-size: 9px; }
+  .right-tabs label { padding: 5px 2px; font-size: 9px; }
+}
+
+
+/* Shelf: compact centered potion cards without discount-price spacing. */
+#shelf-panel { min-height:0; }
+#shelf-panel #shelf-list { flex:1 1 0; min-height:0; max-height:100%; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); grid-template-rows:repeat(2,minmax(0,1fr)); grid-auto-rows:108px; grid-auto-flow:row; justify-items:center; align-content:start; gap:6px 8px; overflow-x:hidden; overflow-y:auto; overscroll-behavior-y:contain; -webkit-overflow-scrolling:touch; padding:5px 4px 4px; }
+#shelf-list .shelf-slot { position:relative; box-sizing:border-box; width:100%; height:108px; max-width:132px; aspect-ratio:auto; min-width:0; min-height:108px; margin:0; padding:38px 5px 0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; text-align:center; background:transparent; border:0; border-radius:0; overflow:visible; }
+#shelf-list .shelf-slot:not(.empty)::before { content:""; position:absolute; z-index:0; top:38px; left:0; right:0; bottom:0; background:rgba(255,254,250,.96); border:1px solid var(--accent-beige); border-radius:8px; }
+#shelf-list .shelf-potion-swatch { position:absolute; z-index:2; top:0; left:50%; transform:translateX(-50%); width:clamp(38px,5.5vh,48px); height:clamp(38px,5.5vh,48px); flex:0 0 auto; }
+#shelf-list .potion-name, #shelf-list .potion-quality, #shelf-list .potion-price { position:relative; z-index:1; width:100%; text-align:center; }
+#shelf-list .potion-name { margin-top:0; font-size:10.5px; line-height:1.25; overflow-wrap:anywhere; }
+#shelf-list .potion-quality { color:#B49A60; font-size:10px; line-height:1.2; letter-spacing:.04em; white-space:nowrap; }
+#shelf-list .potion-price { margin-top:1px; padding:0; display:flex; align-items:center; justify-content:center; background:transparent; border:0; font-size:11px; line-height:1.2; }
+#shelf-list .potion-current-price { color:var(--text-main); font-weight:bold; }
+#shelf-list .shelf-slot.empty { aspect-ratio:1/1.02; align-items:center; justify-content:center; padding:5px; border:1px dashed var(--accent-beige); border-radius:8px; color:var(--text-sub); font-size:10px; text-align:center; }
+@media (max-width:900px) and (orientation:landscape) { #shelf-panel #shelf-list{grid-template-rows:repeat(2,minmax(0,1fr));grid-auto-rows:92px;gap:5px 5px;padding-top:4px;} #shelf-list .shelf-slot{height:92px;min-height:92px;padding:33px 3px 3px;gap:1px;} #shelf-list .shelf-slot:not(.empty)::before{top:32px;} #shelf-list .shelf-potion-swatch{width:36px;height:36px;} #shelf-list .potion-name{margin-top:0;font-size:9px;} #shelf-list .potion-quality{font-size:8px;} #shelf-list .potion-price{font-size:9px;} }
+@media (prefers-reduced-motion: reduce) {
+  #shelf-list .potion-swatch-liquid::before { animation: none; }
+}
+
+
+/* Result report layout: memo-like sales total and skit beside the next-day action. */
+.result-total-sales-row {
+  padding: 5px 2px 7px;
+  margin-bottom: 2px;
+  border-bottom: 1px dashed var(--accent-beige-dark);
+  font-weight: bold;
+}
+.summary-row:not(.highlight) {
+  padding: 3px 2px 4px;
+}
+.summary-row.highlight {
+  border-top: 1px solid var(--accent-beige-dark);
+  border-bottom: 0;
+  padding: 7px 2px 2px;
+  margin-top: 4px;
+}
+.modal-footer {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: stretch;
+  gap: 10px;
+  text-align: left;
+}
+.result-skit-box {
+  min-width: 0;
+  padding: 8px 10px;
+  border: 1px dashed var(--accent-beige-dark);
+  border-radius: 8px;
+  background: #FAF8F5;
+}
+.result-skit-title {
+  margin-bottom: 4px;
+  color: var(--accent-ultramarine);
+  font-size: 10.5px;
+  font-weight: bold;
+}
+.result-skit-text {
+  color: var(--text-main);
+  font-size: 11px;
+  line-height: 1.55;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+#btn-next-day {
+  width: auto;
+  min-width: 116px;
+  align-self: center;
+  padding: 9px 12px;
+  white-space: nowrap;
+}
+@media (max-width: 480px) {
+  .modal-footer {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 6px;
+  }
+  .result-skit-box { padding: 7px; }
+  .result-skit-text { font-size: 10px; }
+  #btn-next-day { min-width: 100px; padding: 8px 7px; font-size: 11px; }
+}
+
+
+/* Result skit: speaker name colors. */
+.result-skit-speaker { display: inline-block; width: 4.5em; flex: 0 0 4.5em; margin-right: 4px; font-weight: bold; }
+.result-skit-text > div { display: flex; align-items: baseline; }
+.result-skit-text > div > span:last-child { min-width: 0; }
+.result-skit-speaker.speaker-kuzuboshi { color: #2B4C7E; }
+.result-skit-speaker.speaker-kuzunoha { color: #C77991; }
+.result-skit-speaker.speaker-miyase { color: #858585; }
+.result-skit-text > div + div { margin-top: 2px; }
+
+ 
+/* Drag feedback: show the actual polyomino shape instead of the inventory card. */
+.herb-drag-ghost {
+  position: fixed;
+  z-index: 9999;
+  display: grid;
+  gap: 2px;
+  padding: 2px;
+  pointer-events: none;
+  opacity: 0.94;
+  filter: drop-shadow(0 1px 3px rgba(35, 50, 75, 0.18));
+}
+.herb-drag-ghost-cell { width: 10px; height: 10px; box-sizing: border-box; }
+.herb-drag-ghost-cell.filled {
+  border: 1px solid rgba(43, 76, 126, 0.45);
+  border-radius: 2px;
+  background: var(--attr-fire, #9CB5D8);
+  box-shadow: inset 0 1px 2px rgba(255,255,255,0.65);
+}
+.herb-drag-ghost-cell.filled[data-attr="water"] { background: var(--attr-water, #A8C9D8); }
+.herb-drag-ghost-cell.filled[data-attr="wind"] { background: var(--attr-wind, #D7C99B); }
+.herb-drag-ghost-cell.filled[data-attr="light"] { background: var(--attr-light, #E6D9B8); }
+
+
+/* 特急依頼の追加報酬だけをネイビーで表示。 */
 
 
 
+/* 会話量にかかわらず、名前と破線の行を会話欄の上端に固定する。 */
+.dialogue-content {
+  align-self: flex-start;
+}
+
+
+/* BGM toggle */
+.bgm-toggle {
+  width: 34px;
+  height: 32px;
+  min-width: 34px;
+  padding: 5px;
+  color: var(--accent-ultramarine);
+}
+.bgm-toggle svg {
+  width: 19px;
+  height: 19px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.bgm-toggle[aria-pressed="false"] { color: var(--text-sub); opacity: 0.78; }
+@media (max-width: 780px) and (orientation: landscape) {
+  .status-group { font-size: 10px; }
+  .status-item { padding: 0 6px; }
+  #day-display { min-width: 4.5em; }
+  #ap-display { min-width: 7.5em; }
+  #gold-display { min-width: 10.5em; }
+  #current-gold { width: 7ch; }
+  .status-group > .bgm-toggle { margin-right: 5px; }
+}
+
+
+
+
+/* PWAインストールボタン */
+.pwa-install-button {
+  position: fixed;
+  right: max(14px, env(safe-area-inset-right));
+  bottom: max(14px, env(safe-area-inset-bottom));
+  z-index: 5000;
+  border: 1px solid rgba(255,255,255,.72);
+  border-radius: 999px;
+  padding: 10px 16px;
+  color: #fff;
+  background: #2B4C7E;
+  box-shadow: 0 3px 12px rgba(25,45,80,.24);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.pwa-install-button[hidden] { display: none; }
+.pwa-install-button:focus-visible { outline: 3px solid #E6D5B8; outline-offset: 3px; }
+
+/* Craft preview: potion name above the quality and estimated price row. */
+  .craft-prediction { gap: 5px; }
+.prediction-potion-name { min-width: 0; color: var(--text-main); font-size: 13px; line-height: 1.3; font-weight: bold; text-align: center; overflow-wrap: anywhere; }
+.prediction-divider { width: 100%; border-top: 1px dashed var(--accent-beige-dark); }
+.prediction-meta { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: 3px; align-items: baseline; }
+.prediction-meta #prediction-price { white-space: nowrap; }
+.prediction-meta .prediction-item { display: flex; align-items: baseline; justify-content: center; gap: 4px; min-width: 0; font-size: 10px; }
+.prediction-meta .prediction-item > span { font-size: 9px; }
+.prediction-meta .prediction-item > strong { font-size: 10.5px; text-align: left; }
+
+/* Latest layout tuning: cauldron footer and unified quest cards. */
+.cauldron-bottom {
+  grid-template-columns: 58px minmax(0, 1fr) minmax(88px, 1fr);
+  gap: 14px;
+  padding-left: 0;
+  padding-right: 0;
+}
+.potion-preview { min-width: 0; overflow: hidden; }
+.potion-swatch {
+  width: 58px;
+  max-width: 100%;
+  height: auto;
+  aspect-ratio: 1 / 1;
+  flex: 0 1 58px;
+  border-radius: 50%;
+}
+.quest-card {
+  padding-left: 8px;
+  padding-right: 8px;
+  background: #FFFFFF;
+  border: 1px solid #E6DCCB;
+  box-shadow: none;
+  color: #465365;
+}
+.quest-card.is-special {
+  background: #FFFFFF;
+  border-color: #E6DCCB;
+  box-shadow: none;
+}
+.quest-header { color: #2B4C7E; }
+.quest-deadline { color: #737D89; }
+.quest-card.is-urgent .quest-deadline { color: #2B4C7E; font-weight: 700; }
+.quest-item-name {
+  border-bottom: 1px dashed #E6DCCB;
+  color: #465365;
+}
+.quest-footer { border-top: 0; padding-top: 0; }
+.quest-reward { color: #465365; }
+.quest-reward-description { color: #737D89; }
+.quest-deliver { color: #E6D5B8; }
+.quest-skip { color: #2B4C7E; }
+.quest-empty { background: #FFFFFF; border-color: #E6DCCB; }
+@media (max-width: 780px) {
+  .cauldron-bottom {
+    grid-template-columns: 44px minmax(0, 1fr) minmax(82px, 1fr);
+    gap: 9px;
+  }
+  .potion-swatch { width: 44px; flex-basis: 44px; }
+}
+@media (max-width: 780px) and (orientation: landscape) {
+  .cauldron-bottom {
+    grid-template-columns: 40px minmax(0, 1fr) minmax(76px, 1fr);
+    gap: 7px;
+  }
+  .potion-swatch { width: 40px; flex-basis: 40px; }
+}
+
+
+/* Restored special-quest dialogue text. */
 
 
 .receipt-dialogue {
