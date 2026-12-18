@@ -358,9 +358,9 @@ function evaluateCauldron() {
     recipe = { name: '星降る夜の帷', isSpecial: true, specialColor: 'starryNight' };
   } else if (largestShardGroup >= 5) {
     recipe = { name: 'スピカドロップ', isSpecial: true, specialColor: 'spica' };
-  } else if (colorCounts.W === 1 && colorCounts.M > 0 && colorCounts.C === 0 && colorCounts.Y === 0 && filledCells === colorCounts.M + colorCounts.W) {
+  } else if (colorCounts.W === 1 && colorCounts.M > 0 && colorCounts.C === 0 && colorCounts.Y === 0 && filledCells === totalCells) {
     recipe = { name: 'アップルパイ', isSpecial: true, displayType: 'applePie' };
-  } else if (colorCounts.Y === 1 && colorCounts.W > 0 && colorCounts.C === 0 && colorCounts.M === 0 && filledCells === colorCounts.Y + colorCounts.W) {
+  } else if (colorCounts.Y === 1 && colorCounts.W > 0 && colorCounts.C === 0 && colorCounts.M === 0 && filledCells === totalCells) {
     recipe = { name: 'にせミルク', isSpecial: true };
   } else if (sortedAttrs.length === 2) {
     const [a, b] = sortedAttrs;
