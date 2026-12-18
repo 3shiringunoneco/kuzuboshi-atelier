@@ -665,7 +665,6 @@ button:disabled {
   #cauldron-grid { gap: 3px; padding: 4px; }
   .cauldron-bottom { gap: 4px; grid-template-columns: 0.7fr 1.6fr 1fr; }
   .potion-swatch { width: 36px; height: 36px; }
-  .craft-prediction { gap: 4px; }
 .prediction-item { font-size: 9px; }
   .prediction-item > strong { font-size: 10px; }
   .craft-action #btn-craft { min-height: 43px; }
