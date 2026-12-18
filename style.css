@@ -132,6 +132,8 @@ button:disabled {
 #inventory-list::-webkit-scrollbar-track, #shelf-list::-webkit-scrollbar-track { background: rgba(43, 76, 126, 0.08); border-radius: 6px; }
 #inventory-list::-webkit-scrollbar-thumb, #shelf-list::-webkit-scrollbar-thumb { background: rgba(43, 76, 126, 0.55); border-radius: 6px; border: 2px solid rgba(255, 255, 255, 0.6); }
 .herb-item {
+  min-width: 0;
+  aspect-ratio: 1 / 0.95;
   background: rgba(255, 255, 255, 0.75); border: 1px solid var(--accent-beige); border-radius: 8px;
   padding: 6px 4px 5px 4px; display: flex; flex-direction: column; align-items: center; justify-content: space-between;
   position: relative; cursor: grab; touch-action: pan-y; min-height: 0; transition: border-color 0.15s ease, transform 0.1s ease;
@@ -202,7 +204,7 @@ button:disabled {
 .quest-header { display: flex; align-items: baseline; gap: 4px; min-width: 0; padding-bottom: 4px; border-bottom: 1px dashed #D6C8B2; color: #2B4C7E; font-size: 10.5px; }
 .quest-header strong { min-width: 0; overflow-wrap: anywhere; }
 .quest-deadline { margin-left: auto; flex-shrink: 0; color: #737D89; font-size: 9px; white-space: nowrap; }
-.quest-card.is-urgent .quest-deadline { color: #2B4C7E; }
+.quest-card.is-urgent .quest-deadline { color: #2B4C7E; font-weight: 700; }
 .quest-item-name { display: flex; flex: 1 1 auto; flex-direction: row; align-items: center; justify-content: center; gap: 6px; width: 100%; min-height: 0; min-width: 0; padding: 5px 0; border-bottom: 1px dashed #E6DCCB; color: #465365; text-align: center; overflow: hidden; }
 .quest-quality-note { flex: 0 0 auto; font-size: 9px; line-height: 1.2; font-weight: normal; white-space: nowrap; }
 .quest-potion-name { min-width: 0; max-width: 100%; font-size: 10.5px; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -254,7 +256,6 @@ button:disabled {
 #upgrade-panel .upgrade-actions { align-content: start; }
 
 /* Keep material cards compact; attribute labels are hidden. */
-.herb-item { min-width: 0; aspect-ratio: 1 / 0.95; }
 
 
 /* Mobile landscape: preserve the three-column workspace and give the cauldron room. */
@@ -907,7 +908,6 @@ button:disabled {
   box-shadow: none;
   color: #465365;
 }
-.quest-card.is-urgent .quest-deadline { font-weight: 700; }
 .quest-reward-description { min-width: 0; font-size: 9px; font-weight: normal; color: #737D89; }
 .quest-deliver { color: #E6D5B8; }
 .quest-skip { color: #2B4C7E; }
@@ -951,7 +951,7 @@ button:disabled {
 }
 
 /* Ensure the quest delivery label uses the beige accent over the primary button style. */
-#quest-panel .quest-deliver { color: #E6D5B8 !important; }
+#quest-panel .quest-deliver { color: #E6D5B8; }
 
 
 /* Apple pie is shown as its own illustration on the shelf, not as a potion bottle. */
