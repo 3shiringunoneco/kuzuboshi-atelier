@@ -411,12 +411,6 @@ button:disabled {
   font-weight: bold;
   min-height: 18px;
 }
-.craft-prediction #btn-craft {
-  width: 100%;
-  min-width: 0;
-  padding: 8px 5px;
-  white-space: nowrap;
-}
 @media (max-width: 780px) {
   .prediction-result { font-size: 11px; }
 }
