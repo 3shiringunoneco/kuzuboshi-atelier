@@ -431,7 +431,7 @@ function evaluateCauldron() {
 document.getElementById('btn-gather').addEventListener('click', () => {
   if (state.ap <= 0) { say('warnAp'); return; }
   state.ap -= 1;
-  const count = Math.floor(Math.random() * 3) + 4;
+  const count = Math.floor(Math.random() * 3) + 4 + (state.basketLevel || 0);
   state.inventory.push(createRandomHerb(true, true));
   for (let i = 1; i < count; i++) state.inventory.push(createRandomHerb(true, false));
   say('gather'); saveGame(); renderHeader(); renderInventory();
@@ -490,6 +490,15 @@ document.getElementById('btn-upgrade-shelf').addEventListener('click', () => {
   if (state.money < state.shelfUpgradeCost) { say('warnMoney'); return; }
   state.money -= state.shelfUpgradeCost; state.shelfCapacity += 2;
   state.shelfUpgradeCost = state.shelfCapacity >= 8 ? 0 : 16000;
+  say('upgrade'); saveGame(); renderHeader(); renderShelf();
+});
+document.getElementById('btn-upgrade-basket').addEventListener('click', () => {
+  const level = state.basketLevel || 0;
+  const costs = [8000, 16000, 30000];
+  if (level >= 3) return;
+  if (state.money < costs[level]) { say('warnMoney'); return; }
+  state.money -= costs[level];
+  state.basketLevel = level + 1;
   say('upgrade'); saveGame(); renderHeader(); renderShelf();
 });
 document.getElementById('btn-upgrade-ap').addEventListener('click', () => {
@@ -597,7 +606,7 @@ document.getElementById('btn-next-day').addEventListener('click', () => {
 document.getElementById('btn-hard-reset').addEventListener('click', () => {
   if (!window.confirm('現在の進行データを消去して、1日目からやり直しますか？')) return;
   localStorage.removeItem('kuzuboshi_atelier_v2');
-  state = { day: 1, ap: 3, maxAp: 3, apUpgradeCost: 12000, money: 5000, debt: 500000, hasSeenEnding: false, discoveredRarePotions: [], cauldronSize: 3, cauldronUpgradeCost: 15000, shelfCapacity: 4, shelfUpgradeCost: 8000, attrBag: new Array(), inventory: new Array(), placedHerbs: new Array(), shelf: new Array(), quests: [], nextQuestDay: 2, questIncomeToday: 0 };
+  state = { day: 1, ap: 3, maxAp: 3, apUpgradeCost: 12000, money: 5000, debt: 500000, hasSeenEnding: false, discoveredRarePotions: [], cauldronSize: 3, cauldronUpgradeCost: 15000, shelfCapacity: 4, shelfUpgradeCost: 8000, basketLevel: 0, attrBag: new Array(), inventory: new Array(), placedHerbs: new Array(), shelf: new Array(), quests: [], nextQuestDay: 2, questIncomeToday: 0 };
   setupInitialData(); ensureExtraSystems(); saveGame(); renderAll(); startOpening();
 });
 const QUEST_CLIENTS = [
@@ -801,6 +810,8 @@ function initGame() {
       if (state.shelfCapacity > 8 && state.shelf.length <= 8) state.shelfCapacity = 8;
       state.shelfUpgradeCost = state.shelfCapacity >= 8 ? 0 : (state.shelfCapacity >= 6 ? 16000 : 8000);
       if (!state.attrBag) state.attrBag = new Array();
+      if (!Number.isFinite(state.basketLevel)) state.basketLevel = 0;
+      state.basketLevel = Math.max(0, Math.min(3, state.basketLevel));
       if (!state.balanceUpdateV1) {
         if (Array.isArray(state.shelf)) state.shelf.forEach(potion => { if (potion.originalPrice && potion.originalPrice > potion.price) potion.price = potion.originalPrice; delete potion.originalPrice; });
         state.attrBag = [];
