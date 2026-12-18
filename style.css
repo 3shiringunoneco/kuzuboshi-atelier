@@ -1038,3 +1038,21 @@ button:disabled {
     transform: none;
   }
 }
+
+/* Ensure placed cauldron cells keep their CMY+W fills after the base grid-cell rule. */
+.grid-cell.occupied[data-attr="fire"] {
+  background: var(--attr-magenta) !important;
+  border: 1px solid var(--attr-magenta-border) !important;
+}
+.grid-cell.occupied[data-attr="water"] {
+  background: var(--attr-cyan) !important;
+  border: 1px solid var(--attr-cyan-border) !important;
+}
+.grid-cell.occupied[data-attr="wind"] {
+  background: var(--attr-yellow) !important;
+  border: 1px solid var(--attr-yellow-border) !important;
+}
+.grid-cell.occupied[data-attr="light"] {
+  background: var(--attr-white) !important;
+  border: 1px solid var(--attr-white-border) !important;
+}
