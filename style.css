@@ -237,15 +237,7 @@ button:disabled {
 #cauldron-panel .section-title { width: 100%; }
 .cauldron-wrapper { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; gap: clamp(10px, 3vw, 24px); width: 100%; padding: 4px 0; }
 .potion-preview { flex: 0 0 58px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; }
-.potion-preview-label { color: var(--text-sub); font-size: 9px; font-weight: bold; letter-spacing: 0.04em; }
-.potion-bottle { position: relative; width: 42px; height: 62px; display: flex; flex-direction: column; align-items: center; filter: drop-shadow(0 2px 3px rgba(43, 76, 126, 0.12)); }
-.potion-cap { width: 17px; height: 7px; margin-top: 1px; background: linear-gradient(180deg, #D8C7A7, #BBA47E); border: 1px solid #A9916B; border-radius: 3px 3px 1px 1px; z-index: 2; }
-.potion-neck { width: 13px; height: 10px; background: rgba(255,255,255,0.62); border-left: 1px solid rgba(125,150,174,0.65); border-right: 1px solid rgba(125,150,174,0.65); }
-.potion-body { position: relative; width: 38px; height: 43px; margin-top: -1px; overflow: hidden; border: 1.5px solid rgba(125,150,174,0.75); border-radius: 10px 10px 13px 13px; background: linear-gradient(110deg, rgba(255,255,255,0.86), rgba(222,234,244,0.34) 35%, rgba(255,255,255,0.62) 72%, rgba(201,218,235,0.48)); box-shadow: inset 0 0 0 2px rgba(255,255,255,0.34); }
-.potion-liquid { position: absolute; left: 2px; right: 2px; bottom: 2px; height: 25px; overflow: hidden; border-radius: 2px 2px 9px 9px; background: linear-gradient(180deg, rgba(187,205,235,0.82), rgba(145,170,214,0.88)); }
-.potion-liquid-wave { position: absolute; left: -25%; top: -4px; width: 150%; height: 9px; border-radius: 45%; background: rgba(224,232,248,0.78); animation: potion-wave 4.8s ease-in-out infinite alternate; transform: rotate(-3deg); }
-.potion-glass-shine { position: absolute; top: 5px; left: 5px; width: 4px; height: 22px; border-radius: 5px; background: rgba(255,255,255,0.76); transform: rotate(4deg); }
-@keyframes potion-wave { from { transform: translateX(-5%) rotate(-4deg); } to { transform: translateX(7%) rotate(4deg); } }
+
 #cauldron-grid {
   display: grid; grid-template-columns: repeat(var(--grid-size), var(--cell-size));
   grid-template-rows: repeat(var(--grid-size), var(--cell-size)); gap: 4px; padding: 6px;
@@ -262,19 +254,11 @@ button:disabled {
 .grid-cell.occupied[data-attr="water"] { background: var(--attr-water); border: 1px solid var(--attr-water-border); }
 .grid-cell.occupied[data-attr="wind"] { background: var(--attr-wind); border: 1px solid var(--attr-wind-border); }
 .grid-cell.occupied[data-attr="light"] { background: var(--attr-light); border: 1px solid var(--attr-light-border); }
-.craft-status-box { width: 100%; background: rgba(255, 255, 255, 0.78); border: 1px solid rgba(43, 76, 126, 0.22); border-radius: 8px; padding: 5px 8px; text-align: center; margin-bottom: 5px; }
-.combo-preview { font-size: 11.5px; font-weight: bold; color: var(--text-sub); margin-bottom: 2px; }
-.quality-preview { font-size: 11px; font-weight: bold; color: var(--text-main); }
 .quality-high { color: var(--accent-ultramarine); }
-.quality-warn { color: #9E4747; font-size: 11px; }
-.craft-actions { width: 100%; display: flex; gap: 8px; flex-shrink: 0; }
-.craft-actions button { flex: 1; padding: 8px 6px; }
 #shelf-list { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 5px; padding-right: 2px; margin-bottom: 5px; }
 .shelf-slot { background: rgba(255, 255, 255, 0.82); border: 1px solid var(--accent-beige); border-radius: 8px; padding: 4px 8px; display: flex; align-items: center; justify-content: space-between; min-height: 38px; position: relative; }
 .shelf-slot.empty { background: rgba(255, 255, 255, 0.42); border: 1px dashed rgba(43, 76, 126, 0.3); justify-content: center; color: var(--text-sub); font-size: 11px; }
-.potion-info { display: flex; flex-direction: column; gap: 1px; }
 .potion-name { font-weight: bold; font-size: 11px; display: flex; align-items: center; justify-content: center; text-align: center; gap: 3px; color: var(--text-main); }
-.potion-meta { font-size: 10px; color: var(--text-sub); display: flex; align-items: center; gap: 5px; }
 .potion-price { font-weight: bold; font-size: 11px; color: var(--accent-ultramarine); background: #F5F7FA; padding: 1px 6px; border-radius: 6px; border: 1px solid rgba(43, 76, 126, 0.25); white-space: nowrap; }
 .upgrade-actions { display: grid; grid-template-columns: repeat(2, 1fr); gap: 5px; flex-shrink: 0; }
 .upgrade-actions button { font-size: 11px; padding: 5px 4px; flex-direction: column; gap: 1px; line-height: 1.2; }
