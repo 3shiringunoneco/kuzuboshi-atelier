@@ -1207,3 +1207,16 @@ button:disabled {
 
 /* Ensure the quest delivery label uses the beige accent over the primary button style. */
 #quest-panel .quest-deliver { color: #E6D5B8 !important; }
+
+
+/* Apple pie is shown as its own illustration on the shelf, not as a potion bottle. */
+#shelf-list .shelf-potion-swatch.is-apple-pie {
+  background: #FFFFFF url('./icons/applepie.png') center / contain no-repeat;
+  border: 0;
+  border-radius: 0;
+  overflow: visible;
+}
+#shelf-list .shelf-potion-swatch.is-apple-pie .potion-swatch-liquid,
+#shelf-list .shelf-potion-swatch.is-apple-pie .potion-swatch-star {
+  display: none;
+}
