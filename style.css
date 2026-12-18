@@ -90,67 +90,7 @@ button:disabled {
   flex: 1; display: grid; grid-template-columns: minmax(0, 30fr) minmax(0, 45fr) minmax(0, 25fr);
   gap: 8px; padding: 6px 8px 8px 8px; min-height: 0; overflow: hidden;
 }
-@media (max-width: 780px) and (orientation: portrait) {
-  body { height: 100dvh; overflow: hidden; padding-bottom: env(safe-area-inset-bottom, 4px); }
-  #game-header { margin: 4px 6px 0 6px; padding: 4px 8px; gap: 4px; }
-  .debt-container { order: 3; max-width: 100%; width: 100%; flex-basis: 100%; }
-  #main-workspace { flex: 1; display: flex; flex-direction: column; height: auto; min-height: 0; overflow: hidden; gap: 6px; padding: 6px; }
-  .column-panel { width: 100%; min-height: 0; padding: 6px 8px; }
-  #left-panel, #right-panel { flex: 1; }
-  #cauldron-panel { align-items: center; justify-content: space-between; }
-#cauldron-panel .section-title { width: 100%; }
-.cauldron-wrapper { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; width: 100%; padding: 4px 0 8px; }
-#cauldron-grid {
-  position: relative; display: grid;
-  grid-template-columns: repeat(var(--grid-size), var(--cell-size));
-  grid-template-rows: repeat(var(--grid-size), var(--cell-size));
-  gap: 0; padding: 0; border: 1.5px solid var(--accent-beige-dark);
-  border-radius: 8px; background: rgba(255,255,255,0.18);
-}
-.grid-cell {
-  position: relative; z-index: 1; width: var(--cell-size); height: var(--cell-size);
-  background: transparent; border: 0; border-radius: 3px;
-  transition: background 0.15s ease, transform 0.1s ease, filter 0.15s ease;
-}
-.grid-cell.occupied { cursor: pointer; box-shadow: inset 0 0 0 1px rgba(200,178,142,0.45); }
-.grid-cell.occupied:active { transform: scale(0.92); filter: brightness(1.05); }
-.grid-cell.occupied[data-attr="fire"] { background: var(--attr-fire); }
-.grid-cell.occupied[data-attr="water"] { background: var(--attr-water); }
-.grid-cell.occupied[data-attr="wind"] { background: var(--attr-wind); }
-.grid-cell.occupied[data-attr="light"] { background: var(--attr-light); }
-.grid-star-layer {
-  position: absolute; inset: 0; z-index: 2; pointer-events: none;
-  color: var(--accent-beige-dark);
-}
-.grid-star {
-  position: absolute; display: block; font-size: 11px; line-height: 1;
-  transform: translate(-50%, -50%);
-}
-.cauldron-bottom {
-  width: 100%; flex: 0 0 auto; display: grid; grid-template-columns: 0.8fr 1.5fr 0.9fr;
-  align-items: stretch; gap: 8px; padding: 4px 2px 2px;
-}
-.potion-preview { min-width: 0; display: flex; align-items: center; justify-content: center; }
-.potion-swatch {
-  position: relative; width: 48px; height: 48px; overflow: hidden;
-  border: 1.5px solid var(--accent-beige-dark); border-radius: 50%; background: #A9B9D5;
-}
-.potion-swatch-liquid { position: absolute; inset: 0; background: #A9B9D5; }
-.potion-swatch-star { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: var(--accent-beige); font-size: 15px; }
-.craft-prediction { min-width: 0; display: flex; flex-direction: column; justify-content: center; gap: 7px; }
-.prediction-item { min-width: 0; display: flex; flex-direction: column; gap: 2px; font-size: 10px; line-height: 1.25; }
-.prediction-item > span { color: var(--text-sub); font-weight: bold; white-space: nowrap; }
-.prediction-item > strong { color: var(--accent-ultramarine); font-size: 11px; overflow-wrap: anywhere; }
-.craft-action { min-width: 0; display: flex; align-items: center; justify-content: center; }
-.craft-action #btn-craft {
-  width: 100%; min-height: 54px; padding: 6px 3px; white-space: normal;
-  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
-}
-.craft-button-title { white-space: nowrap; font-size: 11px; }
-.craft-button-cost { font-size: 10px; font-weight: normal; }
-#btn-reset-cauldron { padding: 4px 10px; font-size: 10px; }
-#shelf-list { flex: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; }
-}
+
 .column-panel { display: flex; flex-direction: column; padding: 8px; overflow: hidden; }
 .section-title {
   font-size: 12px; font-weight: bold; color: var(--accent-ultramarine);
