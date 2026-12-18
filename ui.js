@@ -590,8 +590,8 @@ function renderShelf() {
   el.costUpgradeCauldron.textContent = state.cauldronSize >= 5 ? 'MAX' : state.cauldronUpgradeCost.toLocaleString() + ' G';
   el.costUpgradeShelf.textContent = state.shelfCapacity >= 8 ? 'MAX' : state.shelfUpgradeCost.toLocaleString() + ' G';
   el.costUpgradeAp.textContent = state.maxAp >= 5 ? 'MAX' : state.apUpgradeCost.toLocaleString() + ' G';
-  const basketLevel = state.basketLevel || 0;
-  const basketCosts = [8000, 16000, 30000];
+  const basketLevel = state.basketLevel || 1;
+  const basketCosts = { 1: 8000, 2: 16000 };
   el.costUpgradeBasket.textContent = basketLevel >= 3 ? 'MAX' : basketCosts[basketLevel].toLocaleString() + ' G';
   el.btnUpgradeBasket.disabled = basketLevel >= 3 || state.money < basketCosts[basketLevel];
   el.btnUpgradeBasket.querySelector('span:first-child').textContent = basketLevel >= 3 ? 'かごを拡張（Lv.MAX）' : 'かごを拡張（Lv.' + (basketLevel + 1) + '）';
