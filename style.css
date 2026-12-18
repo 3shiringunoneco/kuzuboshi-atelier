@@ -210,7 +210,6 @@ button:disabled {
 .quest-footer { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; margin-top: auto; padding-top: 0; border-top: 0; gap: 4px; }
 .quest-reward { flex: 1 1 auto; min-width: 0; display: flex; align-items: baseline; gap: 5px; font-size: 10px; font-weight: bold; color: #465365; }
 .quest-reward-label { flex: 0 0 auto; }
-.quest-reward-description { min-width: 0; font-size: 9px; font-weight: normal; }
 .quest-deliver, .quest-skip { flex: 0 0 auto; padding: 3px 6px; font-size: 9.5px; white-space: nowrap; }
 .quest-empty { min-height: 0; border: 1px dashed #E6DCCB; border-radius: 7px; background: #FFFFFF; opacity: .55; }
 .quest-receipt { justify-content: center; align-items: center; gap: 4px; padding: 8px; opacity: .78; }
