@@ -20,6 +20,8 @@ const el = {
   btnUpgradeCauldron: document.getElementById('btn-upgrade-cauldron'),
   btnUpgradeShelf: document.getElementById('btn-upgrade-shelf'),
   btnUpgradeAp: document.getElementById('btn-upgrade-ap'),
+  btnUpgradeBasket: document.getElementById('btn-upgrade-basket'),
+  costUpgradeBasket: document.getElementById('basket-upgrade-cost'),
   costUpgradeCauldron: document.getElementById('cauldron-upgrade-cost'),
   costUpgradeShelf: document.getElementById('shelf-upgrade-cost'),
   costUpgradeAp: document.getElementById('ap-upgrade-cost'),
@@ -588,6 +590,11 @@ function renderShelf() {
   el.costUpgradeCauldron.textContent = state.cauldronSize >= 5 ? 'MAX' : state.cauldronUpgradeCost.toLocaleString() + ' G';
   el.costUpgradeShelf.textContent = state.shelfCapacity >= 8 ? 'MAX' : state.shelfUpgradeCost.toLocaleString() + ' G';
   el.costUpgradeAp.textContent = state.maxAp >= 5 ? 'MAX' : state.apUpgradeCost.toLocaleString() + ' G';
+  const basketLevel = state.basketLevel || 0;
+  const basketCosts = [8000, 16000, 30000];
+  el.costUpgradeBasket.textContent = basketLevel >= 3 ? 'MAX' : basketCosts[basketLevel].toLocaleString() + ' G';
+  el.btnUpgradeBasket.disabled = basketLevel >= 3 || state.money < basketCosts[basketLevel];
+  el.btnUpgradeBasket.querySelector('span:first-child').textContent = basketLevel >= 3 ? 'かごを拡張（Lv.MAX）' : 'かごを拡張（Lv.' + (basketLevel + 1) + '）';
   const repayAmount = Math.min(10000, state.debt);
   el.costRepayExtra.textContent = state.debt <= 0 ? '完済済' : repayAmount.toLocaleString() + ' G';
   el.btnUpgradeCauldron.disabled = state.cauldronSize >= 5 || state.money < state.cauldronUpgradeCost;
