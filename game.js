@@ -55,7 +55,7 @@ edOverlay.addEventListener('click', (e) => {
 });
 document.getElementById('btn-ed-continue').addEventListener('click', () => {
   edOverlay.style.display = 'none';
-  el.dialogueText.textContent = 'これからもアトリエ、楽しく続けていきましょうねっ！';
+  startDialogueTyping('これからもアトリエ、楽しく続けていきましょうねっ！');
 });
 document.getElementById('btn-ed-restart').addEventListener('click', () => {
   edOverlay.style.display = 'none';
@@ -731,7 +731,7 @@ function completeQuest(questId) {
 function skipQuest(questId) {
   if (!state.quests) return;
   state.quests = state.quests.filter(q => q.id !== questId);
-  el.dialogueText.textContent = 'この依頼は見送りますか。';
+  startDialogueTyping('この依頼は見送りますか。');
   saveGame(); renderQuest();
 }
 function setupInitialData() {
