@@ -209,8 +209,9 @@ function startDialogueTyping(text) {
   if (kuzuboshiIdleDialogueTimer) clearTimeout(kuzuboshiIdleDialogueTimer);
   kuzuboshiIdleDialogueTimer = null;
 
-  setKuzuboshiLineExpression(String(text));
-  dialogueFullText = String(text);
+  const rawDialogue = String(text);
+  dialogueFullText = /[。！？!?…」』]$/.test(rawDialogue) ? rawDialogue : rawDialogue + '。';
+  setKuzuboshiLineExpression(dialogueFullText);
   dialogueIsTyping = true;
   let index = 0;
   el.dialogueText.textContent = '';
