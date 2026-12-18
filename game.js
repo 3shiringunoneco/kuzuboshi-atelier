@@ -140,7 +140,7 @@ function renderResultSkit(skit, titleEl, textEl) {
    }[speaker] || "");
    name.textContent = speaker;
    const dialogue = document.createElement("span");
-   dialogue.textContent = "「";
+   dialogue.textContent = "";
    row.append(name, dialogue);
    textEl.appendChild(row);
    return { line: String(line), dialogue };
@@ -156,7 +156,7 @@ function renderResultSkit(skit, titleEl, textEl) {
    const entry = dialogueEntries[lineIndex];
    if (charIndex < entry.line.length) {
      const character = entry.line.charAt(charIndex);
-     entry.dialogue.textContent += character;
+     entry.dialogue.textContent += (charIndex === 0 ? "「" : "") + character;
      charIndex += 1;
      const delay = punctuation.test(character) ? 230 : 85;
      resultSkitTypingTimer = setTimeout(typeNextCharacter, delay);
