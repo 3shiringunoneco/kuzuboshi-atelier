@@ -322,7 +322,47 @@ function evaluateCauldron() {
   const isFullPerfect = filledCells === totalCells;
   let recipe = null;
 
-  if (sortedAttrs.length === 2) {
+  // 星屑の欠片が上下左右につながっている最大グループの大きさを調べる。
+  const shardBoard = getOccupiedBoard();
+  const visitedShards = new Set();
+  let largestShardGroup = 0;
+  for (let r = 0; r < shardBoard.length; r++) {
+    for (let c = 0; c < shardBoard[r].length; c++) {
+      if (!shardBoard[r][c]?.hasShard || visitedShards.has(r + ',' + c)) continue;
+      const queue = [{ r, c }];
+      visitedShards.add(r + ',' + c);
+      let groupSize = 0;
+      while (queue.length) {
+        const cell = queue.shift();
+        groupSize++;
+        [{ r: cell.r - 1, c: cell.c }, { r: cell.r + 1, c: cell.c }, { r: cell.r, c: cell.c - 1 }, { r: cell.r, c: cell.c + 1 }].forEach(next => {
+          const key = next.r + ',' + next.c;
+          if (next.r < 0 || next.r >= shardBoard.length || next.c < 0 || next.c >= shardBoard.length || visitedShards.has(key)) return;
+          if (shardBoard[next.r][next.c]?.hasShard) {
+            visitedShards.add(key);
+            queue.push(next);
+          }
+        });
+      }
+      largestShardGroup = Math.max(largestShardGroup, groupSize);
+    }
+  }
+
+  // 既存の特製エリキシルを維持したうえで、特殊ポーションを優先判定する。
+  const counts = Object.values(colorCounts).sort((a, b) => a - b);
+  const balanced25 = sortedAttrs.length === 4 && state.cauldronSize === 5 && isFullPerfect &&
+    counts[0] === 6 && counts[1] === 6 && counts[2] === 6 && counts[3] === 7;
+  if (balanced25) {
+    recipe = RECIPES[comboKey];
+  } else if (largestShardGroup >= 7 && colorCounts.C > colorCounts.M && colorCounts.C > colorCounts.Y && colorCounts.C > colorCounts.W) {
+    recipe = { name: '星降る夜の帷', isSpecial: true, specialColor: 'starryNight' };
+  } else if (largestShardGroup >= 5) {
+    recipe = { name: 'スピカドロップ', isSpecial: true, specialColor: 'spica' };
+  } else if (colorCounts.W === 1 && colorCounts.M > 0 && colorCounts.C === 0 && colorCounts.Y === 0 && filledCells === colorCounts.M + colorCounts.W) {
+    recipe = { name: 'アップルパイ', isSpecial: true, displayType: 'applePie' };
+  } else if (colorCounts.Y === 1 && colorCounts.W > 0 && colorCounts.C === 0 && colorCounts.M === 0 && filledCells === colorCounts.Y + colorCounts.W) {
+    recipe = { name: 'にせミルク', isSpecial: true };
+  } else if (sortedAttrs.length === 2) {
     const [a, b] = sortedAttrs;
     const colorA = legacyAttrToColor[a], colorB = legacyAttrToColor[b];
     const dominant = Math.abs(colorCounts[colorA] - colorCounts[colorB]) <= 1 ? 'equal' : (colorCounts[colorA] > colorCounts[colorB] ? a : b);
@@ -330,10 +370,7 @@ function evaluateCauldron() {
   } else if (sortedAttrs.length === 3) {
     recipe = RECIPES[comboKey] || RECIPES.failure;
   } else if (sortedAttrs.length === 4) {
-    const counts = Object.values(colorCounts).sort((a, b) => a - b);
-    const balanced25 = state.cauldronSize === 5 && isFullPerfect &&
-      counts[0] === 6 && counts[1] === 6 && counts[2] === 6 && counts[3] === 7;
-    recipe = balanced25 ? RECIPES[comboKey] : RECIPES.failure;
+    recipe = RECIPES.failure;
   }
 
   let qualityLabel = '—', priceMult = 1.0, sellRate = 0.70, qualityClass = '';
@@ -364,7 +401,6 @@ function evaluateCauldron() {
   }
 
   // 星屑の欠片：上下左右で隣接する欠片の組み合わせ1組につき250G。
-  const shardBoard = getOccupiedBoard();
   let shardPairs = 0;
   for (let r = 0; r < shardBoard.length; r++) {
     for (let c = 0; c < shardBoard[r].length; c++) {
@@ -401,7 +437,7 @@ document.getElementById('btn-craft').addEventListener('click', () => {
   const extraPotionChance = info.recipe.isElixir ? 0 : (state.cauldronSize === 3 ? 0 : state.cauldronSize === 4 ? 0.20 : 0.35);
   const makeCount = 1 + (freeSlots >= 2 && Math.random() < extraPotionChance ? 1 : 0);
   for (let i = 0; i < makeCount; i++) {
-    state.shelf.push({ id: 'pot-' + (potionIdCounter++), name: info.recipe.name, qualityLabel: info.qualityLabel, price: info.finalPrice, sellRate: info.sellRate, isUnsold: false, color: getPlacedPotionColor() });
+    state.shelf.push({ id: 'pot-' + (potionIdCounter++), name: info.recipe.name, qualityLabel: info.qualityLabel, price: info.finalPrice, sellRate: info.sellRate, isUnsold: false, color: getPlacedPotionColor(), displayType: info.recipe.displayType || null });
   }
   state.placedHerbs.length = 0;
   state.craftedToday = (state.craftedToday || 0) + 1;
@@ -415,11 +451,16 @@ document.getElementById('btn-craft').addEventListener('click', () => {
   };
   const craftLines = info.recipe.isFailure
     ? (DIALOGUES.potion['物体X'] || ['うーん……これは失敗ですね。'])
-    : [
-        ...(DIALOGUES.potion[info.recipe.name] || []),
-        ...(DIALOGUES[craftDialogueByQuality[info.qualityLabel]] || []),
-        ...(DIALOGUES.craftCommon || [])
-      ];
+    : info.recipe.isSpecial
+      ? [
+          ...(DIALOGUES.specialPotionCommon || []),
+          ...(DIALOGUES.potion[info.recipe.name] || [])
+        ]
+      : [
+          ...(DIALOGUES.potion[info.recipe.name] || []),
+          ...(DIALOGUES[craftDialogueByQuality[info.qualityLabel]] || []),
+          ...(DIALOGUES.craftCommon || [])
+        ];
   const selectedCraftLine = craftLines[Math.floor(Math.random() * craftLines.length)];
   if (selectedCraftLine) startDialogueTyping(selectedCraftLine);
   saveGame(); renderHeader(); renderCauldron(); renderShelf(); renderQuest();
