@@ -642,7 +642,14 @@ function getQuestReward(quest, potionPrice) {
   const bonusRate = quest.isSpecial
     ? 2.00
     : (Number.isFinite(quest.deadlineDays) && quest.deadlineDays <= 2 ? 1.25 : 1.20);
+  // 高品質な依頼ほど高価なポーションが必要になるため、納品したポーションの価格を報酬の基準にする。
   return Math.round(potionPrice * bonusRate);
+}
+function getQuestQualityForCurrentCauldron() {
+  // 依頼品質は良品以上。釜Lv.1=良品、Lv.2=高品質まで、Lv.3=極上まで。
+  const maxRank = state.cauldronSize === 3 ? 2 : state.cauldronSize === 4 ? 3 : 4;
+  const rank = 2 + Math.floor(Math.random() * (maxRank - 1));
+  return QUEST_QUALITIES.find(quality => quality.rank === rank);
 }
 function getQuestRecipe() {
   const keys = Object.keys(RECIPES).filter(k => {
@@ -660,10 +667,11 @@ function generateNewQuest() {
   const recipe = getQuestRecipe();
   const client = QUEST_CLIENTS[Math.floor(Math.random() * QUEST_CLIENTS.length)];
   const deadlineDays = [1, 2, 3, 4, 5, 5, 6, 7][Math.floor(Math.random() * 8)];
+  const requiredQuality = getQuestQualityForCurrentCauldron();
   const quest = {
     id: 'quest-' + Date.now() + '-' + Math.floor(Math.random() * 100000),
     client, targetName: recipe.name,
-    qualityLabel: '良品', qualityRank: 2,
+    qualityLabel: requiredQuality.label, qualityRank: requiredQuality.rank,
     deadlineDays, expiresDay: state.day + deadlineDays - 1,
     status: 'active'
   };
@@ -688,10 +696,11 @@ function generateSpecialQuest() {
   const deliveryLines = lines.deliveryLines || [];
   const requestLine = requestLines.length ? requestLines[Math.floor(Math.random() * requestLines.length)].replace('{name}', recipe.name) : '';
   const deliveryLine = deliveryLines.length ? deliveryLines[Math.floor(Math.random() * deliveryLines.length)] : '';
+  const requiredQuality = getQuestQualityForCurrentCauldron();
   const quest = {
     id: 'special-quest-' + Date.now() + '-' + Math.floor(Math.random() * 100000),
     client, targetName: recipe.name, requestLine, deliveryLine,
-    qualityLabel: '良品', qualityRank: 2,
+    qualityLabel: requiredQuality.label, qualityRank: requiredQuality.rank,
     deadlineDays: null, expiresDay: null, isSpecial: true,
     status: 'active'
   };
@@ -720,8 +729,11 @@ function processSpecialQuestSchedule() {
 function completeQuest(questId) {
   const quest = (state.quests || []).find(q => q.id === questId && q.status === 'active');
   if (!quest) return;
+  const requiredRank = Number.isFinite(quest.qualityRank)
+    ? quest.qualityRank
+    : getQuestQualityRank(quest.qualityLabel);
   const bestIdx = state.shelf.findIndex(p =>
-    p.name.trim() === quest.targetName.trim() && getQuestQualityRank(p.qualityLabel) >= 2
+    p.name.trim() === quest.targetName.trim() && getQuestQualityRank(p.qualityLabel) >= requiredRank
   );
   if (bestIdx === -1) return;
   const [deliveredPotion] = state.shelf.splice(bestIdx, 1);
