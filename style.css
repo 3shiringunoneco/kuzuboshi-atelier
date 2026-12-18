@@ -1,5 +1,4 @@
 :root {
-  --bg-base: #FAFAFA;
   --bg-gradient-1: #FFFFFF;
   --bg-gradient-2: #F4ECE1;
   --bg-gradient-3: #E6D7C3;
@@ -9,27 +8,18 @@
   --navy-gradient: linear-gradient(180deg, #3A6098 0%, #2B4C7E 100%);
   --text-main: #3D3832;
   --text-sub: #746B60;
-  --text-light: #FFFFFF;
   --glass-bg: rgba(255, 255, 255, 0.78);
   --glass-bg-strong: rgba(255, 255, 255, 0.92);
   --glass-border: rgba(255, 255, 255, 0.88);
   --glass-shadow: 0 4px 16px rgba(43, 76, 126, 0.08);
   --attr-fire: rgba(217, 133, 168, 0.90);
   --attr-fire-border: rgba(190, 104, 142, 0.95);
-  --attr-fire-bg: rgba(217, 133, 168, 0.24);
-  --attr-fire-text: #A64F78;
   --attr-water: rgba(101, 199, 208, 0.90);
   --attr-water-border: rgba(65, 163, 174, 0.95);
-  --attr-water-bg: rgba(101, 199, 208, 0.24);
-  --attr-water-text: #287F89;
   --attr-wind: rgba(226, 200, 95, 0.90);
   --attr-wind-border: rgba(190, 160, 62, 0.95);
-  --attr-wind-bg: rgba(226, 200, 95, 0.24);
-  --attr-wind-text: #8A7020;
   --attr-light: rgba(243, 233, 210, 0.96);
   --attr-light-border: rgba(201, 179, 140, 0.98);
-  --attr-light-bg: rgba(243, 233, 210, 0.62);
-  --attr-light-text: #8C7655;
   --grid-size: 3;
   --cell-size: 46px;
 }
