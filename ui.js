@@ -206,6 +206,8 @@ function setKuzuboshiLineExpression(text) {
 }
 function startDialogueTyping(text) {
   if (dialogueTypingTimer) clearTimeout(dialogueTypingTimer);
+  if (kuzuboshiIdleDialogueTimer) clearTimeout(kuzuboshiIdleDialogueTimer);
+  kuzuboshiIdleDialogueTimer = null;
 
   setKuzuboshiLineExpression(String(text));
   dialogueFullText = String(text);
@@ -333,7 +335,7 @@ function scheduleKuzuboshiIdleDialogue() {
     const choices = KUZUBOSHI_IDLE_LINES.filter(line => line !== currentText);
     const line = choices[Math.floor(Math.random() * choices.length)];
     startDialogueTyping(line);
-  }, 3000);
+  }, 20000);
 }
 
 function say(category) {
