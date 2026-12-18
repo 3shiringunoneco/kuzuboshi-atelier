@@ -364,7 +364,6 @@ button:disabled {
 @media (max-width: 780px) and (orientation: landscape) {
   #game-header { min-height: 36px; margin: 3px 5px 0; padding: 3px 6px; gap: 4px; flex-wrap: nowrap; }
   .status-group { flex-wrap: nowrap; gap: 3px; }
-  .status-badge { padding: 2px 5px; font-size: 10px; }
   .debt-container { order: initial; flex: 1; min-width: 72px; max-width: 150px; width: auto; }
   .debt-text { font-size: 9px; }
   #btn-end-day, #btn-hard-reset { padding: 4px 6px; font-size: 10px; }
@@ -384,7 +383,6 @@ button:disabled {
   .cauldron-wrapper { min-height: 0; padding: 2px 0; gap: 8px; }
   .cauldron-bottom { gap: 6px; padding: 2px 0; }
   .potion-swatch { width: 40px; height: 40px; }
-  .prediction-heading { font-size: 10px; }
   .prediction-result { font-size: 11px; }
   .craft-prediction { gap: 4px; }
   .craft-prediction #btn-craft { padding: 6px 2px; font-size: 10px; }
@@ -534,19 +532,6 @@ button:disabled {
   justify-content: center;
   gap: 7px;
 }
-.prediction-line {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 7px;
-  min-width: 0;
-  white-space: nowrap;
-}
-.prediction-heading {
-  color: var(--text-sub);
-  font-size: 11px;
-  font-weight: bold;
-}
 .prediction-result {
   color: var(--accent-ultramarine);
   font-size: 13px;
@@ -563,8 +548,6 @@ button:disabled {
   .cauldron-wrapper { padding: 4px 0 6px; }
   .cauldron-bottom { gap: 6px; padding: 3px 0 1px; }
   .potion-swatch { width: 40px; height: 40px; flex-basis: 40px; }
-  .prediction-line { gap: 5px; }
-  .prediction-heading { font-size: 10px; }
   .prediction-result { font-size: 11px; }
   .craft-prediction { gap: 4px; }
   .craft-prediction #btn-craft { padding: 6px 3px; font-size: 10px; }
@@ -854,7 +837,6 @@ button:disabled {
     gap: 5px;
   }
   .status-group { flex-wrap: nowrap; gap: 3px; }
-  .status-badge { padding: 2px 5px; font-size: 9px; }
   .ap-dots { letter-spacing: 0; margin-left: 1px; }
   .debt-container { order: 0; flex: 1; min-width: 70px; max-width: 180px; }
   .debt-text { font-size: 9px; }
