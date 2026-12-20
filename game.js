@@ -225,8 +225,25 @@ function drawAttrFromBag(allowLight = true) {
 }
 function generateRandomShape(maxBlocks, forceSmall = false) {
   const minBlocks = 1;
-  const upperBlocks = forceSmall ? 2 : maxBlocks;
-  const blockCount = Math.floor(Math.random() * (upperBlocks - minBlocks + 1)) + minBlocks;
+  let blockCount;
+  if (forceSmall) {
+    // 採取時の最初の1個は、これまでどおり1〜2マスにする。
+    blockCount = Math.floor(Math.random() * 2) + 1;
+  } else {
+    // 釜の拡張に合わせて、大きな素材が出やすくなる抽選分布。
+    const sizeWeights = state.cauldronSize >= 5
+      ? [{ min: 1, max: 2, weight: 15 }, { min: 3, max: 4, weight: 35 }, { min: 5, max: 5, weight: 25 }, { min: 6, max: 6, weight: 25 }]
+      : state.cauldronSize >= 4
+        ? [{ min: 1, max: 2, weight: 25 }, { min: 3, max: 4, weight: 45 }, { min: 5, max: 5, weight: 30 }]
+        : [{ min: 1, max: 2, weight: 45 }, { min: 3, max: 4, weight: 55 }];
+    let roll = Math.random() * sizeWeights.reduce((sum, band) => sum + band.weight, 0);
+    const selectedBand = sizeWeights.find(band => {
+      roll -= band.weight;
+      return roll < 0;
+    }) || sizeWeights[sizeWeights.length - 1];
+    const bandMax = Math.min(selectedBand.max, maxBlocks);
+    blockCount = Math.floor(Math.random() * (bandMax - selectedBand.min + 1)) + selectedBand.min;
+  }
   const cells = [{ r: 0, c: 0 }];
   const dirs = [{ dr: -1, dc: 0 }, { dr: 1, dc: 0 }, { dr: 0, dc: -1 }, { dr: 0, dc: 1 }, { dr: -1, dc: -1 }, { dr: -1, dc: 1 }, { dr: 1, dc: -1 }, { dr: 1, dc: 1 }];
   let guard = 0;
