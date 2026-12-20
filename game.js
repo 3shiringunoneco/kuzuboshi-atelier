@@ -223,18 +223,21 @@ function drawAttrFromBag(allowLight = true) {
   }
   return state.attrBag.pop();
 }
-function generateRandomShape(maxBlocks, forceSmall = false) {
+function generateRandomShape(maxBlocks, forceSmall = false, forceSingle = false) {
   const minBlocks = 1;
   let blockCount;
-  if (forceSmall) {
+  if (forceSingle) {
+    // 白素材は隠しポーションの「白1マス」条件に使いやすいよう、必ず1マスにする。
+    blockCount = 1;
+  } else if (forceSmall) {
     // 採取時の最初の1個は、これまでどおり1〜2マスにする。
     blockCount = Math.floor(Math.random() * 2) + 1;
   } else {
-    // 釜の拡張に合わせて、大きな素材が出やすくなる抽選分布。
+    // 釜の拡張後も配置を組み立てやすいよう、小さな素材の割合を少し増やす。
     const sizeWeights = state.cauldronSize >= 5
-      ? [{ min: 1, max: 2, weight: 15 }, { min: 3, max: 4, weight: 35 }, { min: 5, max: 5, weight: 25 }, { min: 6, max: 6, weight: 25 }]
+      ? [{ min: 1, max: 2, weight: 25 }, { min: 3, max: 4, weight: 35 }, { min: 5, max: 5, weight: 20 }, { min: 6, max: 6, weight: 20 }]
       : state.cauldronSize >= 4
-        ? [{ min: 1, max: 2, weight: 25 }, { min: 3, max: 4, weight: 45 }, { min: 5, max: 5, weight: 30 }]
+        ? [{ min: 1, max: 2, weight: 35 }, { min: 3, max: 4, weight: 40 }, { min: 5, max: 5, weight: 25 }]
         : [{ min: 1, max: 2, weight: 45 }, { min: 3, max: 4, weight: 55 }];
     let roll = Math.random() * sizeWeights.reduce((sum, band) => sum + band.weight, 0);
     const selectedBand = sizeWeights.find(band => {
@@ -315,12 +318,12 @@ function generateStardustShard(shape) {
 function createRandomHerb(allowLight = true, forceSmall = false) {
   const attr = drawAttrFromBag(allowLight);
   const maxBlocks = state.cauldronSize === 3 ? 4 : state.cauldronSize === 4 ? 5 : 6;
-  const shape = generateRandomShape(maxBlocks, forceSmall);
+  const shape = generateRandomShape(maxBlocks, forceSmall, attr === 'light');
   return { id: 'herb-' + (herbIdCounter++), attr, shape, shard: generateStardustShard(shape) };
 }
 function createHerbWithAttr(attr, forceSmall = false) {
   const maxBlocks = state.cauldronSize === 3 ? 4 : state.cauldronSize === 4 ? 5 : 6;
-  const shape = generateRandomShape(maxBlocks, forceSmall);
+  const shape = generateRandomShape(maxBlocks, forceSmall, attr === 'light');
   return { id: 'herb-' + (herbIdCounter++), attr, shape, shard: generateStardustShard(shape) };
 }
 function getOccupiedBoard() {
