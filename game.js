@@ -272,10 +272,20 @@ function generateRandomShape(maxBlocks, forceSmall = false) {
   return grid;
 }
 function generateStardustShard(shape) {
-  if (Math.random() >= 0.5) return null;
+  const roll = Math.random();
+  const count = roll < 0.5 ? 0 : roll < 0.9 ? 1 : 2;
+  if (count === 0) return [];
   const cells = [];
-  shape.forEach((row, r) => row.forEach((value, c) => { if (value === 1) cells.push({ r, c }); }));
-  return cells.length ? cells[Math.floor(Math.random() * cells.length)] : null;
+  shape.forEach((row, r) => row.forEach((value, c) => {
+    if (value === 1) cells.push({ r, c });
+  }));
+  // 同じマスに重複して配置しないよう、選んだマスを取り除く。
+  const shards = [];
+  for (let i = 0; i < Math.min(count, cells.length); i++) {
+    const index = Math.floor(Math.random() * cells.length);
+    shards.push(cells.splice(index, 1)[0]);
+  }
+  return shards;
 }
 function createRandomHerb(allowLight = true, forceSmall = false) {
   const attr = drawAttrFromBag(allowLight);
@@ -296,7 +306,8 @@ function getOccupiedBoard() {
     for (let r = 0; r < herb.shape.length; r++) {
       for (let c = 0; c < herb.shape[r].length; c++) {
         if (herb.shape[r][c] === 1 && board[row + r] && board[row + r][col + c] !== undefined) {
-          board[row + r][col + c] = { attr: herb.attr, herbId: herb.id, hasShard: !!(herb.shard && herb.shard.r === r && herb.shard.c === c) };
+          const shardList = Array.isArray(herb.shard) ? herb.shard : (herb.shard ? [herb.shard] : []);
+          board[row + r][col + c] = { attr: herb.attr, herbId: herb.id, hasShard: shardList.some(shard => shard.r === r && shard.c === c) };
         }
       }
     }
