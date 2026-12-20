@@ -974,7 +974,7 @@ button:disabled {
 }
 
 /* Ensure the quest delivery label uses the beige accent over the primary button style. */
-#quest-panel .quest-deliver { color: #E6D5B8; }
+#quest-panel .quest-deliver { color: #FFFFFF; }
 
 
 /* Apple pie is shown as its own illustration on the shelf, not as a potion bottle. */
