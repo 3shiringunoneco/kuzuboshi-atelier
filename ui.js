@@ -403,7 +403,8 @@ function renderInventory() {
         cell.style.height = cellPx + 'px';
         if (herb.shape[r] && herb.shape[r][c] === 1) {
           cell.classList.add('filled'); cell.dataset.attr = herb.attr;
-          if (herb.shard && herb.shard.r === r && herb.shard.c === c) {
+          const shardList = Array.isArray(herb.shard) ? herb.shard : (herb.shard ? [herb.shard] : []);
+          if (shardList.some(shard => shard.r === r && shard.c === c)) {
             const mark = document.createElement('span'); mark.className = 'stardust-mark'; mark.textContent = '✦'; cell.appendChild(mark);
           }
         }
@@ -722,7 +723,8 @@ function createHerbDragGhost(herb) {
     cell.style.height = cellSize + 'px';
     if (value === 1) {
       cell.dataset.attr = herb.attr;
-      if (herb.shard && herb.shard.r === r && herb.shard.c === c) {
+      const shardList = Array.isArray(herb.shard) ? herb.shard : (herb.shard ? [herb.shard] : []);
+          if (shardList.some(shard => shard.r === r && shard.c === c)) {
         const mark = document.createElement('span'); mark.className = 'stardust-mark'; mark.textContent = '✦'; cell.appendChild(mark);
       }
     }
