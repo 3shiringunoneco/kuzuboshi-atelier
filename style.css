@@ -1060,3 +1060,9 @@ button:disabled {
   background: var(--attr-white) !important;
   border: 1px solid var(--attr-white-border) !important;
 }
+
+
+/* Management actions: show one upgrade card per row. */
+#upgrade-panel .upgrade-actions {
+  grid-template-columns: minmax(0, 1fr);
+}
