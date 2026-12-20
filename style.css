@@ -1142,3 +1142,21 @@ button:disabled {
   #upgrade-panel .management-card-cost { font-size: 10.5px; }
   #upgrade-panel .management-card-description { font-size: 9px; }
 }
+
+
+/* Management cards: prevent flex children from shrinking into overlapping text. */
+#upgrade-panel .management-card {
+  box-sizing: border-box;
+  height: auto;
+  flex: 0 0 auto;
+}
+#upgrade-panel .management-card > .management-card-title,
+#upgrade-panel .management-card > .management-card-cost,
+#upgrade-panel .management-card > .management-card-divider,
+#upgrade-panel .management-card > .management-card-description {
+  flex: 0 0 auto;
+  min-height: 0;
+}
+#upgrade-panel .management-card > .management-card-description {
+  overflow-wrap: anywhere;
+}
