@@ -642,7 +642,7 @@ function renderQuest() {
     if (q.status === 'delivered') {
       if (q.isSpecial) {
         return '<article class="quest-card quest-receipt">'
-          + '<div class="receipt-client">' + (q.client || '') + '</div>'
+          + '<div class="receipt-client"><span class="quest-type-star quest-type-special" aria-hidden="true">✦</span>' + (q.client || '') + '</div>'
           + (q.deliveryLine ? '<div class="receipt-dialogue">' + q.deliveryLine + '</div>' : '')
           + '<div class="receipt-rule"></div>'
           + '<div class="receipt-amount"><span>受取料金</span><strong>' + q.deliveredReward.toLocaleString() + ' G</strong></div>'
@@ -668,11 +668,16 @@ function renderQuest() {
       ? '<button class="btn-primary quest-deliver" data-quest-id="' + q.id + '">納品</button>'
       : '<button class="btn-sub quest-skip" data-quest-id="' + q.id + '">見送る</button>';
     const questClasses = 'quest-card' + (q.isSpecial ? ' is-special' : '') + (isUrgentQuest ? ' is-urgent' : '');
+    const questTypeStar = q.isSpecial
+      ? '<span class="quest-type-star quest-type-special" aria-hidden="true">✦</span>'
+      : isUrgentQuest
+        ? '<span class="quest-type-star quest-type-urgent" aria-hidden="true">✦</span>'
+        : '<span class="quest-type-star quest-type-normal" aria-hidden="true">✧</span>';
     const deadlineMarkup = q.isSpecial
       ? '<span class="quest-deadline">期限なし</span>'
       : '<span class="quest-deadline">期限 ' + Math.max(0, q.expiresDay - state.day + 1) + '日</span>';
     return '<article class="' + questClasses + '">'
-      + '<div class="quest-header"><strong>' + q.client + '</strong>' + deadlineMarkup + '</div>'
+      + '<div class="quest-header"><strong>' + questTypeStar + q.client + '</strong>' + deadlineMarkup + '</div>'
       + itemMarkup
       + '<div class="quest-footer"><span class="quest-reward">' + rewardMarkup + '</span>' + action + '</div>'
       + '</article>';
