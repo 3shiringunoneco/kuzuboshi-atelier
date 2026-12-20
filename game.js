@@ -794,7 +794,6 @@ function setupInitialData() {
   state.shelf = new Array();
   state.placedHerbs = new Array();
   state.quests = [];
-  state.flyerBoostToday = false;
   state.questIncomeToday = 0;
   generateNewQuest();
   state.specialQuestPending = 0;
