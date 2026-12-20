@@ -525,16 +525,6 @@ document.getElementById('btn-upgrade-ap').addEventListener('click', () => {
   state.apUpgradeCost = state.maxAp >= 5 ? 0 : 24000;
   say('upgradeAp'); saveGame(); renderHeader(); renderShelf();
 });
-document.getElementById('btn-distribute-flyers').addEventListener('click', () => {
-  const flyerCost = 1000;
-  const unsoldPotions = state.shelf.filter(potion => potion.isUnsold);
-  if (state.flyerBoostToday || unsoldPotions.length === 0) return;
-  if (state.money < flyerCost) { say('warnMoney'); return; }
-  state.money -= flyerCost;
-  state.flyerBoostToday = true;
-  say('flyer');
-  saveGame(); renderHeader(); renderShelf();
-});
 document.getElementById('btn-repay-extra').addEventListener('click', () => {
   if (state.debt <= 0) return;
   const repayAmount = Math.min(10000, state.debt);
@@ -547,9 +537,7 @@ document.getElementById('btn-end-day').addEventListener('click', () => {
   const sold = new Array(), unsold = new Array();
   let totalSales = 0;
   state.shelf.forEach(potion => {
-    const flyerBonus = potion.isUnsold && state.flyerBoostToday ? 0.40 : 0;
-    const effectiveSellRate = Math.min(1, potion.sellRate + flyerBonus);
-    if (Math.random() < effectiveSellRate) { sold.push(potion); totalSales += potion.price; }
+    if (Math.random() < potion.sellRate) { sold.push(potion); totalSales += potion.price; }
     else { potion.isUnsold = true; unsold.push(potion); }
   });
   const questIncome = (state.questIncomeToday || 0);
@@ -591,7 +579,6 @@ document.getElementById('btn-end-day').addEventListener('click', () => {
   }
   state.questIncomeToday = 0;
   state.craftedToday = 0; state.questDeliveredToday = 0; state.elixirCraftedToday = false;
-  state.flyerBoostToday = false;
   saveGame(); renderHeader(); renderShelf(); playSE('result');
   el.resultModal.style.display = 'flex';
   const summaryViewport = document.getElementById('result-summary-viewport');
@@ -843,7 +830,6 @@ function initGame() {
       if (!Number.isFinite(state.nextSpecialQuestDay)) state.nextSpecialQuestDay = state.day < 12 ? 12 : 12 + (Math.floor((state.day - 12) / 5) + 1) * 5;
       if (!Number.isFinite(state.questIncomeToday)) state.questIncomeToday = 0;
       ensureExtraSystems();
-      if (typeof state.flyerBoostToday !== 'boolean') state.flyerBoostToday = false;
       // 旧セーブ内の品質名を現在の5段階へ移行する。
       if (Array.isArray(state.shelf)) state.shelf.forEach(potion => { potion.qualityLabel = normalizeQualityLabel(potion.qualityLabel); });
       state.quests.forEach(quest => { quest.qualityLabel = normalizeQualityLabel(quest.qualityLabel); });
