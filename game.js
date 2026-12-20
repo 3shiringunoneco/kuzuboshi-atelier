@@ -244,32 +244,57 @@ function generateRandomShape(maxBlocks, forceSmall = false) {
     const bandMax = Math.min(selectedBand.max, maxBlocks);
     blockCount = Math.floor(Math.random() * (bandMax - selectedBand.min + 1)) + selectedBand.min;
   }
-  const cells = [{ r: 0, c: 0 }];
+  // マス数に応じて、許容する斜め隣接（角接触）の数を調整する。
+  const maxCornerContacts = blockCount <= 3 ? 0
+    : blockCount <= 5 ? 1
+    : blockCount <= 7 ? 2
+    : 3;
   const dirs = [{ dr: -1, dc: 0 }, { dr: 1, dc: 0 }, { dr: 0, dc: -1 }, { dr: 0, dc: 1 }, { dr: -1, dc: -1 }, { dr: -1, dc: 1 }, { dr: 1, dc: -1 }, { dr: 1, dc: 1 }];
-  let guard = 0;
-  while (cells.length < blockCount && guard < 100) {
-    guard++;
-    const base = cells[Math.floor(Math.random() * cells.length)];
-    const dir = dirs[Math.floor(Math.random() * dirs.length)];
-    const nr = base.r + dir.dr;
-    const nc = base.c + dir.dc;
-    const exists = cells.some(cell => cell.r === nr && cell.c === nc);
-    const maxSpan = state.cauldronSize >= 4 ? 4 : 3;
-    const minR = Math.min(nr, ...cells.map(c => c.r));
-    const maxR = Math.max(nr, ...cells.map(c => c.r));
-    const minC = Math.min(nc, ...cells.map(c => c.c));
-    const maxC = Math.max(nc, ...cells.map(c => c.c));
-    if (!exists && (maxR - minR < maxSpan) && (maxC - minC < maxSpan)) cells.push({ r: nr, c: nc });
+  let fallbackGrid = null;
+
+  // マス数は最初に確定し、形状だけを最大30回まで作り直す。
+  // これにより、形状の再抽選でマス数の出現バランスが変わらない。
+  for (let attempt = 0; attempt < 30; attempt++) {
+    const cells = [{ r: 0, c: 0 }];
+    let guard = 0;
+    while (cells.length < blockCount && guard < 100) {
+      guard++;
+      const base = cells[Math.floor(Math.random() * cells.length)];
+      const dir = dirs[Math.floor(Math.random() * dirs.length)];
+      const nr = base.r + dir.dr;
+      const nc = base.c + dir.dc;
+      const exists = cells.some(cell => cell.r === nr && cell.c === nc);
+      const maxSpan = state.cauldronSize >= 4 ? 4 : 3;
+      const minR = Math.min(nr, ...cells.map(c => c.r));
+      const maxR = Math.max(nr, ...cells.map(c => c.r));
+      const minC = Math.min(nc, ...cells.map(c => c.c));
+      const maxC = Math.max(nc, ...cells.map(c => c.c));
+      if (!exists && (maxR - minR < maxSpan) && (maxC - minC < maxSpan)) cells.push({ r: nr, c: nc });
+    }
+    if (cells.length !== blockCount) continue;
+
+    let cornerContacts = 0;
+    const occupied = new Set(cells.map(cell => cell.r + ',' + cell.c));
+    cells.forEach(cell => {
+      if (occupied.has((cell.r + 1) + ',' + (cell.c - 1))) cornerContacts++;
+      if (occupied.has((cell.r + 1) + ',' + (cell.c + 1))) cornerContacts++;
+    });
+
+    const minRow = Math.min(...cells.map(c => c.r));
+    const maxRow = Math.max(...cells.map(c => c.r));
+    const minCol = Math.min(...cells.map(c => c.c));
+    const maxCol = Math.max(...cells.map(c => c.c));
+    const rows = maxRow - minRow + 1;
+    const cols = maxCol - minCol + 1;
+    const grid = Array.from({ length: rows }, () => Array(cols).fill(0));
+    cells.forEach(cell => { grid[cell.r - minRow][cell.c - minCol] = 1; });
+    fallbackGrid = grid;
+
+    if (cornerContacts <= maxCornerContacts) return grid;
   }
-  const minRow = Math.min(...cells.map(c => c.r));
-  const maxRow = Math.max(...cells.map(c => c.r));
-  const minCol = Math.min(...cells.map(c => c.c));
-  const maxCol = Math.max(...cells.map(c => c.c));
-  const rows = maxRow - minRow + 1;
-  const cols = maxCol - minCol + 1;
-  const grid = Array.from({ length: rows }, () => Array(cols).fill(0));
-  cells.forEach(cell => { grid[cell.r - minRow][cell.c - minCol] = 1; });
-  return grid;
+
+  // 条件を満たす形が見つからない場合も、生成を止めず最後の候補を返す。
+  return fallbackGrid || [[1]];
 }
 function generateStardustShard(shape) {
   const roll = Math.random();
