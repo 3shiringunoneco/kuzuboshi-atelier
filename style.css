@@ -225,7 +225,11 @@ button:disabled {
 .quest-card::before { content: none; }
 .quest-card.is-urgent::before { content: none; }
 .quest-header { display: flex; align-items: baseline; gap: 4px; min-width: 0; padding-bottom: 4px; border-bottom: 1px dashed #D6C8B2; color: #2B4C7E; font-size: 10.5px; }
-.quest-header strong { min-width: 0; overflow-wrap: anywhere; }
+.quest-header strong { min-width: 0; overflow-wrap: anywhere; display: inline-flex; align-items: baseline; gap: 3px; }
+.quest-type-star { display: inline-block; flex: 0 0 auto; font-size: 1.12em; line-height: 1; }
+.quest-type-normal, .quest-type-special { color: #C8B28E; }
+.quest-type-urgent { color: #2B4C7E; }
+.receipt-client .quest-type-star { margin-right: 3px; }
 .quest-deadline { margin-left: auto; flex-shrink: 0; color: #737D89; font-size: 9px; white-space: nowrap; }
 .quest-card.is-urgent .quest-deadline { color: #2B4C7E; font-weight: 700; }
 .quest-item-name { display: flex; flex: 1 1 auto; flex-direction: row; align-items: center; justify-content: center; gap: 6px; width: 100%; min-height: 0; min-width: 0; padding: 5px 0; border-bottom: 1px dashed #E6DCCB; color: #465365; text-align: center; overflow: hidden; }
