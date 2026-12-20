@@ -922,6 +922,7 @@ const atelierSE = (() => {
   const sounds = {
     click: new Audio('SE/click.mp3'),
     renkinon: new Audio('SE/renkinon.mp3'),
+    chougou: new Audio('SE/chougou.mp3'),
     result: new Audio('SE/result.mp3')
   };
   Object.values(sounds).forEach(audio => { audio.preload = 'auto'; audio.volume = 0.16; });
@@ -941,7 +942,8 @@ function playSE(name) {
 }
 document.addEventListener('click', event => {
   if (event.target.closest('#cauldron-grid, #btn-se-toggle')) return;
-  playSE('click');
+  if (event.target.closest('#btn-craft')) playSE('chougou');
+  else playSE('click');
 });
 
 
