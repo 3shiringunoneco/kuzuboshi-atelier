@@ -539,7 +539,7 @@ document.getElementById('btn-end-day').addEventListener('click', () => {
   const grossIncome = totalSales + questIncome;
   const extraEvent = chooseExtraEvent();
   const extraAmount = extraEvent ? extraEvent.amount : 0;
-  const debtPaid = Math.floor(Math.max(0, grossIncome - DAILY_LIVING_COST) * 0.5);
+  const debtPaid = Math.floor(Math.max(0, grossIncome) * 0.5);
   const netChange = (grossIncome - debtPaid) - DAILY_LIVING_COST + extraAmount;
   state.shelf = unsold; state.debt = Math.max(0, state.debt - debtPaid); state.money += netChange;
   let deficit = 0;
