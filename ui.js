@@ -608,8 +608,8 @@ function renderShelf() {
   el.cauldronUpgradeDescription.innerHTML = cauldronMax
     ? 'これ以上、釜を大きくすることはできません。'
     : cauldronLevel === 1
-      ? '釜が4×4マスに広がります。<br>ポーションの品質が上がります。<br>2個完成することがあります。'
-      : '釜が5×5マスに広がります。<br>ポーションの品質がさらに上がります。<br>2個完成しやすくなります。';
+      ? '作れるポーションの品質がよくなり、<br>2つ作れる確率が上がります。'
+      : '作れるポーションの品質がよくなり、<br>2つ作れる確率が上がります。';
   el.costUpgradeCauldron.textContent = cauldronMax ? 'MAX' : state.cauldronUpgradeCost.toLocaleString() + ' G';
 
   el.shelfUpgradeTitle.textContent = shelfMax ? '✦ 棚の拡張 ✦' : '✦ 棚の拡張 Level ' + (shelfLevel + 1) + ' ✦';
