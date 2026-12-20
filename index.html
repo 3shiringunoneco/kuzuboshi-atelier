@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#2B4C7E">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>✦ くずぼしのアトリエ ✦</title>
-<link rel="stylesheet" href="style.css?v=59">
+<link rel="stylesheet" href="style.css?v=60">
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" type="image/png" href="./icons/icon-192.png">
 <link rel="apple-touch-icon" href="./icons/icon-192.png">
@@ -109,12 +109,42 @@
         <section id="upgrade-panel" class="right-tab-pane">
           <div class="section-title"><span>設備・宣伝</span></div>
           <div class="upgrade-actions">
-            <button id="btn-upgrade-cauldron" class="btn-sub"><span>釜を拡張</span><span class="upgrade-cost" id="cauldron-upgrade-cost">20,000 G</span></button>
-            <button id="btn-upgrade-shelf" class="btn-sub"><span>棚を拡張</span><span class="upgrade-cost" id="shelf-upgrade-cost">8,000 G</span></button>
-            <button id="btn-upgrade-basket" class="btn-sub"><span>かごを拡張（Lv.1）</span><span class="upgrade-cost" id="basket-upgrade-cost">8,000 G</span></button>
-             <button id="btn-upgrade-ap" class="btn-sub"><span>最大AP ＋1</span><span class="upgrade-cost" id="ap-upgrade-cost">12,000 G</span></button>
-            <button id="btn-repay-extra" class="btn-sub"><span>繰り上げ返済</span><span class="upgrade-cost" id="repay-extra-cost">10,000 G</span></button>
-            <button id="btn-distribute-flyers" class="btn-sub"><span>チラシを撒く</span><span class="upgrade-cost" id="flyer-cost">1,000 G</span></button>
+            <button id="btn-upgrade-cauldron" class="management-card" type="button">
+              <span class="management-card-title" id="cauldron-upgrade-title">✦ 釜の拡張 Level 2 ✦</span>
+              <span class="management-card-cost" id="cauldron-upgrade-cost">20,000 G</span>
+              <span class="management-card-divider"></span>
+              <span class="management-card-description" id="cauldron-upgrade-description">釜のサイズを4×4に拡張します。<br>作ったポーションの品質がちょっと上がります。<br>たまに2個錬成できます。</span>
+            </button>
+            <button id="btn-upgrade-shelf" class="management-card" type="button">
+              <span class="management-card-title" id="shelf-upgrade-title">✦ 棚の拡張 Level 2 ✦</span>
+              <span class="management-card-cost" id="shelf-upgrade-cost">8,000 G</span>
+              <span class="management-card-divider"></span>
+              <span class="management-card-description" id="shelf-upgrade-description">ポーションを置ける場所が2つ増えます。</span>
+            </button>
+            <button id="btn-upgrade-basket" class="management-card" type="button">
+              <span class="management-card-title" id="basket-upgrade-title">✦ かごの拡張 Level 2 ✦</span>
+              <span class="management-card-cost" id="basket-upgrade-cost">8,000 G</span>
+              <span class="management-card-divider"></span>
+              <span class="management-card-description" id="basket-upgrade-description">一度に採れる薬草の数が増えます。</span>
+            </button>
+            <button id="btn-upgrade-ap" class="management-card" type="button">
+              <span class="management-card-title" id="ap-upgrade-title">✦ 体力をつける Level 2 ✦</span>
+              <span class="management-card-cost" id="ap-upgrade-cost">12,000 G</span>
+              <span class="management-card-divider"></span>
+              <span class="management-card-description" id="ap-upgrade-description">一日に使えるAPが1増えます。</span>
+            </button>
+            <button id="btn-repay-extra" class="management-card" type="button">
+              <span class="management-card-title">✦ 繰り上げ返済 ✦</span>
+              <span class="management-card-cost" id="repay-extra-cost">10,000 G</span>
+              <span class="management-card-divider"></span>
+              <span class="management-card-description">借金を少し多めに返済します。</span>
+            </button>
+            <button id="btn-distribute-flyers" class="management-card" type="button">
+              <span class="management-card-title">✦ チラシを撒く ✦</span>
+              <span class="management-card-cost" id="flyer-cost">1,000 G</span>
+              <span class="management-card-divider"></span>
+              <span class="management-card-description">売れ残ったポーションを宣伝します。<br>今日はいつもより売れやすくなります。</span>
+            </button>
           </div>
         </section>
       </div>
@@ -172,7 +202,7 @@
   </div>
 
   <script src="data.js?v=21"></script>
-  <script src="ui.js?v=65"></script>
+  <script src="ui.js?v=66"></script>
   <script src="game.js?v=45"></script>
   <button id="pwa-install-button" class="pwa-install-button" type="button" hidden>アプリをインストール</button>
   <script src="pwa.js?v=3"></script>
