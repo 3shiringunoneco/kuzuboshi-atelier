@@ -26,6 +26,15 @@ const el = {
   costUpgradeShelf: document.getElementById('shelf-upgrade-cost'),
   costUpgradeAp: document.getElementById('ap-upgrade-cost'),
   costRepayExtra: document.getElementById('repay-extra-cost'),
+  cauldronUpgradeTitle: document.getElementById('cauldron-upgrade-title'),
+  cauldronUpgradeDescription: document.getElementById('cauldron-upgrade-description'),
+  shelfUpgradeTitle: document.getElementById('shelf-upgrade-title'),
+  shelfUpgradeDescription: document.getElementById('shelf-upgrade-description'),
+  basketUpgradeTitle: document.getElementById('basket-upgrade-title'),
+  basketUpgradeDescription: document.getElementById('basket-upgrade-description'),
+  apUpgradeTitle: document.getElementById('ap-upgrade-title'),
+  apUpgradeDescription: document.getElementById('ap-upgrade-description'),
+  btnRepayExtra: document.getElementById('btn-repay-extra'),
   flyerButton: document.getElementById('btn-distribute-flyers'),
   flyerCost: document.getElementById('flyer-cost'),
   questBox: document.getElementById('quest-box'),
@@ -587,19 +596,43 @@ function renderShelf() {
     }
     el.shelfList.appendChild(slot);
   }
-  el.costUpgradeCauldron.textContent = state.cauldronSize >= 5 ? 'MAX' : state.cauldronUpgradeCost.toLocaleString() + ' G';
-  el.costUpgradeShelf.textContent = state.shelfCapacity >= 8 ? 'MAX' : state.shelfUpgradeCost.toLocaleString() + ' G';
-  el.costUpgradeAp.textContent = state.maxAp >= 5 ? 'MAX' : state.apUpgradeCost.toLocaleString() + ' G';
+  const cauldronLevel = Math.max(1, state.cauldronSize - 2);
+  const shelfLevel = Math.max(1, Math.floor(state.shelfCapacity / 2) - 1);
+  const apLevel = Math.max(1, state.maxAp - 2);
   const basketLevel = state.basketLevel || 1;
   const basketCosts = { 1: 8000, 2: 16000 };
-  el.costUpgradeBasket.textContent = basketLevel >= 3 ? 'MAX' : basketCosts[basketLevel].toLocaleString() + ' G';
-  el.btnUpgradeBasket.disabled = basketLevel >= 3 || state.money < basketCosts[basketLevel];
-  el.btnUpgradeBasket.querySelector('span:first-child').textContent = basketLevel >= 3 ? '拡張済み' : 'かごを拡張';
+  const cauldronMax = state.cauldronSize >= 5;
+  const shelfMax = state.shelfCapacity >= 8;
+  const apMax = state.maxAp >= 5;
+  const basketMax = basketLevel >= 3;
+
+  el.cauldronUpgradeTitle.textContent = cauldronMax ? '✦ 釜の拡張 ✦' : '✦ 釜の拡張 Level ' + (cauldronLevel + 1) + ' ✦';
+  el.cauldronUpgradeDescription.innerHTML = cauldronMax
+    ? 'これ以上、釜を大きくすることはできません。'
+    : cauldronLevel === 1
+      ? '釜のサイズを4×4に拡張します。<br>作ったポーションの品質がちょっと上がります。<br>たまに2個錬成できます。'
+      : '釜のサイズを5×5に拡張します。<br>作ったポーションの品質がさらに上がります。<br>2個錬成できることが増えます。';
+  el.costUpgradeCauldron.textContent = cauldronMax ? 'MAX' : state.cauldronUpgradeCost.toLocaleString() + ' G';
+
+  el.shelfUpgradeTitle.textContent = shelfMax ? '✦ 棚の拡張 ✦' : '✦ 棚の拡張 Level ' + (shelfLevel + 1) + ' ✦';
+  el.shelfUpgradeDescription.textContent = shelfMax ? 'これ以上、棚を広げることはできません。' : 'ポーションを置ける場所が2つ増えます。';
+  el.costUpgradeShelf.textContent = shelfMax ? 'MAX' : state.shelfUpgradeCost.toLocaleString() + ' G';
+
+  el.basketUpgradeTitle.textContent = basketMax ? '✦ かごの拡張 ✦' : '✦ かごの拡張 Level ' + (basketLevel + 1) + ' ✦';
+  el.basketUpgradeDescription.textContent = basketMax ? 'これ以上、かごを大きくすることはできません。' : '一度に採れる薬草の数が増えます。';
+  el.costUpgradeBasket.textContent = basketMax ? 'MAX' : basketCosts[basketLevel].toLocaleString() + ' G';
+
+  el.apUpgradeTitle.textContent = apMax ? '✦ 体力をつける ✦' : '✦ 体力をつける Level ' + (apLevel + 1) + ' ✦';
+  el.apUpgradeDescription.textContent = apMax ? 'これ以上、一日に使えるAPは増やせません。' : '一日に使えるAPが1増えます。';
+  el.costUpgradeAp.textContent = apMax ? 'MAX' : state.apUpgradeCost.toLocaleString() + ' G';
+
   const repayAmount = Math.min(10000, state.debt);
   el.costRepayExtra.textContent = state.debt <= 0 ? '完済済' : repayAmount.toLocaleString() + ' G';
-  el.btnUpgradeCauldron.disabled = state.cauldronSize >= 5 || state.money < state.cauldronUpgradeCost;
-  el.btnUpgradeShelf.disabled = state.shelfCapacity >= 8 || state.money < state.shelfUpgradeCost;
-  el.btnUpgradeAp.disabled = state.maxAp >= 5 || state.money < state.apUpgradeCost;
+  el.btnUpgradeCauldron.disabled = cauldronMax || state.money < state.cauldronUpgradeCost;
+  el.btnUpgradeShelf.disabled = shelfMax || state.money < state.shelfUpgradeCost;
+  el.btnUpgradeAp.disabled = apMax || state.money < state.apUpgradeCost;
+  el.btnUpgradeBasket.disabled = basketMax || state.money < basketCosts[basketLevel];
+  el.btnRepayExtra.disabled = state.debt <= 0 || state.money < repayAmount;
   if (el.flyerCost && el.flyerButton) {
     const hasUnsold = state.shelf.some(potion => potion.isUnsold);
     el.flyerCost.textContent = state.flyerBoostToday ? '配布済み' : '1,000 G';
