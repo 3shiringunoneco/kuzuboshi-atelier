@@ -35,8 +35,6 @@ const el = {
   apUpgradeTitle: document.getElementById('ap-upgrade-title'),
   apUpgradeDescription: document.getElementById('ap-upgrade-description'),
   btnRepayExtra: document.getElementById('btn-repay-extra'),
-  flyerButton: document.getElementById('btn-distribute-flyers'),
-  flyerCost: document.getElementById('flyer-cost'),
   questBox: document.getElementById('quest-box'),
   resultModal: document.getElementById('result-modal')
 };
@@ -633,12 +631,6 @@ function renderShelf() {
   el.btnUpgradeAp.disabled = apMax || state.money < state.apUpgradeCost;
   el.btnUpgradeBasket.disabled = basketMax || state.money < basketCosts[basketLevel];
   el.btnRepayExtra.disabled = state.debt <= 0 || state.money < repayAmount;
-  if (el.flyerCost && el.flyerButton) {
-    const hasUnsold = state.shelf.some(potion => potion.isUnsold);
-    el.flyerCost.textContent = state.flyerBoostToday ? '配布済み' : '1,000 G';
-    el.flyerButton.disabled = state.flyerBoostToday || !hasUnsold || state.money < 1000;
-    el.flyerButton.title = state.flyerBoostToday ? '今日は配布済みです' : !hasUnsold ? '売れ残り商品がありません' : '売れ残り商品の売却確率が40ポイント上がります';
-  }
 }
 function renderAll() { renderHeader(); renderInventory(); renderCauldron(); renderShelf(); renderQuest(); }
 function renderQuest() {
