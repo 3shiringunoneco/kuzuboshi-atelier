@@ -4,9 +4,19 @@ const opSpeakerEl = document.getElementById('op-speaker-name');
 const opTextEl = document.getElementById('op-text');
 const opHintEl = document.getElementById('op-hint');
 function startOpening() { opIndex = 0; opOverlay.style.display = 'flex'; renderOpeningStep(); }
+function applyStorySpeakerStyle(element, speaker) {
+  element.classList.remove('speaker-kuzuboshi', 'speaker-kuzunoha', 'speaker-miyase');
+  const speakerClass = {
+    'くずぼし': 'speaker-kuzuboshi',
+    'くずのは': 'speaker-kuzunoha',
+    '宮瀬': 'speaker-miyase'
+  }[speaker];
+  if (speakerClass) element.classList.add(speakerClass);
+}
 function renderOpeningStep() {
   const step = OPENING_SCRIPT[opIndex];
   opSpeakerEl.textContent = step.speaker;
+  applyStorySpeakerStyle(opSpeakerEl, step.speaker);
   opTextEl.textContent = step.text;
   opHintEl.textContent = (opIndex === OPENING_SCRIPT.length - 1) ? 'タップしてアトリエを始める ✦' : 'タップして次へ ▾ (' + (opIndex + 1) + '/' + OPENING_SCRIPT.length + ')';
 }
@@ -39,6 +49,7 @@ function startEnding() {
 function renderEndingStep() {
   const step = ENDING_SCRIPT[edIndex];
   edSpeakerEl.textContent = step.speaker;
+  applyStorySpeakerStyle(edSpeakerEl, step.speaker);
   edTextEl.textContent = step.text;
   if (edIndex === ENDING_SCRIPT.length - 1) {
     document.getElementById('ed-footer-hint').style.display = 'none';
