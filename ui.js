@@ -662,6 +662,7 @@ function renderQuest() {
     const isUrgentQuest = Number.isFinite(q.deadlineDays) && q.deadlineDays <= 2;
     const rewardDescription = q.isSpecial
       ? 'いつもの倍'
+      : q.isDifficult ? 'とても多い'
       : isUrgentQuest ? '急ぎのお礼込み' : 'いつもより少し多め';
     const rewardMarkup = '<span class="quest-reward-label">報酬</span><span class="quest-reward-description">' + rewardDescription + '</span>';
     const questDescription = q.requestLine || q.targetName;
