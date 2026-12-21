@@ -619,24 +619,18 @@ document.getElementById('btn-end-day').addEventListener('click', () => {
   state.questIncomeToday = 0;
   state.craftedToday = 0; state.questDeliveredToday = 0; state.elixirCraftedToday = false;
   saveGame(); renderHeader(); renderShelf(); playSE('result');
-  document.body.classList.remove('time-sunrise');
-  document.body.classList.add('time-sunset');
+  document.body.classList.remove('time-sunrise', 'time-sunset');
   const summaryViewport = document.getElementById('result-summary-viewport');
   if (summaryViewport) summaryViewport.scrollTop = 0;
-  window.setTimeout(() => {
-    document.body.classList.remove('time-sunset');
-    el.resultModal.classList.remove('result-sunrise');
-    el.resultModal.classList.add('result-night');
-    el.resultModal.style.display = 'flex';
-  }, 2400);
+  el.resultModal.classList.remove('result-night', 'result-sunrise');
+  el.resultModal.classList.add('result-sunset');
+  el.resultModal.style.display = 'flex';
 });
 document.getElementById('btn-next-day').addEventListener('click', () => {
-  el.resultModal.classList.remove('result-night');
-  el.resultModal.classList.add('result-sunrise');
-  window.setTimeout(() => {
-    el.resultModal.style.display = 'none';
-    el.resultModal.classList.remove('result-sunrise');
-  }, 1750);
+  el.resultModal.style.display = 'none';
+  el.resultModal.classList.remove('result-night', 'result-sunset', 'result-sunrise');
+  document.body.classList.remove('time-sunset');
+  document.body.classList.add('time-sunrise');
   const summaryViewport = document.getElementById('result-summary-viewport');
   if (summaryViewport) summaryViewport.scrollTop = 0;
   state.day += 1; state.ap = state.maxAp;
