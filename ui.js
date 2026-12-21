@@ -656,14 +656,16 @@ function renderQuest() {
     }
     const requiredRank = Number.isFinite(q.qualityRank) ? q.qualityRank : getQuestQualityRank(q.qualityLabel);
     const requiredQualityLabel = normalizeQualityLabel(q.qualityLabel || '良品');
-    const matches = state.shelf.filter(p => p.name.trim() === q.targetName.trim() && getQuestQualityRank(p.qualityLabel) >= requiredRank);
+    const acceptedNames = Array.isArray(q.targetNames) && q.targetNames.length ? q.targetNames : [q.targetName];
+    const matches = state.shelf.filter(p => acceptedNames.includes(p.name.trim()) && getQuestQualityRank(p.qualityLabel) >= requiredRank);
     const bestPotion = matches.sort((a, b) => getQuestQualityRank(b.qualityLabel) - getQuestQualityRank(a.qualityLabel))[0];
     const isUrgentQuest = Number.isFinite(q.deadlineDays) && q.deadlineDays <= 2;
     const rewardDescription = q.isSpecial
       ? 'いつもの倍'
       : isUrgentQuest ? '急ぎのお礼込み' : 'いつもより少し多め';
     const rewardMarkup = '<span class="quest-reward-label">報酬</span><span class="quest-reward-description">' + rewardDescription + '</span>';
-    const itemMarkup = '<div class="quest-item-name"><span class="quest-quality-note">【' + requiredQualityLabel + '】</span><span class="quest-potion-name"><strong>' + q.targetName + '</strong></span></div>';
+    const questDescription = q.requestLine || q.targetName;
+    const itemMarkup = '<div class="quest-item-name"><span class="quest-quality-note">【' + requiredQualityLabel + '】</span><span class="quest-potion-name"><strong>' + questDescription + '</strong></span></div>';
     const action = bestPotion
       ? '<button class="btn-primary quest-deliver" data-quest-id="' + q.id + '">納品</button>'
       : '<button class="btn-sub quest-skip" data-quest-id="' + q.id + '">見送る</button>';
