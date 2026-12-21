@@ -1223,3 +1223,21 @@ button:disabled {
     gap: 3px;
   }
 }
+
+
+/* リザルト画面の時間帯背景 */
+#result-modal.result-night {
+  background: var(--accent-ultramarine);
+  animation: none;
+}
+#result-modal.result-sunrise {
+  animation: result-sunrise 1.7s ease-in-out forwards;
+}
+@keyframes result-sunrise {
+  0% { background: var(--accent-ultramarine); }
+  48% { background: var(--attr-magenta); }
+  100% { background: var(--bg-gradient-2); }
+}
+@media (prefers-reduced-motion: reduce) {
+  #result-modal.result-sunrise { animation-duration: 0.01ms; }
+}
