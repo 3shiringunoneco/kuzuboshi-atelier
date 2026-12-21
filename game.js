@@ -323,7 +323,7 @@ function createRandomHerb(allowLight = true, forceSmall = false) {
 }
 function createHerbWithAttr(attr, forceSmall = false) {
   const maxBlocks = state.cauldronSize === 3 ? 4 : state.cauldronSize === 4 ? 5 : 6;
-  const shape = generateRandomShape(maxBlocks, forceSmall, attr === 'light');
+  const shape = generateRandomShape(maxBlocks, forceSmall, false);
   return { id: 'herb-' + (herbIdCounter++), attr, shape, shard: generateStardustShard(shape) };
 }
 function getOccupiedBoard() {
