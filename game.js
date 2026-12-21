@@ -795,7 +795,6 @@ function generateNewQuest() {
     client, targetName, targetNames, requestLine: request.line,
     qualityLabel: requiredQuality.label, qualityRank: requiredQuality.rank,
     deadlineDays, expiresDay: state.day + deadlineDays - 1,
-    isDifficult: true,
     status: 'active'
   };
   state.quests.push(quest);
