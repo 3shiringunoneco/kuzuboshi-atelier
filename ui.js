@@ -659,7 +659,7 @@ function renderQuest() {
     const acceptedNames = Array.isArray(q.targetNames) && q.targetNames.length ? q.targetNames : [q.targetName];
     const matches = state.shelf.filter(p => acceptedNames.includes(p.name.trim()) && getQuestQualityRank(p.qualityLabel) >= requiredRank);
     const bestPotion = matches.sort((a, b) => getQuestQualityRank(b.qualityLabel) - getQuestQualityRank(a.qualityLabel))[0];
-    const isUrgentQuest = Number.isFinite(q.deadlineDays) && q.deadlineDays <= 2;
+    const isUrgentQuest = !!q.isUrgent;
     const rewardDescription = q.isSpecial
       ? 'いつもの倍'
       : q.isDifficult ? 'とても多い'
