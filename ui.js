@@ -113,9 +113,6 @@ function finishDialogueTyping() {
 function getKuzuboshiLineExpression(text) {
   const line = String(text);
 
-  // 「おいしそう」など、口を丸くする反応に既存の o 表情を使う
-  if (/おいしそ|おいしー|じゅるり|おなかがすいてきました|食べたい/.test(line)) return 'o';
-
   // 個別指定：セリフの意味に合わせて既存画像を選ぶ
   // 調合中の待機セリフ：内容に合わせて既存表情を割り当てる
   if (line.includes('あと少し入りそうですね')) return 'auto';
@@ -208,13 +205,6 @@ function setKuzuboshiLineExpression(text) {
       kuzuboshiExpression = wakeSoft ? 'soft' : 'auto';
       renderKuzuboshiPortrait();
     }, 520));
-  } else if (kuzuboshiExpression === 'o') {
-    kuzuboshiExpressionTimers.push(setTimeout(() => {
-      kuzuboshiExpression = 'auto';
-      renderKuzuboshiPortrait();
-    }, 650));
-  }
-
   if (kuzuboshiExpression === 'sweat') {
     kuzuboshiSweatFrame = 'sweat01';
     kuzuboshiExpressionTimers.push(setTimeout(() => {
