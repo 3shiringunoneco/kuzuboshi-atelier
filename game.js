@@ -748,7 +748,9 @@ function getQuestQualityRank(label) {
 function getQuestReward(quest, potionPrice) {
   const bonusRate = quest.isSpecial
     ? 2.00
-    : (Number.isFinite(quest.deadlineDays) && quest.deadlineDays <= 2 ? 1.25 : 1.20);
+    : quest.isDifficult
+      ? 3.00
+      : (Number.isFinite(quest.deadlineDays) && quest.deadlineDays <= 2 ? 1.25 : 1.20);
   // 高品質な依頼ほど高価なポーションが必要になるため、納品したポーションの価格を報酬の基準にする。
   return Math.round(potionPrice * bonusRate);
 }
@@ -793,6 +795,7 @@ function generateNewQuest() {
     client, targetName, targetNames, requestLine: request.line,
     qualityLabel: requiredQuality.label, qualityRank: requiredQuality.rank,
     deadlineDays, expiresDay: state.day + deadlineDays - 1,
+    isDifficult: true,
     status: 'active'
   };
   state.quests.push(quest);
