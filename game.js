@@ -783,16 +783,13 @@ function getAvailableDifficultQuestRequests() {
 function generateNewQuest() {
   if (!Array.isArray(state.quests)) state.quests = [];
   if (state.quests.length >= 3) return null;
-  const availableRequests = getAvailableDifficultQuestRequests();
-  const request = availableRequests[Math.floor(Math.random() * availableRequests.length)];
-  const targetNames = request.potions;
-  const targetName = targetNames[Math.floor(Math.random() * targetNames.length)];
+  const recipe = getQuestRecipe();
   const client = QUEST_CLIENTS[Math.floor(Math.random() * QUEST_CLIENTS.length)];
   const deadlineDays = [1, 2, 3, 4, 5, 5, 6, 7][Math.floor(Math.random() * 8)];
   const requiredQuality = getQuestQualityForCurrentCauldron();
   const quest = {
     id: 'quest-' + Date.now() + '-' + Math.floor(Math.random() * 100000),
-    client, targetName, targetNames, requestLine: request.line,
+    client, targetName: recipe.name,
     qualityLabel: requiredQuality.label, qualityRank: requiredQuality.rank,
     deadlineDays, expiresDay: state.day + deadlineDays - 1,
     status: 'active'
