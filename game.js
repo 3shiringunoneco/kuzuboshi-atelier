@@ -662,6 +662,41 @@ const QUEST_CLIENTS = [
   'お腹を空かせた騎士', '恋する見習い職人', 'キノコ嫌いの薬士', 'お昼寝好きな門番', '自信のなさそうな少年',
   'いつも失敗する発明家', '優しそうなおばあさん', 'ちょっと欲張りな商人', '酒場のマスター'
 ];
+const DIFFICULT_QUEST_REQUESTS = [
+  { line: '身体を温めたい', potions: ['ほのおトニック', 'ひだまりの霊薬'] },
+  { line: '寒さに負けたくない', potions: ['ほのおトニック', 'ひだまりの霊薬'] },
+  { line: '凍えずに旅したい', potions: ['ほのおトニック', 'ひだまりの霊薬'] },
+  { line: '指先を温めたい', potions: ['ほのおトニック', 'ひだまりの霊薬'] },
+  { line: '喉の渇きを防ぎたい', potions: ['うるおいの雫薬'] },
+  { line: '砂漠を旅するんだ', potions: ['うるおいの雫薬'] },
+  { line: '甘いお薬がほしい', potions: ['ゆめいろの霊薬', 'ハニーネクター'] },
+  { line: '甘くておいしい薬は？', potions: ['ゆめいろの霊薬', 'ハニーネクター'] },
+  { line: '肌をきらきらさせたい', potions: ['きらめきサルヴ'] },
+  { line: 'メイクもできる薬は？', potions: ['きらめきサルヴ'] },
+  { line: 'ふにふにした塗り心地の薬がほしい', potions: ['マシュマロ軟膏'] },
+  { line: '薬草の香りですーっとしたい', potions: ['ミントサルヴ'] },
+  { line: '雪のように溶ける塗り薬がほしい', potions: ['わたゆきサルヴ'] },
+  { line: '暑さを忘れたい', potions: ['ひょうむの冷薬'] },
+  { line: '火照りを冷ましたい', potions: ['ひょうむの冷薬'] },
+  { line: '涼しく過ごしたい', potions: ['ひょうむの冷薬'] },
+  { line: '火山へ向かうんだ', potions: ['ひょうむの冷薬'] },
+  { line: 'なんだかすっきりしたい', potions: ['ひょうむの冷薬', 'ミントサルヴ'] },
+  { line: '魔物に見つかりたくない', potions: ['あさつゆの聖水'] },
+  { line: '森を安全に歩きたい', potions: ['あさつゆの聖水'] },
+  { line: 'もっと速く走りたい', potions: ['はやてシロップ', 'そよかぜの秘薬'] },
+  { line: '急いで町へ行きたい', potions: ['はやてシロップ', 'そよかぜの秘薬'] },
+  { line: '足取りを軽くしたい', potions: ['はやてシロップ', 'そよかぜの秘薬'] },
+  { line: '急ぎの用事を済ませたい', potions: ['はやてシロップ', 'そよかぜの秘薬'] },
+  { line: '少しだけ早く動きたい', potions: ['そよかぜの秘薬'] },
+  { line: '夜空のようなお薬が見たい', potions: ['ほしくずの秘薬', 'おつきさまの雫', '星降る夜の帷'] },
+  { line: 'しゅわしゅわが好き', potions: ['ライムトニック'] },
+  { line: '刺激のある薬がほしい', potions: ['ライムトニック'] },
+  { line: '薬酒みたいに飲みたい', potions: ['ライムトニック', 'ハニーネクター', 'カシスドロップ'] },
+  { line: '蜂蜜味のお薬がほしい', potions: ['ハニーネクター'] },
+  { line: '塗り薬がほしい', potions: ['きらめきサルヴ', 'マシュマロ軟膏', 'ミントサルヴ', 'わたゆきサルヴ', 'ほしあめサルヴ'] },
+  { line: '塗るお薬がほしい', potions: ['きらめきサルヴ', 'マシュマロ軟膏', 'ミントサルヴ', 'わたゆきサルヴ', 'ほしあめサルヴ'] },
+  { line: '肌に塗って使いたい', potions: ['きらめきサルヴ', 'マシュマロ軟膏', 'ミントサルヴ', 'わたゆきサルヴ', 'ほしあめサルヴ'] }
+];
 const SPECIAL_QUEST_CLIENTS = [
   '里中　蛍', '仁部　蒼時', 'くずのは', '宮瀬　唯一', '魔王城', 'アリス'
 ];
@@ -725,16 +760,29 @@ function getQuestRecipe() {
   });
   return RECIPES[keys[Math.floor(Math.random() * keys.length)]];
 }
+function getAvailableDifficultQuestRequests() {
+  return DIFFICULT_QUEST_REQUESTS.map(request => ({
+    line: request.line,
+    potions: request.potions.filter(name => {
+      const recipeEntries = Object.entries(RECIPES).filter(([, recipe]) => recipe.name === name && !recipe.isElixir && !recipe.isFailure);
+      if (!recipeEntries.length) return name === '星降る夜の帷' && state.day > 7;
+      return state.day > 7 || recipeEntries.some(([key]) => key.split(':')[0].split('+').every(attr => ['C', 'M', 'Y'].includes(ATTR_NAMES[attr])));
+    })
+  })).filter(request => request.potions.length > 0);
+}
 function generateNewQuest() {
   if (!Array.isArray(state.quests)) state.quests = [];
   if (state.quests.length >= 3) return null;
-  const recipe = getQuestRecipe();
+  const availableRequests = getAvailableDifficultQuestRequests();
+  const request = availableRequests[Math.floor(Math.random() * availableRequests.length)];
+  const targetNames = request.potions;
+  const targetName = targetNames[Math.floor(Math.random() * targetNames.length)];
   const client = QUEST_CLIENTS[Math.floor(Math.random() * QUEST_CLIENTS.length)];
   const deadlineDays = [1, 2, 3, 4, 5, 5, 6, 7][Math.floor(Math.random() * 8)];
   const requiredQuality = getQuestQualityForCurrentCauldron();
   const quest = {
     id: 'quest-' + Date.now() + '-' + Math.floor(Math.random() * 100000),
-    client, targetName: recipe.name,
+    client, targetName, targetNames, requestLine: request.line,
     qualityLabel: requiredQuality.label, qualityRank: requiredQuality.rank,
     deadlineDays, expiresDay: state.day + deadlineDays - 1,
     status: 'active'
@@ -796,8 +844,11 @@ function completeQuest(questId) {
   const requiredRank = Number.isFinite(quest.qualityRank)
     ? quest.qualityRank
     : getQuestQualityRank(quest.qualityLabel);
+  const acceptedNames = Array.isArray(quest.targetNames) && quest.targetNames.length
+    ? quest.targetNames
+    : [quest.targetName];
   const bestIdx = state.shelf.findIndex(p =>
-    p.name.trim() === quest.targetName.trim() && getQuestQualityRank(p.qualityLabel) >= requiredRank
+    acceptedNames.includes(p.name.trim()) && getQuestQualityRank(p.qualityLabel) >= requiredRank
   );
   if (bestIdx === -1) return;
   const [deliveredPotion] = state.shelf.splice(bestIdx, 1);
