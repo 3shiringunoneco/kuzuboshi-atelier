@@ -977,11 +977,73 @@ function setupInitialData() {
 }
 const SAVE_KEY = 'kuzuboshi_atelier_v2';
 const SAVE_VERSION = 2;
+const AUTO_BACKUP_KEY = 'kuzuboshi_atelier_auto_backups_v1';
+const AUTO_BACKUP_LIMIT = 5;
+
+function readAutoBackups() {
+  try {
+    const parsed = JSON.parse(localStorage.getItem(AUTO_BACKUP_KEY) || '[]');
+    return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.data === 'string') : [];
+  } catch (error) {
+    console.warn('自動バックアップ一覧を読み込めませんでした。', error);
+    return [];
+  }
+}
+
+function createAutoBackup(saveText) {
+  try {
+    const backups = readAutoBackups();
+    backups.push({ savedAt: new Date().toISOString(), data: saveText });
+    const latest = backups.slice(-AUTO_BACKUP_LIMIT);
+    localStorage.setItem(AUTO_BACKUP_KEY, JSON.stringify(latest));
+    updateBackupStatus();
+    return true;
+  } catch (error) {
+    // 自動バックアップの失敗で通常のセーブやゲーム進行を妨げない。
+    console.warn('自動バックアップを作成できませんでした。', error);
+    updateBackupStatus();
+    return false;
+  }
+}
+
+function updateBackupStatus() {
+  const status = document.getElementById('backup-status');
+  if (!status) return;
+  const backups = readAutoBackups();
+  if (!backups.length) {
+    status.textContent = '自動バックアップ：まだありません';
+    return;
+  }
+  const latest = new Date(backups[backups.length - 1].savedAt);
+  const dateText = Number.isNaN(latest.getTime()) ? '保存済み' : latest.toLocaleString('ja-JP');
+  status.textContent = '自動バックアップ：' + backups.length + '/' + AUTO_BACKUP_LIMIT + '世代（最新 ' + dateText + '）';
+}
+
+function downloadManualBackup() {
+  try {
+    const saveText = JSON.stringify({ backupFormat: 1, game: JSON.parse(JSON.stringify(state)) }, null, 2);
+    const blob = new Blob([saveText], { type: 'application/json;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    const stamp = new Date().toISOString().replace(/[:.]/g, '-');
+    link.href = url;
+    link.download = 'くずぼしのアトリエ_backup_' + stamp + '.json';
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  } catch (error) {
+    console.error('バックアップファイルを作成できませんでした。', error);
+    window.alert('バックアップファイルを作成できませんでした。');
+  }
+}
 
 function saveGame() {
   try {
     state.saveVersion = SAVE_VERSION;
-    localStorage.setItem(SAVE_KEY, JSON.stringify(state));
+    const saveText = JSON.stringify(state);
+    localStorage.setItem(SAVE_KEY, saveText);
+    createAutoBackup(saveText);
     return true;
   } catch (error) {
     console.error('セーブデータを保存できませんでした。', error);
@@ -1115,6 +1177,11 @@ function initGame() {
   herbIdCounter = 1000;
   potionIdCounter = 1000;
   saveGame();
+  updateBackupStatus();
   renderAll();
 }
+
+const manualBackupButton = document.getElementById('btn-manual-backup');
+if (manualBackupButton) manualBackupButton.addEventListener('click', downloadManualBackup);
+
 initGame();
