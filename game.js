@@ -701,12 +701,20 @@ const SPECIAL_QUEST_CLIENTS = [
   '里中　蛍', '仁部　蒼時', 'くずのは', '宮瀬　唯一', '魔王城', 'アリス'
 ];
 const SPECIAL_QUEST_DIALOGUES = {
-  '里中　蛍': '酒場のトップランカー、蛍さんから依頼が来ました！　今日も仁部さんと探検でしょうか。',
-  '仁部　蒼時': '最近農家から転職した、仁部さんから依頼が来ました！　今日も蛍さんと探検でしょうか。',
-  'くずのは': 'アトリエの仲間、くずのはちゃんからの依頼です。依頼じゃなくても作るのになー。',
-  '宮瀬　唯一': 'ししょーから試験を兼ねた依頼をもらいました！　上手に調合できるかな……。',
-  '魔王城': '噂の魔王城、侍女さんからご依頼です！　勇者を追い払うお仕事に使うんでしょうか。',
-  'アリス': '酒場「シャンデリア」のマスター、アリスさんから依頼です！　いつもの斡旋とは違って、直接いただきましたよ。'
+  '里中　蛍': '酒場のトップランカー、蛍さんから依頼が来ました！',
+  '仁部　蒼時': '最近農家から転職した、仁部さんから依頼が来ました！',
+  'くずのは': 'アトリエの仲間、くずのはちゃんからの依頼です。',
+  '宮瀬　唯一': 'ししょーから試験を兼ねた依頼をもらいました！',
+  '魔王城': '噂の魔王城、侍女さんからご依頼です！',
+  'アリス': '酒場「シャンデリア」のマスター、アリスさんから依頼です！'
+};
+const SPECIAL_QUEST_DELIVERY_DIALOGUES = {
+  '里中　蛍': ['今日も仁部さんと探検でしょうか。いってらっしゃーい！', '今日も仁部さんと探検でしょうか。お気をつけて！'],
+  '仁部　蒼時': ['今日も蛍さんと探検でしょうか。いってらっしゃーい！', '今日も蛍さんと探検でしょうか。お気をつけて！'],
+  'くずのは': ['依頼じゃなくても作るのになー。', 'なにに使うんでしょうか…。'],
+  '宮瀬　唯一': ['上手に調合できるたかな……。', 'えへへ、褒められたんですかね？'],
+  '魔王城': ['勇者を追い払うお仕事に使うんでしょうか。', '魔王侍女さん、かわいかったなー。'],
+  'アリス': ['こちらこそ、いつも斡旋ありがとうございます！', 'こちらこそ、いつもご贔屓です！']
 };
 const SPECIAL_QUEST_CARD_LINES = {
   '里中　蛍': { requestLines: ['遺跡の探索準備で、「{name}」を1つ。', '「{name}」を遺跡の探索用に1つ。'], deliveryLines: ['品質がよくて助かります。お釣りはいりません。', 'お釣りはいりません。……仁部さん、喜ぶかな。'] },
@@ -858,7 +866,12 @@ function completeQuest(questId) {
   quest.deliveredPotionPrice = deliveredPotion.price;
   state.questIncomeToday = (state.questIncomeToday || 0) + reward;
   state.questDeliveredToday = (state.questDeliveredToday || 0) + 1;
-  say('questComplete');
+  if (quest.isSpecial && SPECIAL_QUEST_DELIVERY_DIALOGUES[quest.client]) {
+    const lines = SPECIAL_QUEST_DELIVERY_DIALOGUES[quest.client];
+    startDialogueTyping(lines[Math.floor(Math.random() * lines.length)]);
+  } else {
+    say('questComplete');
+  }
   saveGame(); renderHeader(); renderShelf(); renderQuest();
 }
 function skipQuest(questId) {
