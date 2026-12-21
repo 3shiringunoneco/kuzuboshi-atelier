@@ -44,10 +44,10 @@ body::before {
   background: var(--attr-magenta);
 }
 body.time-sunset::before {
-  animation: atelier-sunset 2.4s ease-in-out forwards;
+  animation: atelier-sunset 0.8s ease-in-out forwards;
 }
 body.time-sunrise::before {
-  animation: atelier-sunrise 1.7s ease-in-out forwards;
+  animation: atelier-sunrise 0.45s ease-in-out forwards;
 }
 @keyframes atelier-sunset {
   0% { opacity: 0; background: var(--attr-magenta); }
@@ -1230,8 +1230,16 @@ button:disabled {
   background: var(--accent-ultramarine);
   animation: none;
 }
+#result-modal.result-sunset {
+  background: var(--accent-ultramarine);
+  animation: result-sunset 0.8s ease-in-out both;
+}
 #result-modal.result-sunrise {
-  animation: result-sunrise 1.7s ease-in-out forwards;
+  animation: result-sunrise 0.45s ease-in-out forwards;
+}
+@keyframes result-sunset {
+  0% { background: rgba(230, 191, 208, 0.28); }
+  100% { background: var(--accent-ultramarine); }
 }
 @keyframes result-sunrise {
   0% { background: var(--accent-ultramarine); }
