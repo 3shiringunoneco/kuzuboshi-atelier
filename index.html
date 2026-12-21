@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#2B4C7E">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>✦ くずぼしのアトリエ ✦</title>
-<link rel="stylesheet" href="style.css?v=66">
+<link rel="stylesheet" href="style.css?v=67">
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" type="image/png" href="./icons/icon-192.png">
 <link rel="apple-touch-icon" href="./icons/icon-192.png">
@@ -139,6 +139,12 @@
               <span class="management-card-divider"></span>
               <span class="management-card-description">借金を少し多めに返済します。</span>
             </button>
+            <section class="save-backup-card" aria-label="セーブデータのバックアップ">
+              <div class="save-backup-title">✦ セーブデータのバックアップ ✦</div>
+              <div class="save-backup-description">現在のゲームデータをJSONファイルとして端末に保存します。</div>
+              <button id="btn-manual-backup" class="save-backup-button" type="button">バックアップを保存</button>
+              <div id="backup-status" class="save-backup-status" role="status" aria-live="polite">自動バックアップを確認しています…</div>
+            </section>
           </div>
         </section>
       </div>
@@ -197,7 +203,7 @@
 
   <script src="data.js?v=23"></script>
   <script src="ui.js?v=68"></script>
-  <script src="game.js?v=51"></script>
+  <script src="game.js?v=52"></script>
   <button id="pwa-install-button" class="pwa-install-button" type="button" hidden>アプリをインストール</button>
   <script src="pwa.js?v=3"></script>
 </body>
