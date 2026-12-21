@@ -632,12 +632,12 @@ document.getElementById('btn-next-day').addEventListener('click', () => {
   state.quests = (state.quests || []).filter(q => q.status !== 'delivered' && (q.isSpecial || state.day <= q.expiresDay));
   if (!Number.isFinite(state.nextQuestDay)) state.nextQuestDay = state.day;
   let normalQuestArrived = false;
-  if (state.day >= state.nextQuestDay) {
+  if (state.day >= 14 && state.day >= state.nextQuestDay) {
     if (state.quests.length < 3 && generateNewQuest()) {
       state.questReceivedDay = state.day;
       normalQuestArrived = true;
     }
-    state.nextQuestDay = state.day + 1 + Math.floor(Math.random() * 3);
+    state.nextQuestDay = Math.max(14, state.day + 1 + Math.floor(Math.random() * 3));
   }
   processSpecialQuestSchedule();
   saveGame(); renderHeader(); renderQuest();
@@ -771,7 +771,6 @@ function getAvailableDifficultQuestRequests() {
   })).filter(request => request.potions.length > 0);
 }
 function generateNewQuest() {
-  if (state.day < 14) return null;
   if (!Array.isArray(state.quests)) state.quests = [];
   if (state.quests.length >= 3) return null;
   const availableRequests = getAvailableDifficultQuestRequests();
@@ -886,7 +885,6 @@ function setupInitialData() {
   state.placedHerbs = new Array();
   state.quests = [];
   state.questIncomeToday = 0;
-  generateNewQuest();
   state.specialQuestPending = 0;
   state.nextSpecialQuestDay = 12;
   processSpecialQuestSchedule();
@@ -915,7 +913,7 @@ function initGame() {
         state.quests = state.currentQuest ? [{ ...state.currentQuest, id: 'legacy-' + state.day, basePrice: (Object.values(RECIPES).find(r => r.name === state.currentQuest.targetName) || {}).basePrice || 1000, qualityLabel: '試作品', qualityRank: 0, deadlineDays: 5, expiresDay: state.day + 4, status: 'active' }] : [];
         delete state.currentQuest;
       }
-      if (!Number.isFinite(state.nextQuestDay)) state.nextQuestDay = state.day + 1;
+      if (!Number.isFinite(state.nextQuestDay)) state.nextQuestDay = Math.max(14, state.day + 1);
       if (!Number.isFinite(state.specialQuestPending)) state.specialQuestPending = 0;
       if (!Number.isFinite(state.nextSpecialQuestDay)) state.nextSpecialQuestDay = state.day < 12 ? 12 : 12 + (Math.floor((state.day - 12) / 5) + 1) * 5;
       if (!Number.isFinite(state.questIncomeToday)) state.questIncomeToday = 0;
@@ -931,7 +929,7 @@ function initGame() {
         quest.qualityLabel = '良品';
         quest.qualityRank = 2;
       });
-      if (state.quests.length === 0) generateNewQuest();
+      if (state.quests.length === 0 && state.day >= 14) generateNewQuest();
       herbIdCounter = 1000;
       potionIdCounter = 1000;
     } catch (e) { setupInitialData(); startOpening(); }
