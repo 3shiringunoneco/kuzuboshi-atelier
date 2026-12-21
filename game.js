@@ -771,6 +771,7 @@ function getAvailableDifficultQuestRequests() {
   })).filter(request => request.potions.length > 0);
 }
 function generateNewQuest() {
+  if (state.day < 14) return null;
   if (!Array.isArray(state.quests)) state.quests = [];
   if (state.quests.length >= 3) return null;
   const availableRequests = getAvailableDifficultQuestRequests();
