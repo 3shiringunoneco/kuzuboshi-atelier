@@ -130,7 +130,13 @@ function getKuzuboshiLineExpression(text) {
   if (line.includes('クッキーとマフィンだったら')) return 'soft';
   if (line.includes('星屑の欠片をくっつけるといいみたいです')) return 'wide';
   if (line.includes('あっ、ししょーに聞きたいことがあるんだった')) return 'idle';
-  if (line.includes('……おなかがすいてきました')) return 'soft';
+  if (line.includes('……おなかがすいてきました',
+  '窓から見える星、昨日より少し多い気がします',
+  'ししょーが帰ってきたら、お茶を淹れてあげましょう',
+  'くずのはちゃん、今日もお仕事が早いですねえ',
+  'マフィンの焼ける匂いって、幸せな気持ちになりますよね',
+  'このアトリエにも、少しずつ思い出が増えてきました',
+  'いつか、ししょーよりすごい薬を作れたりするでしょうか……！')) return 'soft';
 
   if (line.includes('んぅ……あ、もう朝ですか？')) return 'wake';
   if (line.includes('ふぁぁ……おはようございます……。')) return 'wakeSoft';
@@ -284,7 +290,11 @@ const KUZUBOSHI_HERB_INSERT_LINES = [
   'ぽいぽいっと',
   'まぜまぜぽいぽいっと',
   'ふふ、順調です！',
-  'さあ、次の素材も入れましょう！'
+  'さあ、次の素材も入れましょう！',
+  'ここがよさそうですね！',
+  'ぴったり入りました！',
+  'あれれ、思ったところと違いました……',
+  'うーん、こっちの方がいいかな？'
 ];
 const KUZUBOSHI_HERB_MOVE_LINES = [
   'もう少し調整……',
