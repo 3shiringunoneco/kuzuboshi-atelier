@@ -632,12 +632,21 @@ document.getElementById('btn-next-day').addEventListener('click', () => {
   state.quests = (state.quests || []).filter(q => q.status !== 'delivered' && (q.isSpecial || state.day <= q.expiresDay));
   if (!Number.isFinite(state.nextQuestDay)) state.nextQuestDay = state.day;
   let normalQuestArrived = false;
-  if (state.day >= 14 && state.day >= state.nextQuestDay) {
-    if (state.quests.length < 3 && generateNewQuest()) {
+  if (state.quests.length < 3) {
+    const roll = Math.random();
+    let generated = null;
+    if (state.day <= 13) {
+      if (roll < 0.50) generated = generateNormalQuestByType();
+      else if (roll < 0.75) generated = generateUrgentQuest();
+    } else {
+      if (roll < 0.50) generated = generateNormalQuestByType();
+      else if (roll < 0.75) generated = generateUrgentQuest();
+      else generated = generateDifficultQuest();
+    }
+    if (generated) {
       state.questReceivedDay = state.day;
       normalQuestArrived = true;
     }
-    state.nextQuestDay = Math.max(14, state.day + 1 + Math.floor(Math.random() * 3));
   }
   processSpecialQuestSchedule();
   saveGame(); renderHeader(); renderQuest();
@@ -750,7 +759,8 @@ function getQuestReward(quest, potionPrice) {
     ? 2.00
     : quest.isDifficult
       ? 3.00
-      : (Number.isFinite(quest.deadlineDays) && quest.deadlineDays <= 2 ? 1.25 : 1.20);
+      : quest.isUrgent
+        ? 1.25 : 1.20;
   // 高品質な依頼ほど高価なポーションが必要になるため、納品したポーションの価格を報酬の基準にする。
   return Math.round(potionPrice * bonusRate);
 }
@@ -780,22 +790,84 @@ function getAvailableDifficultQuestRequests() {
     })
   })).filter(request => request.potions.length > 0);
 }
+function createQuestRecord({ client, targetName, targetNames, requestLine, deadlineDays, isDifficult = false, isUrgent = false }) {
+  const requiredQuality = getQuestQualityForCurrentCauldron();
+  const quest = {
+    id: 'quest-' + Date.now() + '-' + Math.floor(Math.random() * 100000),
+    client, targetName,
+    ...(targetNames ? { targetNames } : {}),
+    ...(requestLine ? { requestLine } : {}),
+    qualityLabel: requiredQuality.label, qualityRank: requiredQuality.rank,
+    deadlineDays, expiresDay: state.day + deadlineDays - 1,
+    ...(isDifficult ? { isDifficult: true } : {}),
+    ...(isUrgent ? { isUrgent: true } : {}),
+    status: 'active'
+  };
+  state.quests.push(quest);
+  return quest;
+}
 function generateNewQuest() {
   if (!Array.isArray(state.quests)) state.quests = [];
   if (state.quests.length >= 3) return null;
   const recipe = getQuestRecipe();
   const client = QUEST_CLIENTS[Math.floor(Math.random() * QUEST_CLIENTS.length)];
   const deadlineDays = [1, 2, 3, 4, 5, 5, 6, 7][Math.floor(Math.random() * 8)];
-  const requiredQuality = getQuestQualityForCurrentCauldron();
-  const quest = {
-    id: 'quest-' + Date.now() + '-' + Math.floor(Math.random() * 100000),
-    client, targetName: recipe.name,
-    qualityLabel: requiredQuality.label, qualityRank: requiredQuality.rank,
-    deadlineDays, expiresDay: state.day + deadlineDays - 1,
-    status: 'active'
-  };
-  state.quests.push(quest);
-  return quest;
+  return createQuestRecord({ client, targetName: recipe.name, deadlineDays });
+}
+function generateNormalQuestByType() {
+  const roll = Math.random();
+  if (roll < 0.95) return generateNewQuest();
+  if (roll < 0.975) return generatePotionHintQuest();
+  return generateDifficultHintQuest();
+}
+function generateUrgentQuest() {
+  if (!Array.isArray(state.quests)) state.quests = [];
+  if (state.quests.length >= 3) return null;
+  const recipe = getQuestRecipe();
+  const client = QUEST_CLIENTS[Math.floor(Math.random() * QUEST_CLIENTS.length)];
+  const deadlineDays = Math.random() < 0.5 ? 1 : 2;
+  return createQuestRecord({ client, targetName: recipe.name, deadlineDays, isUrgent: true });
+}
+function generateDifficultQuest() {
+  if (!Array.isArray(state.quests)) state.quests = [];
+  if (state.quests.length >= 3) return null;
+  const available = getAvailableDifficultQuestRequests();
+  if (!available.length) return null;
+  const request = available[Math.floor(Math.random() * available.length)];
+  const targetNames = request.potions;
+  const targetName = targetNames[Math.floor(Math.random() * targetNames.length)];
+  const client = QUEST_CLIENTS[Math.floor(Math.random() * QUEST_CLIENTS.length)];
+  const deadlineDays = 5 + Math.floor(Math.random() * 3);
+  return createQuestRecord({ client, targetName, targetNames, requestLine: request.line, deadlineDays, isDifficult: true });
+}
+const POTION_HINT_REQUESTS = [
+  { potion: 'アップルパイ', line: 'アップルパイが食べたい。' },
+  { potion: 'にせミルク', line: '牧場の牛乳が飲みたい。' },
+  { potion: '星降る夜の帷', line: '満天星空な夜の帷をみてみたい。' },
+  { potion: 'スピカドロップ', line: '星の名前がついたお薬がほしい。' },
+  { potion: '特製エリキシル', line: '完璧な回復薬が欲しい。' }
+];
+function generatePotionHintQuest() {
+  if (!Array.isArray(state.quests)) state.quests = [];
+  if (state.quests.length >= 3) return null;
+  const available = POTION_HINT_REQUESTS.filter(item => Object.values(RECIPES).some(recipe => recipe.name === item.potion));
+  if (!available.length) return generateNewQuest();
+  const hint = available[Math.floor(Math.random() * available.length)];
+  const client = QUEST_CLIENTS[Math.floor(Math.random() * QUEST_CLIENTS.length)];
+  const deadlineDays = [1, 2, 3, 4, 5, 5, 6, 7][Math.floor(Math.random() * 8)];
+  return createQuestRecord({ client, targetName: hint.potion, requestLine: hint.line, deadlineDays });
+}
+function generateDifficultHintQuest() {
+  if (!Array.isArray(state.quests)) state.quests = [];
+  if (state.quests.length >= 3) return null;
+  const available = getAvailableDifficultQuestRequests();
+  if (!available.length) return generateDifficultQuest();
+  const request = available[Math.floor(Math.random() * available.length)];
+  const targetNames = request.potions;
+  const targetName = targetNames[Math.floor(Math.random() * targetNames.length)];
+  const client = QUEST_CLIENTS[Math.floor(Math.random() * QUEST_CLIENTS.length)];
+  const deadlineDays = 5 + Math.floor(Math.random() * 3);
+  return createQuestRecord({ client, targetName, targetNames, requestLine: request.line, deadlineDays, isDifficult: true });
 }
 function generateSpecialQuest() {
   if (!Array.isArray(state.quests)) state.quests = [];
@@ -836,14 +908,16 @@ function processSpecialQuestSchedule() {
     if (!generateSpecialQuest()) state.specialQuestPending++;
     return;
   }
-  if (state.day < state.nextSpecialQuestDay) return;
-
-  state.nextSpecialQuestDay += 5;
   if (state.specialQuestPending > 0) {
-    if (generateSpecialQuest()) state.specialQuestPending--;
+    if (generateSpecialQuest()) {
+      state.specialQuestPending--;
+      state.nextSpecialQuestDay = state.day + 5;
+    }
     return;
   }
-  if (Math.random() < 0.25 && !generateSpecialQuest()) state.specialQuestPending++;
+  if (state.day < state.nextSpecialQuestDay) return;
+  if (generateSpecialQuest()) state.nextSpecialQuestDay = state.day + 5;
+  else state.specialQuestPending++;
 }
 function completeQuest(questId) {
   const quest = (state.quests || []).find(q => q.id === questId && q.status === 'active');
@@ -900,7 +974,6 @@ function setupInitialData() {
   state.specialQuestPending = 0;
   state.nextSpecialQuestDay = 12;
   processSpecialQuestSchedule();
-  state.nextQuestDay = state.day + 1 + Math.floor(Math.random() * 3);
 }
 function saveGame() { localStorage.setItem('kuzuboshi_atelier_v2', JSON.stringify(state)); }
 function initGame() {
