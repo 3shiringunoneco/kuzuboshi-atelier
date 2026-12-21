@@ -993,7 +993,7 @@ function migrateSaveData(data) {
   const version = Number.isFinite(data.saveVersion) ? data.saveVersion : 0;
 
   // 旧形式の保存データだけに適用する移行処理。
-  if (version < 1) {
+  if (version < 1 && !data.balanceUpdateV1) {
     if (Array.isArray(data.shelf)) {
       data.shelf.forEach(potion => {
         if (potion.originalPrice && potion.originalPrice > potion.price) potion.price = potion.originalPrice;
