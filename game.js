@@ -1051,31 +1051,4 @@ function initGame() {
   saveGame();
   renderAll();
 }
-initGame(); {
-  let saved = null;
-  try {
-    saved = localStorage.getItem(SAVE_KEY);
-    if (saved) {
-      state = normalizeLoadedSave(JSON.parse(saved));
-      if (state.quests.length === 0 && state.day >= 14) generateNewQuest();
-    } else {
-      createNewGame();
-      startOpening();
-    }
-  } catch (error) {
-    console.error('セーブデータの読み込みに失敗しました。', error);
-    createNewGame();
-    startOpening();
-  }
-
-  herbIdCounter = 1000;
-  potionIdCounter = 1000;
-  saveGame();
-  updateBackupStatus();
-  renderAll();
-}
-
-const manualBackupButton = document.getElementById('btn-manual-backup');
-if (manualBackupButton) manualBackupButton.addEventListener('click', downloadManualBackup);
-
 initGame();
