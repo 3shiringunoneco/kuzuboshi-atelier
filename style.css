@@ -1207,25 +1207,3 @@ button:disabled {
 }
 
 
-/* Save data backup */
-#upgrade-panel .save-backup-card {
-  display: grid;
-  gap: 7px;
-  padding: 10px;
-  border: 1px dashed #D6C8B2;
-  border-radius: 9px;
-  background: rgba(255, 255, 255, 0.52);
-  box-sizing: border-box;
-}
-#upgrade-panel .save-backup-title {
-  color: #2B4C7E;
-  font-size: 11px;
-  font-weight: 700;
-  text-align: center;
-}
-#upgrade-panel .save-backup-description,
-#upgrade-panel .save-backup-status {
-  color: #657184;
-  font-size: 10px;
-  line-height: 1.5;
-}
