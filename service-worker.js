@@ -1,11 +1,11 @@
-const CACHE_VERSION = 'kuzuboshi-atelier-v74';
+const CACHE_VERSION = 'kuzuboshi-atelier-v75';
 const APP_SHELL = [
   './',
   './index.html',
   './style.css?v=66',
   './data.js?v=23',
   './ui.js?v=68',
-  './game.js?v=50',
+  './game.js?v=51',
   './pwa.js?v=3',
   './manifest.json',
   './icons/icon-192.png',
