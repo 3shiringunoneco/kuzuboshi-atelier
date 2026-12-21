@@ -225,7 +225,7 @@ function drawAttrFromBag(allowLight = true) {
     return basics[Math.floor(Math.random() * basics.length)];
   }
   if (!state.attrBag || state.attrBag.length === 0) {
-    const freshBag = ['fire', 'fire', 'fire', 'water', 'water', 'water', 'wind', 'wind', 'wind', 'light'];
+    const freshBag = ['fire', 'fire', 'fire', 'fire', 'water', 'water', 'water', 'water', 'wind', 'wind', 'wind', 'wind', 'light', 'light', 'light'];
     for (let i = freshBag.length - 1; i > 0; i--) {
       const j = Math.floor(Math.random() * (i + 1));
       [freshBag[i], freshBag[j]] = [freshBag[j], freshBag[i]];
@@ -259,10 +259,10 @@ function generateRandomShape(maxBlocks, forceSmall = false, forceSingle = false)
     blockCount = Math.floor(Math.random() * (bandMax - selectedBand.min + 1)) + selectedBand.min;
   }
   // マス数に応じて、許容する斜め隣接（角接触）の数を調整する。
-  const maxCornerContacts = blockCount <= 3 ? 0
-    : blockCount <= 5 ? 1
-    : blockCount <= 7 ? 2
-    : 3;
+  const maxCornerContacts = blockCount <= 3 ? 1
+    : blockCount <= 5 ? 2
+    : blockCount <= 7 ? 3
+    : 4;
   const dirs = [{ dr: -1, dc: 0 }, { dr: 1, dc: 0 }, { dr: 0, dc: -1 }, { dr: 0, dc: 1 }, { dr: -1, dc: -1 }, { dr: -1, dc: 1 }, { dr: 1, dc: -1 }, { dr: 1, dc: 1 }];
   let fallbackGrid = null;
 
