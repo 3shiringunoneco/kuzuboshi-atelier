@@ -42,6 +42,8 @@ let selectedHerbId = null;
 let kuzuboshiIsBlinking = false;
 let kuzuboshiIsTalking = false;
 let kuzuboshiMouthOpen = false;
+let kuzuboshiMouthOActive = false;
+let kuzuboshiMouthOTimer = null;
 let kuzuboshiBlinkFrame = 0;
 let dialogueTypingTimer = null;
 let kuzuboshiIdleDialogueTimer = null;
@@ -81,7 +83,7 @@ function renderKuzuboshiPortrait() {
   } else if (kuzuboshiIsTalking) {
     if (kuzuboshiBlinkFrame === 2) file = 'talk_blink01';
     else if (kuzuboshiBlinkFrame === 1) file = 'talk_blink02';
-    else file = kuzuboshiMouthOpen ? 'talk' : 'idle';
+    else file = kuzuboshiMouthOActive ? 'o' : kuzuboshiMouthOpen ? 'talk' : 'idle';
   } else {
     file = kuzuboshiBlinkFrame === 2 ? 'blink01'
       : kuzuboshiBlinkFrame === 1 ? 'blink02' : 'idle';
@@ -93,7 +95,12 @@ function renderKuzuboshiPortrait() {
 
 function setKuzuboshiMood(talking = false) {
   kuzuboshiIsTalking = talking;
-  if (!talking) kuzuboshiMouthOpen = false;
+  if (!talking) {
+    kuzuboshiMouthOpen = false;
+    kuzuboshiMouthOActive = false;
+    if (kuzuboshiMouthOTimer) clearTimeout(kuzuboshiMouthOTimer);
+    kuzuboshiMouthOTimer = null;
+  }
   renderKuzuboshiPortrait();
 }
 
@@ -205,6 +212,8 @@ function setKuzuboshiLineExpression(text) {
       kuzuboshiExpression = wakeSoft ? 'soft' : 'auto';
       renderKuzuboshiPortrait();
     }, 520));
+  }
+
   if (kuzuboshiExpression === 'sweat') {
     kuzuboshiSweatFrame = 'sweat01';
     kuzuboshiExpressionTimers.push(setTimeout(() => {
@@ -242,7 +251,27 @@ function startDialogueTyping(text) {
     index += 1;
 
     const isPause = /[、。，．！？!?…‥」』）)】「『（(\\s]/.test(character);
-    kuzuboshiMouthOpen = !isPause && !kuzuboshiMouthOpen;
+    if (isPause) {
+      kuzuboshiMouthOpen = false;
+      kuzuboshiMouthOActive = false;
+      if (kuzuboshiMouthOTimer) clearTimeout(kuzuboshiMouthOTimer);
+      kuzuboshiMouthOTimer = null;
+    } else {
+      kuzuboshiMouthOpen = !kuzuboshiMouthOpen;
+      kuzuboshiMouthOActive = false;
+      if (kuzuboshiMouthOTimer) clearTimeout(kuzuboshiMouthOTimer);
+      kuzuboshiMouthOTimer = null;
+
+      // 通常の開閉を基本に、ときどき「o」の口を短く挟んで変化をつける。
+      if (kuzuboshiMouthOpen && Math.random() < 0.22) {
+        kuzuboshiMouthOActive = true;
+        kuzuboshiMouthOTimer = setTimeout(() => {
+          kuzuboshiMouthOActive = false;
+          kuzuboshiMouthOTimer = null;
+          renderKuzuboshiPortrait();
+        }, 42);
+      }
+    }
     renderKuzuboshiPortrait();
 
     const delay = punctuation.test(character) ? 230 : 85;
