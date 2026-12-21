@@ -76,10 +76,14 @@ function renderKuzuboshiPortrait() {
     file = kuzuboshiExpression;
   } else if (kuzuboshiExpression === 'sweat') {
     file = kuzuboshiSweatFrame;
-  } else if (kuzuboshiExpression === 'soft') {
-    file = kuzuboshiIsTalking ? 'talk_blink02' : 'blink02';
-  } else if (kuzuboshiExpression === 'idle') {
-    file = 'idle';
+  } else if (kuzuboshiExpression === 'soft' || kuzuboshiExpression === 'idle') {
+    // 待機セリフを含め、話している間は口パクを優先する。
+    // 目元の表情固定より、talk / o の口の切り替えを優先して発話を見せる。
+    if (kuzuboshiIsTalking) {
+      file = kuzuboshiMouthOActive ? 'o' : kuzuboshiMouthOpen ? 'talk' : 'idle';
+    } else {
+      file = kuzuboshiExpression === 'soft' ? 'blink02' : 'idle';
+    }
   } else if (kuzuboshiIsTalking) {
     if (kuzuboshiBlinkFrame === 2) file = 'talk_blink01';
     else if (kuzuboshiBlinkFrame === 1) file = 'talk_blink02';
