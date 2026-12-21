@@ -806,7 +806,7 @@ function generateSpecialQuest() {
   const lines = SPECIAL_QUEST_CARD_LINES[client] || {};
   const requestLines = lines.requestLines || [];
   const deliveryLines = lines.deliveryLines || [];
-  const requestLine = requestLines.length ? requestLines[Math.floor(Math.random() * requestLines.length)].replace('{name}', recipe.name) : '';
+  const requestLine = recipe.name;
   const deliveryLine = deliveryLines.length ? deliveryLines[Math.floor(Math.random() * deliveryLines.length)] : '';
   const requiredQuality = getQuestQualityForCurrentCauldron();
   const quest = {
