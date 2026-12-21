@@ -619,12 +619,17 @@ document.getElementById('btn-end-day').addEventListener('click', () => {
   state.questIncomeToday = 0;
   state.craftedToday = 0; state.questDeliveredToday = 0; state.elixirCraftedToday = false;
   saveGame(); renderHeader(); renderShelf(); playSE('result');
-  el.resultModal.style.display = 'flex';
+  document.body.classList.remove('time-sunrise');
+  document.body.classList.add('time-sunset');
   const summaryViewport = document.getElementById('result-summary-viewport');
   if (summaryViewport) summaryViewport.scrollTop = 0;
+  window.setTimeout(() => { el.resultModal.style.display = 'flex'; }, 2400);
 });
 document.getElementById('btn-next-day').addEventListener('click', () => {
   el.resultModal.style.display = 'none';
+  document.body.classList.remove('time-sunset');
+  document.body.classList.add('time-sunrise');
+  window.setTimeout(() => document.body.classList.remove('time-sunrise'), 1750);
   const summaryViewport = document.getElementById('result-summary-viewport');
   if (summaryViewport) summaryViewport.scrollTop = 0;
   state.day += 1; state.ap = state.maxAp;
