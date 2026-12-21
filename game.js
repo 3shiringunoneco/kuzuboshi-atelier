@@ -974,36 +974,8 @@ function setupInitialData() {
   state.nextSpecialQuestDay = 12;
   processSpecialQuestSchedule();
 }
-const SAVE_KEY = 'kuzuboshi_atelier_v2';
-const SAVE_VERSION = 2;
-const AUTO_BACKUP_KEY = 'kuzuboshi_atelier_auto_backups_v1';
-const AUTO_BACKUP_LIMIT = 5;
-function readAutoBackups() {
-  try {
-    const list = JSON.parse(localStorage.getItem(AUTO_BACKUP_KEY) || '[]');
-    return Array.isArray(list) ? list.filter(item => item && typeof item.data === 'string') : [];
-  } catch (error) { return []; }
-}
-function createAutoBackup(saveText) {
-  try {
-    const backups = readAutoBackups();
-    backups.push({ savedAt: new Date().toISOString(), data: saveText });
-    localStorage.setItem(AUTO_BACKUP_KEY, JSON.stringify(backups.slice(-AUTO_BACKUP_LIMIT)));
-    updateBackupStatus();
-  } catch (error) { console.warn('自動バックアップを作成できませんでした。', error); }
-}
-function updateBackupStatus() {
-  const status = document.getElementById('backup-status');
-  if (!status) return;
-  const backups = readAutoBackups();
-  status.textContent = backups.length
-    ? '自動保存済み：' + backups.length + '/' + AUTO_BACKUP_LIMIT + '世代'
-    : '自動バックアップ：まだありません';
-}
 function saveGame() {
-  const saveText = JSON.stringify(state);
-  localStorage.setItem('kuzuboshi_atelier_v2', saveText);
-  createAutoBackup(saveText);
+  localStorage.setItem('kuzuboshi_atelier_v2', JSON.stringify(state));
 }
 function initGame() {
   const saved = localStorage.getItem('kuzuboshi_atelier_v2');
