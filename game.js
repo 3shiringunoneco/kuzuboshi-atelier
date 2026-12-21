@@ -975,50 +975,145 @@ function setupInitialData() {
   state.nextSpecialQuestDay = 12;
   processSpecialQuestSchedule();
 }
-function saveGame() { localStorage.setItem('kuzuboshi_atelier_v2', JSON.stringify(state)); }
-function initGame() {
-  const saved = localStorage.getItem('kuzuboshi_atelier_v2');
-  if (saved) {
-    try {
-      state = JSON.parse(saved);
-      // 設備価格を新しい拡張段階に合わせる。既存セーブの進行状況は維持する。
-      state.cauldronUpgradeCost = state.cauldronSize >= 5 ? 0 : (state.cauldronSize >= 4 ? 30000 : 15000);
-      state.apUpgradeCost = state.maxAp >= 5 ? 0 : (state.maxAp >= 4 ? 24000 : 12000);
-      if (state.shelfCapacity > 8 && state.shelf.length <= 8) state.shelfCapacity = 8;
-      state.shelfUpgradeCost = state.shelfCapacity >= 8 ? 0 : (state.shelfCapacity >= 6 ? 16000 : 8000);
-      if (!state.attrBag) state.attrBag = new Array();
-      if (!Number.isFinite(state.basketLevel) || state.basketLevel < 1) state.basketLevel = 1;
-      state.basketLevel = Math.max(1, Math.min(3, state.basketLevel));
-      if (!state.balanceUpdateV1) {
-        if (Array.isArray(state.shelf)) state.shelf.forEach(potion => { if (potion.originalPrice && potion.originalPrice > potion.price) potion.price = potion.originalPrice; delete potion.originalPrice; });
-        state.attrBag = [];
-        state.balanceUpdateV1 = true;
-      }
-      if (!Array.isArray(state.quests)) {
-        state.quests = state.currentQuest ? [{ ...state.currentQuest, id: 'legacy-' + state.day, basePrice: (Object.values(RECIPES).find(r => r.name === state.currentQuest.targetName) || {}).basePrice || 1000, qualityLabel: '試作品', qualityRank: 0, deadlineDays: 5, expiresDay: state.day + 4, status: 'active' }] : [];
-        delete state.currentQuest;
-      }
-      if (!Number.isFinite(state.nextQuestDay)) state.nextQuestDay = Math.max(14, state.day + 1);
-      if (!Number.isFinite(state.specialQuestPending)) state.specialQuestPending = 0;
-      if (!Number.isFinite(state.nextSpecialQuestDay)) state.nextSpecialQuestDay = state.day < 12 ? 12 : 12 + (Math.floor((state.day - 12) / 5) + 1) * 5;
-      if (!Number.isFinite(state.questIncomeToday)) state.questIncomeToday = 0;
-      ensureExtraSystems();
-      // 旧セーブ内の品質名を現在の5段階へ移行する。
-      if (Array.isArray(state.shelf)) state.shelf.forEach(potion => { potion.qualityLabel = normalizeQualityLabel(potion.qualityLabel); });
-      state.quests.forEach(quest => { quest.qualityLabel = normalizeQualityLabel(quest.qualityLabel); });
-      // 進行中の旧依頼を、納品したポーションの価格に連動する報酬方式へ移行する。
-      state.quests.forEach(quest => {
-        if (quest.status !== 'active') return;
-        delete quest.basePrice;
-        delete quest.reward;
-        quest.qualityLabel = '良品';
-        quest.qualityRank = 2;
+const SAVE_KEY = 'kuzuboshi_atelier_v2';
+const SAVE_VERSION = 2;
+
+function saveGame() {
+  try {
+    state.saveVersion = SAVE_VERSION;
+    localStorage.setItem(SAVE_KEY, JSON.stringify(state));
+    return true;
+  } catch (error) {
+    console.error('セーブデータを保存できませんでした。', error);
+    return false;
+  }
+}
+
+function migrateSaveData(data) {
+  const version = Number.isFinite(data.saveVersion) ? data.saveVersion : 0;
+
+  // 旧形式の保存データだけに適用する移行処理。
+  if (version < 1) {
+    if (Array.isArray(data.shelf)) {
+      data.shelf.forEach(potion => {
+        if (potion.originalPrice && potion.originalPrice > potion.price) potion.price = potion.originalPrice;
+        delete potion.originalPrice;
       });
+    }
+    data.attrBag = [];
+    data.balanceUpdateV1 = true;
+  }
+
+  if (!Array.isArray(data.quests)) {
+    data.quests = data.currentQuest ? [{
+      ...data.currentQuest,
+      id: 'legacy-' + data.day,
+      basePrice: (Object.values(RECIPES).find(recipe => recipe.name === data.currentQuest.targetName) || {}).basePrice || 1000,
+      qualityLabel: '試作品',
+      qualityRank: 0,
+      deadlineDays: 5,
+      expiresDay: data.day + 4,
+      status: 'active'
+    }] : [];
+    delete data.currentQuest;
+  }
+
+  // 旧依頼の報酬方式だけを移行する。依頼品質は保存値を維持する。
+  if (version < 2) {
+    data.quests.forEach(quest => {
+      if (quest.status !== 'active') return;
+      delete quest.basePrice;
+      delete quest.reward;
+    });
+  }
+
+  data.saveVersion = SAVE_VERSION;
+  return data;
+}
+
+function validateSaveData(data) {
+  if (!data || typeof data !== 'object' || Array.isArray(data)) throw new Error('セーブデータの形式が正しくありません。');
+
+  const arrayDefaults = {
+    attrBag: [], inventory: [], placedHerbs: [], shelf: [], quests: [], discoveredRarePotions: [], recentResultSkits: []
+  };
+  Object.entries(arrayDefaults).forEach(([key, fallback]) => {
+    if (!Array.isArray(data[key])) data[key] = fallback.slice();
+  });
+
+  const numericDefaults = {
+    day: 1, ap: 3, maxAp: 3, money: 5000, debt: 500000, cauldronSize: 3,
+    shelfCapacity: 4, basketLevel: 1, questIncomeToday: 0, specialQuestPending: 0
+  };
+  Object.entries(numericDefaults).forEach(([key, fallback]) => {
+    if (!Number.isFinite(data[key])) data[key] = fallback;
+  });
+
+  data.day = Math.max(1, Math.floor(data.day));
+  data.cauldronSize = Math.max(3, Math.min(5, Math.floor(data.cauldronSize)));
+  data.shelfCapacity = Math.max(1, Math.min(8, Math.floor(data.shelfCapacity)));
+  data.basketLevel = Math.max(1, Math.min(3, Math.floor(data.basketLevel)));
+  data.maxAp = Math.max(1, Math.floor(data.maxAp));
+  data.ap = Math.max(0, Math.min(data.maxAp, Math.floor(data.ap)));
+  data.money = Math.max(0, data.money);
+  data.debt = Math.max(0, data.debt);
+
+  if (!Number.isFinite(data.nextQuestDay)) data.nextQuestDay = Math.max(14, data.day + 1);
+  if (!Number.isFinite(data.nextSpecialQuestDay)) data.nextSpecialQuestDay = data.day < 12 ? 12 : 12 + (Math.floor((data.day - 12) / 5) + 1) * 5;
+  return data;
+}
+
+function normalizeLoadedSave(data) {
+  data = migrateSaveData(data);
+  data = validateSaveData(data);
+
+  // 設備価格は進行段階から算出する表示用の値。
+  data.cauldronUpgradeCost = data.cauldronSize >= 5 ? 0 : (data.cauldronSize >= 4 ? 30000 : 15000);
+  data.apUpgradeCost = data.maxAp >= 5 ? 0 : (data.maxAp >= 4 ? 24000 : 12000);
+  data.shelfUpgradeCost = data.shelfCapacity >= 8 ? 0 : (data.shelfCapacity >= 6 ? 16000 : 8000);
+
+  data.attrBag = Array.isArray(data.attrBag) ? data.attrBag : [];
+  data.quests.forEach(quest => {
+    quest.qualityLabel = normalizeQualityLabel(quest.qualityLabel);
+  });
+  data.shelf.forEach(potion => {
+    potion.qualityLabel = normalizeQualityLabel(potion.qualityLabel);
+  });
+  ensureExtraSystems();
+  return data;
+}
+
+function createNewGame() {
+  state = {
+    day: 1, ap: 3, maxAp: 3, apUpgradeCost: 12000, money: 5000, debt: 500000,
+    hasSeenEnding: false, discoveredRarePotions: [], cauldronSize: 3,
+    cauldronUpgradeCost: 15000, shelfCapacity: 4, shelfUpgradeCost: 8000,
+    basketLevel: 1, attrBag: [], inventory: [], placedHerbs: [], shelf: [],
+    quests: [], nextQuestDay: 2, questIncomeToday: 0, saveVersion: SAVE_VERSION
+  };
+  setupInitialData();
+  ensureExtraSystems();
+}
+
+function initGame() {
+  let saved = null;
+  try {
+    saved = localStorage.getItem(SAVE_KEY);
+    if (saved) {
+      state = normalizeLoadedSave(JSON.parse(saved));
       if (state.quests.length === 0 && state.day >= 14) generateNewQuest();
-      herbIdCounter = 1000;
-      potionIdCounter = 1000;
-    } catch (e) { setupInitialData(); startOpening(); }
-  } else { setupInitialData(); startOpening(); }
+    } else {
+      createNewGame();
+      startOpening();
+    }
+  } catch (error) {
+    console.error('セーブデータの読み込みに失敗しました。', error);
+    createNewGame();
+    startOpening();
+  }
+
+  herbIdCounter = 1000;
+  potionIdCounter = 1000;
   saveGame();
   renderAll();
 }
