@@ -623,13 +623,20 @@ document.getElementById('btn-end-day').addEventListener('click', () => {
   document.body.classList.add('time-sunset');
   const summaryViewport = document.getElementById('result-summary-viewport');
   if (summaryViewport) summaryViewport.scrollTop = 0;
-  window.setTimeout(() => { el.resultModal.style.display = 'flex'; }, 2400);
+  window.setTimeout(() => {
+    document.body.classList.remove('time-sunset');
+    el.resultModal.classList.remove('result-sunrise');
+    el.resultModal.classList.add('result-night');
+    el.resultModal.style.display = 'flex';
+  }, 2400);
 });
 document.getElementById('btn-next-day').addEventListener('click', () => {
-  el.resultModal.style.display = 'none';
-  document.body.classList.remove('time-sunset');
-  document.body.classList.add('time-sunrise');
-  window.setTimeout(() => document.body.classList.remove('time-sunrise'), 1750);
+  el.resultModal.classList.remove('result-night');
+  el.resultModal.classList.add('result-sunrise');
+  window.setTimeout(() => {
+    el.resultModal.style.display = 'none';
+    el.resultModal.classList.remove('result-sunrise');
+  }, 1750);
   const summaryViewport = document.getElementById('result-summary-viewport');
   if (summaryViewport) summaryViewport.scrollTop = 0;
   state.day += 1; state.ap = state.maxAp;
