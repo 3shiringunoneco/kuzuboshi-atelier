@@ -814,7 +814,7 @@ button:disabled {
   .cauldron-wrapper { padding: 2px 0; }
   .craft-prediction { gap: 4px; }
   :root { --cell-size: clamp(24px, 6.2vh, 42px); }
-  #cauldron-grid { gap: 3px; padding: 4px; }
+  #cauldron-grid { gap: 0; padding: 0; }
   .cauldron-bottom { gap: 4px; grid-template-columns: 0.7fr 1.6fr 1fr; }
   .potion-swatch { width: 36px; height: 36px; }
 .prediction-item { font-size: 9px; }
