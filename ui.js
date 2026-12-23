@@ -564,8 +564,8 @@ function renderCauldron() {
       const star = document.createElement('span');
       star.className = 'grid-star';
       star.textContent = '✦';
-      star.style.left = (c / size * 100) + '%';
-      star.style.top = (r / size * 100) + '%';
+      star.style.left = 'calc(' + c + ' * var(--cell-size))';
+      star.style.top = 'calc(' + r + ' * var(--cell-size))';
       starLayer.appendChild(star);
     }
   }
