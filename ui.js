@@ -474,7 +474,7 @@ function getPlacedPotionColor() {
   if (info.recipe && info.recipe.name === '物体X') return '#606060';
   if (info.recipe && info.recipe.specialColor === 'spica') return 'linear-gradient(180deg, #D985A8 0%, #2B4C7E 100%)';
   if (info.recipe && info.recipe.specialColor === 'starryNight') return 'var(--navy-gradient)';
-  if (info.recipe && info.recipe.name === '特製エリキシル') return 'var(--navy-gradient)';
+  if (info.recipe && info.recipe.name === '特製エリキシル') return 'linear-gradient(135deg, #8B642E 0%, #C49A4A 22%, #F3D98A 45%, #B98735 68%, #E6C36C 84%, #8B642E 100%)';
 
   // 薬草のCMY＋Wの構成比で通常ポーションの色を混ぜる。
   const colorByAttr = {
