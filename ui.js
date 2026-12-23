@@ -600,7 +600,7 @@ function renderShelf() {
       swatch.setAttribute('aria-label', 'ポーションの色');
       const liquid = document.createElement('span');
       liquid.className = 'potion-swatch-liquid';
-      liquid.style.background = potion.color || '#FFFFFF';
+      liquid.style.background = potion.name === '特製エリキシル' ? 'linear-gradient(135deg, #8B642E 0%, #C49A4A 22%, #F3D98A 45%, #B98735 68%, #E6C36C 84%, #8B642E 100%)' : (potion.color || '#FFFFFF');
       const star = document.createElement('span');
       star.className = 'potion-swatch-star';
       star.textContent = '✦';
